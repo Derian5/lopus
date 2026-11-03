@@ -27,8 +27,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_despair_chains_sleep"
-display_name = "Eternal Slumber"
-description = "Puts the enemy with the highest damage to [cc]sleep for {e0.status.default_duration}s[/cc]. Damage does not wake it."
+display_name = "Endless Dream"
+description = "Puts the enemy with the highest damage to [cc]sleep for {e0.status.default_duration}s[/cc]. Damage does not wake it.
+[lore]No alarm, no bell, no waking. Not even when hit.[/lore]"
 kind = 0
 cooldown_seconds = 10.0
 targeting_policy = 8

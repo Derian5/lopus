@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 500.0
+value = 250.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "armor"
 operation = 0
-value = 20.0
+value = 10.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "hp_regen"
 operation = 0
-value = 10.0
+value = 5.0
 
 [resource]
 script = ExtResource("1")
@@ -28,9 +28,9 @@ icon = ExtResource("2")
 category = 1
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([])
-price = 250
-sell_price = 125
+price = 160
+sell_price = 80
 id = &"item.plague_hound_hide"
-display_name = "Plague Hound Hide"
-description = "Protection paid for in blood and bone."
+display_name = "Hellhound Hide"
+description = "Tanned from a three-headed dungeon guard. Smells exactly as advertised."
 tags = Array[StringName]([&"item", &"hero", &"tank"])

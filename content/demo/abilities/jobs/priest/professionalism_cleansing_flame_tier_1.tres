@@ -35,7 +35,8 @@ price = 150
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.priest_professionalism_cleansing_flame_tier_1"
 display_name = "Cleansing Flame I"
-description = "The ally targeted by the most enemies gains [shield]+{e0.status.stat_modifiers.0.value} armor[/shield] and [buff]immunity to negative statuses[/buff] for {e0.status.default_duration}s."
+description = "The ally targeted by the most enemies gains [shield]+{e0.status.stat_modifiers.0.value} armor[/shield] and [buff]immunity to negative statuses[/buff] for {e0.status.default_duration}s.
+[lore]Templar training: no hex sticks to a soldier this stubborn.[/lore]"
 cooldown_seconds = 6.0
 targeting_policy = 7
 delivery_method = 0

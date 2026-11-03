@@ -35,6 +35,10 @@ func _test_purchase_chain(job_id: StringName) -> void:
 		for unit in CombatSnapshotBuilder.build_player_army(unpaid, registry):
 			_check(not unit.abilities.has(first) and not unit.abilities.has(second), "Assignment count %d never unlocks %s." % [count, job_id])
 	var run := _run_with_job(job_id, 3)
+	# A real Job unlock creates its shared build before the bot evaluates offers.
+	var initial_build := JobBuildState.new()
+	initial_build.job_id = job_id
+	run.job_builds.append(initial_build)
 	var bot := SimBot.new({"style": "army"}, registry, 73051)
 	_check(bot._offer_score(run, _offer(first, job_id, "bot-skill")) > 0.0, "Army simulation strategies can buy Job skills even at full capacity.")
 	var pool := _pool(run, job_id)
@@ -96,7 +100,8 @@ func _test_full_passive_upgrade_and_drag() -> void:
 		build.add_passive_ability(&"ability.test_spare_passive_b")
 		run.job_builds.append(build)
 		var offer := _offer(second, job.id, "full-passive-upgrade")
-		run.market.offers.append(offer)
+		# Keep the injected fixture within the current three-slot Market limit.
+		run.market.offers.assign([offer])
 		var result := ArmyBuildService.perform_drop(run, {"source": &"market", "offer_id": offer.offer_id}, {"target": &"ability", "owner_kind": &"job", "owner_id": String(job.id), "slot_kind": &"passive", "slot_index": 0}, registry) if use_drag else MarketService.buy_offer(run, offer.offer_id, registry)
 		_check(result.ok and _build(run, job.id).passive_ability_ids == [second.id, &"ability.test_spare_passive_a", &"ability.test_spare_passive_b"], "Upgrading a full passive build replaces the same slot through purchase or drag-and-drop.")
 
@@ -114,6 +119,7 @@ func _test_management() -> void:
 	screen._select_unit("soldier", 0)
 	var previews := screen.get_node("%AbilityRows").get_children().filter(func(slot: Node) -> bool: return slot is ContentIconButton and slot.content_id in job.available_ability_ids)
 	_check(previews.size() == 2 and previews.all(func(slot: ContentIconButton) -> bool: return slot.locked and slot.badge_text == "NOT BOUGHT" and slot.tooltip_override.contains("NOT PURCHASED")), "Both unpaid levels remain visible with a purchase explanation despite six assignments.")
+	_check(screen.find_child("UnpurchasedAbilities", true, false) == null and screen.get_node("%AbilityRows").get_child_count() == 4, "Unpurchased previews occupy the four ability cells instead of a separate section.")
 	var market_row := screen.get_node("%MarketRows").get_child(2)
 	_check((market_row.find_child("Icon", true, false) as Button).icon == first.presentation_icon, "Market displays the actual skill icon rather than a category gem.")
 	screen._select_unit("hero", 0)
@@ -128,7 +134,14 @@ func _test_management() -> void:
 	await process_frame
 	screen._select_unit("soldier", 0)
 	previews = screen.get_node("%AbilityRows").get_children().filter(func(slot: Node) -> bool: return slot is ContentIconButton and slot.content_id == second.id)
-	_check(previews.size() == 1 and not previews[0].locked and previews[0].badge_text == "LV 2", "Purchased Level II becomes an unlocked shared-build preview.")
+	_check(previews.size() == 1 and not previews[0].locked and previews[0].badge_text == "A", "Purchased Level II appears in the Soldier's shared active slot.")
+	_check(screen.get_node("%AbilityRows").get_child_count() == 4, "Soldier inspector has exactly four shared-build ability slots.")
+	_check(screen.get_node("%AbilityRows").get_children().all(func(slot: Node) -> bool: return not slot.locked), "Bought skill levels leave no locked previews in the ability cells.")
+	var item_slots := screen.get_node("%EquipmentRows")
+	_check(item_slots.visible and item_slots.get_child_count() == 2 and screen.get_node("%EquipmentCount").text.contains("SHARED"), "Soldier inspector has two shared Job equipment slots.")
+	_check(item_slots.get_children().all(func(slot: Node) -> bool: return slot is ManagementDropSlot and slot.target_payload.target == &"job_equipment" and not slot.accepted_sources.has(&"equipped_item") and slot.content_id.is_empty() and slot.custom_minimum_size == Vector2(92, 92)), "Shared Job slots match Hero inspector size and reject Hero gear.")
+	screen._select_unit("hero", 0)
+	_check(item_slots.get_child_count() == 6 and item_slots.columns == 6 and not screen.get_node("%InnateAbilities").visible, "Returning to a Hero restores its six equipment slots and hides Soldier innate text.")
 	screen.free()
 
 

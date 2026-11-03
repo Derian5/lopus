@@ -26,11 +26,16 @@ func reset() -> void:
 
 
 func register_unit(snapshot: CombatUnitSnapshot) -> void:
+	var analytics_abilities := {}
+	for ability in snapshot.abilities:
+		analytics_abilities[String(ability.id)] = int(ability.get_meta("hero_level", 1))
 	unit_stats[snapshot.runtime_id] = {
 		"runtime_id": snapshot.runtime_id,
 		"display_name": snapshot.display_name,
 		"definition_id": String(snapshot.definition_id),
 		"team": snapshot.team,
+		"current_team": snapshot.team,
+		"kills_by_team": {},
 		"unit_kind": snapshot.unit_kind,
 		"job_id": String(snapshot.job_id),
 		"veterancy_level": snapshot.veterancy_level,
@@ -49,6 +54,16 @@ func register_unit(snapshot: CombatUnitSnapshot) -> void:
 		"alive": true,
 		"killer_id": "",
 		"last_effect_id": "",
+		## Where the numbers came from: {source key: amount}. Keys are ability ids
+		## ("attack.basic" for basic attacks) or "summon:<display name>" for damage and
+		## healing a summon earned for this unit.
+		"damage_sources": {},
+		"healing_sources": {},
+		"tanked_sources": {},
+		"analytics_abilities": analytics_abilities,
+		"analytics_items": StateSerialization.names_to_strings(snapshot.equipped_item_definition_ids),
+		"analytics_sources": {},
+		"summoning_ability_id": String(snapshot.summoning_ability_id),
 	}
 
 	if snapshot.unit_kind == CombatUnitSnapshot.UnitKind.HERO:
@@ -69,6 +84,7 @@ func consume(event: CombatEvent) -> void:
 			_add_unit_metric(event.source_id, "ability_uses", 1)
 			_add_group_metric(event.source_id, "ability_uses", 1)
 			_add_ability_metric(event.ability_id, "uses", 1)
+			_record_analytics_source(event.source_id, event.source_id, event.ability_id, "uses", 1)
 		CombatEvent.STATUS_APPLIED:
 			_add_ability_metric(event.ability_id, "statuses_applied", 1)
 		CombatEvent.UNIT_DIED:
@@ -137,6 +153,7 @@ func _record_damage(event: CombatEvent) -> void:
 	var tanking_attribution := _contribution_attribution(event.target_id)
 	var attributed_tanking := value * float(tanking_attribution.multiplier)
 	_add_unit_metric(tanking_attribution.runtime_id, "damage_tanked", attributed_tanking)
+	_add_source(tanking_attribution.runtime_id, "tanked_sources", _source_key(event.target_id, tanking_attribution.runtime_id, event.ability_id, true), attributed_tanking)
 	_add_group_metric(tanking_attribution.runtime_id, "damage_tanked", attributed_tanking)
 	var source: Dictionary = unit_stats[event.source_id]
 	if not bool(source.alive):
@@ -144,7 +161,9 @@ func _record_damage(event: CombatEvent) -> void:
 	var damage_attribution := _contribution_attribution(event.source_id)
 	var attributed_damage := value * float(damage_attribution.multiplier)
 	_add_unit_metric(damage_attribution.runtime_id, "damage_dealt", attributed_damage)
+	_add_source(damage_attribution.runtime_id, "damage_sources", _source_key(event.source_id, damage_attribution.runtime_id, event.ability_id), attributed_damage)
 	_add_group_metric(damage_attribution.runtime_id, "damage_dealt", attributed_damage)
+	_record_analytics_source(damage_attribution.runtime_id, event.source_id, event.ability_id, "damage", attributed_damage)
 
 
 func _record_healing(event: CombatEvent) -> void:
@@ -153,15 +172,43 @@ func _record_healing(event: CombatEvent) -> void:
 		return
 	var source: Dictionary = unit_stats[event.source_id]
 	var target: Dictionary = unit_stats[event.target_id]
-	if int(source.team) != int(target.team) or not bool(source.alive) or not bool(target.alive):
+	if _event_team(event, true) != _event_team(event, false) or not bool(source.alive) or not bool(target.alive):
 		return
 	var healing_attribution := _contribution_attribution(event.source_id)
 	var attributed_healing := value * float(healing_attribution.multiplier)
 	_add_unit_metric(healing_attribution.runtime_id, "healing", attributed_healing)
+	_add_source(healing_attribution.runtime_id, "healing_sources", _source_key(event.source_id, healing_attribution.runtime_id, event.ability_id), attributed_healing)
 	_add_unit_metric(healing_attribution.runtime_id, "effective_healing", attributed_healing)
 	_add_group_metric(healing_attribution.runtime_id, "healing", attributed_healing)
 	_add_group_metric(healing_attribution.runtime_id, "effective_healing", attributed_healing)
 	_add_ability_metric(event.ability_id, "healing", value)
+	_record_analytics_source(healing_attribution.runtime_id, event.source_id, event.ability_id, "healing", attributed_healing)
+
+
+func _record_analytics_source(owner_id: String, actor_id: String, ability_id: StringName, metric: String, value: float) -> void:
+	if not unit_stats.has(owner_id):
+		return
+	var owner: Dictionary = unit_stats[owner_id]
+	if int(owner.team) != CombatUnitSnapshot.Team.PLAYER:
+		return
+	var key := String(ability_id)
+	if actor_id != owner_id and unit_stats.has(actor_id):
+		key = String(unit_stats[actor_id].get("summoning_ability_id", key))
+	if key.is_empty() or key == "attack.basic":
+		return
+	var sources: Dictionary = owner.analytics_sources
+	if not sources.has(key):
+		sources[key] = {}
+	var row: Dictionary = sources[key]
+	row[metric] = float(row.get(metric, 0)) + value
+
+
+func _event_team(event: CombatEvent, source: bool) -> int:
+	var actual := event.source_team if source else event.target_team
+	if actual >= 0:
+		return actual
+	var id := event.source_id if source else event.target_id
+	return int(unit_stats.get(id, {}).get("team", -1))
 
 
 func _is_hostile_event(event: CombatEvent) -> bool:
@@ -169,7 +216,7 @@ func _is_hostile_event(event: CombatEvent) -> bool:
 		return false
 	if not unit_stats.has(event.source_id) or not unit_stats.has(event.target_id):
 		return false
-	return int(unit_stats[event.source_id].team) != int(unit_stats[event.target_id].team)
+	return _event_team(event, true) != _event_team(event, false)
 
 
 func _record_death(event: CombatEvent) -> void:
@@ -184,6 +231,9 @@ func _record_death(event: CombatEvent) -> void:
 	if _is_hostile_event(event):
 		_add_unit_metric(event.source_id, "kills", 1)
 		_add_group_metric(event.source_id, "kills", 1)
+		var by_team: Dictionary = unit_stats[event.source_id].kills_by_team
+		var team_key := str(_event_team(event, true))
+		by_team[team_key] = int(by_team.get(team_key, 0)) + 1
 
 
 func _record_survivors() -> void:
@@ -201,6 +251,22 @@ func _contribution_attribution(runtime_id: String) -> Dictionary:
 		return {"runtime_id": runtime_id, "multiplier": 1.0}
 	var percent := clampf(float(data.get("summoner_contribution_percent", 100.0)), 0.0, 100.0)
 	return {"runtime_id": owner_id, "multiplier": percent / 100.0}
+
+
+## Source of a number: the ability (or basic attack) that made it, or the summon that
+## earned it for its summoner. Tanking is keyed by the enemy ability that hit.
+func _source_key(actor_id: String, credited_id: String, ability_id: StringName, tanking := false) -> String:
+	if actor_id != credited_id and unit_stats.has(actor_id) and not tanking:
+		return "summon:" + String(unit_stats[actor_id].get("display_name", actor_id))
+	return String(ability_id) if not String(ability_id).is_empty() else "other"
+
+
+func _add_source(runtime_id: String, metric: String, key: String, value: float) -> void:
+	if runtime_id.is_empty() or not unit_stats.has(runtime_id) or value <= 0.0:
+		return
+	var sources: Dictionary = unit_stats[runtime_id].get(metric, {})
+	sources[key] = float(sources.get(key, 0.0)) + value
+	unit_stats[runtime_id][metric] = sources
 
 
 func _add_unit_metric(runtime_id: String, metric: StringName, value: Variant) -> void:

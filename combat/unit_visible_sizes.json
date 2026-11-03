@@ -51,12 +51,15 @@
 		"move": 507.0
 	},
 	"res://graphics/units/player/hero/Pride": {
-		"attack": 337.0,
+		"attack": 331.0,
+		"attack_2": 365.0,
 		"death": 342.0,
 		"move": 346.0
 	},
 	"res://graphics/units/player/hero/Wrath": {
 		"attack": 602.0,
+		"attack_2": 258.0,
+		"attack_3": 231.0,
 		"death": 602.0,
 		"move": 627.0
 	},
@@ -87,6 +90,8 @@
 	},
 	"res://graphics/units/player/units/militia": {
 		"attack": 378.0,
+		"attack_2": 388.0,
+		"attack_3": 371.0,
 		"death": 364.0,
 		"move": 388.0
 	},

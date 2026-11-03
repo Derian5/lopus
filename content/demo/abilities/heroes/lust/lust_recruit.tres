@@ -45,8 +45,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.lust_recruit"
-display_name = "Irresistible Offer"
-description = "Recruits the nearest non-boss enemy within {e0.radius} with [cc]less than {e0.hp_threshold} HP[/cc]. It fights for you until the battle ends."
+display_name = "Irresistible Chant"
+description = "Recruits the nearest non-boss enemy within {e0.radius} with [cc]less than {e0.hp_threshold} HP[/cc]. It fights for you until the battle ends.
+[lore]Wololo. They change colours and never ask why.[/lore]"
 cooldown_seconds = 15.0
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

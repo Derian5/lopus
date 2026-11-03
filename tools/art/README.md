@@ -57,10 +57,49 @@ Regression: `res://tests/test_allied_animations.gd`.
 All nine ranged visuals have `projectile_tip` in the animation config, measured
 in texture pixels at `projectile_frame` (held weapons) or `attack_impact_frame`.
 The selected release pose reaches its impact frame at simulation windup delivery;
-Pride/Envy then hold that frame. Projectile origins sample the authored frame and
+Envy then holds that frame; Pride's new variants play their recovery back to idle.
+Projectile origins sample the authored frame and
 offset table, independently of current rendered frame, facing or visibility.
 Mirror the calibrated offset for left-facing targets. Preserve this deterministic
 path when editing presentation; the headless simulator uses it too.
+
+## Wrath, Pride and Militia alternate attacks
+
+The supplied clips in `graphics/units/player/new_anim/` have 24 frames each:
+
+| Unit | Runtime attacks |
+|---|---|
+| Wrath | Original 16-frame `attack`, new `attack_2` and `attack_3` |
+| Militia | Original 16-frame `attack`, new `attack_2` and `attack_3` |
+| Pride | New `attack` and `attack_2`; the old 16-frame attack is not used |
+
+The animation config's `attack_variants` lists the choices. Each attack is chosen
+by a stable hash of combat seed, runtime ID and attack serial, without consuming
+gameplay RNG. Absolute `attack_directory` / `attack_2_directory` /
+`attack_3_directory` paths keep the original walk and death folders intact.
+`alpha_animations` selects edge-despilled alpha rendering for the new clips;
+legacy green-screen walk/death frames keep their existing chroma material.
+
+Prepare the black-background Wrath clip and regenerate the new clips' anchors/scales:
+
+```powershell
+& "C:\Program Files (x86)\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe" --headless --path . --script res://tools/art/prepare_player_attack_variants.gd
+```
+
+This is an asset generator, not a battle simulation. It retains `wrath/attack_2`
+as supplied and writes transparent PNGs to `wrath/attack_2_alpha`. The matte uses
+edge-connected black background removal with a contour barrier to retain dark
+costume interiors. It also writes `combat/attack_variant_frame_offsets.json` and
+`combat/attack_variant_scales.json`, and updates the new animations' measured sizes.
+Import the generated PNGs through the Godot editor before exporting the game.
+
+New body scale is measured in frame 0 (neutral/lowered weapon); it is constant
+through the entire animation. New anchors merge into the original Hero/Militia
+tables, leaving locomotion and death entries in place. Runtime scale correction
+preserves the standing anchor, including when sampling a projectile's release pose.
+Pride releases at frame 6 with per-variant `projectile_tips`; keep the matching
+`attack_impact_frame` when editing its art. New melee clips can author individual
+`attack_impact_frames`, while simulation damage timers remain independent of art.
 
 Test: `res://tests/test_combat_vfx.gd`. It checks the actual drawn release tip,
 mirroring, hidden/changed render poses and seeded replay with presentation ticks.

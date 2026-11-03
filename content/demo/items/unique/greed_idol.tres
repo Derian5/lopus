@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "damage"
 operation = 0
-value = 70.0
+value = 35.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 700.0
+value = 350.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "armor"
 operation = 0
-value = 15.0
+value = 7.0
 
 [resource]
 script = ExtResource("1")
@@ -29,9 +29,9 @@ category = 4
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([&"ability.item_greed_idol"])
 allowed_hero_ids = Array[StringName]([&"hero.test_vanguard"])
-price = 800
-sell_price = 400
+price = 530
+sell_price = 265
 id = &"item.greed_idol"
-display_name = "Marauder's Golden Idol"
-description = "Forged for a single Sin."
+display_name = "Idol of the Outlaw's Hoard"
+description = "Whisper 'robin hood' to it and nothing happens. It is not a cheat code. Probably."
 tags = Array[StringName]([&"item", &"hero", &"unique", &"unique"])

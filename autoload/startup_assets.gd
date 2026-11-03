@@ -86,7 +86,7 @@ func prepare() -> bool:
 				_retain_graph(texture)
 				# Legacy anchors are still used by facing/projectile fallbacks,
 				# including every Hero attack frame when used by an illusion.
-				if chroma:
+				if ACTOR.animation_uses_chroma(config, animation):
 					builder._chroma_frame_offset(texture)
 					var anchor_key: Variant = texture.resource_path if not texture.resource_path.is_empty() else texture.get_instance_id()
 					if not ACTOR.chroma_frame_offsets.has(anchor_key):
@@ -119,6 +119,7 @@ func prepare() -> bool:
 	_retain_graph(VFX.get_shadow_texture())
 	_retain_graph(VFX.get_light_texture())
 	_retain_graph(VFX.get_vignette_texture())
+	_retain_graph(CombatSession.ATMOSPHERE.snow_texture())
 	for shader in [ACTOR.CHROMA_KEY_SHADER, ACTOR.ALPHA_SPRITE_SHADER]:
 		var material := ShaderMaterial.new()
 		material.shader = shader

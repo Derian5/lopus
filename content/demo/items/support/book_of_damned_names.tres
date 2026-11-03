@@ -7,25 +7,25 @@
 [sub_resource type="Resource" id="Stat0"]
 script = ExtResource("3")
 stat = "max_hp"
-value = 600.0
+value = 300.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "cooldown_reduction"
-value = 50.0
+value = 25.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
-value = 40.0
+value = 20.0
 
 [resource]
 script = ExtResource("1")
 category = 2
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
-price = 425
-sell_price = 212
+price = 280
+sell_price = 140
 id = &"item.book_of_damned_names"
-display_name = "Book of Damned Names"
-description = "A relic of the cathedral's healers."
+display_name = "Tome of Unidentified Names"
+description = "Bound like a scroll of town portal. Reading it identifies everyone you have wronged."
 icon = ExtResource("2")
 tags = Array[StringName]([&"item", &"hero", &"support"])

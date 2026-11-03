@@ -59,8 +59,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.pride_sacrifice"
-display_name = "A Worthy Tribute"
-description = "Sacrifices a random Soldier within {e0.radius} and permanently gains [buff]{e0.stat_gain_percent}% of its Max HP, damage and armor[/buff]."
+display_name = "Dark Tribute"
+description = "Sacrifices a random Soldier within {e0.radius} and permanently gains [buff]{e0.stat_gain_percent}% of its Max HP, damage and armor[/buff].
+[lore]A lich's dark ritual, rephrased as an honour.[/lore]"
 cooldown_seconds = 20.0
 targeting_policy = 0
 delivery_method = 0

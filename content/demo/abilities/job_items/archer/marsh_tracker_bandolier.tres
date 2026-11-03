@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/job_item_effect.gd" id="2"]
+[ext_resource type="Resource" path="res://content/demo/statuses/job_items/root_retreat.tres" id="3"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+effect_id = &"effect.item_job_archer_marsh_tracker_bandolier"
+mechanic = &"root_retreat"
+parameters = {
+"radius": 90,
+"root_duration": 0.6,
+"retreat_distance": 50,
+"status": ExtResource("3")
+}
+
+[resource]
+script = ExtResource("1")
+id = &"ability.item_job_archer_marsh_tracker_bandolier"
+display_name = "Get Out of Here"
+description = "When an enemy gets close, [cc]roots it for {e0.parameters.root_duration}s[/cc] and [buff]retreats {e0.parameters.retreat_distance} px[/buff] in a safe direction.
+[lore]Root them, step back, stalker.[/lore]"
+kind = 0
+cooldown_seconds = 18.0
+targeting_policy = 0
+delivery_method = 0
+priority = 180
+area_radius = 90.0
+available_to_heroes = false
+effects = Array[AbilityEffect]([SubResource("Effect")])
+tags = Array[StringName]([&"ability", &"item", &"job_item", &"active"])
+presentation_style = &"ward"

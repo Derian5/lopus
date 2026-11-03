@@ -16,8 +16,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_pride_crown"
-display_name = "Unbroken Majesty"
-description = "While no ally is within {e0.radius}, [buff]deals +{e0.damage_percent}% damage[/buff] and [shield]takes {e0.damage_taken_percent:abs}% less damage[/shield]."
+display_name = "Lonely Throne"
+description = "While no ally is within {e0.radius}, [buff]deals +{e0.damage_percent}% damage[/buff] and [shield]takes {e0.damage_taken_percent:abs}% less damage[/shield].
+[lore]Alone on the throne: untouched, and terrible.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

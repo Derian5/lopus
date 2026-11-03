@@ -54,8 +54,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.greed_shadowstep"
-display_name = "Shadowstep"
-description = "Teleports next to the farthest enemy and becomes [buff]untargetable for {e0.duration}s[/buff] while still attacking."
+display_name = "Shadowstep to the Mark"
+description = "Teleports next to the farthest enemy and becomes [buff]untargetable for {e0.duration}s[/buff] while still attacking.
+[lore]Behind you. No, further behind. Payment on delivery.[/lore]"
 cooldown_seconds = 30.0
 targeting_policy = 0
 delivery_method = 0

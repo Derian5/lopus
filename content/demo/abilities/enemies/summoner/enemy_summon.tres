@@ -15,8 +15,9 @@ max_active_summons = 3
 script = ExtResource("1")
 presentation_icon = ExtResource("2")
 id = &"ability.enemy_summon"
-display_name = "Call Bog Spawn"
-description = "Calls a [summon]Bog Spawn[/summon] from the mire, up to {e0.max_active_summons} at once."
+display_name = "Spawn Larva"
+description = "Calls a [summon]Bog Spawn[/summon] from the mire, up to {e0.max_active_summons} at once.
+[lore]The mire hatches them faster than any hive. No queen required.[/lore]"
 cooldown_seconds = 5.0
 initial_cooldown_seconds = 1.5
 targeting_policy = 0

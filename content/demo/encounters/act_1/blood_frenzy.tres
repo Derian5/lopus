@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 enemy_ids = Array[StringName]([&"enemy.ogre_bonebreaker", &"enemy.troll_berserker", &"enemy.troll_berserker", &"enemy.troll_berserker", &"enemy.troll_priest"])
-reinforcement_enemy_ids = Array[StringName]([&"enemy.troll_berserker", &"enemy.troll_berserker", &"enemy.troll_berserker"])
+reinforcement_enemy_ids = Array[StringName]([&"enemy.troll_berserker", &"enemy.troll_berserker", &"enemy.troll_berserker", &"enemy.troll_berserker", &"enemy.troll_berserker"])
 reinforcement_alive_threshold = 2
 reinforcement_entry_direction = 1
 gold_reward = 215

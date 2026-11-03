@@ -55,8 +55,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.gluttony_grease"
-display_name = "Grease Spill"
-description = "Coats enemies within {area} of the closest target in grease for {e0.duration}s: their basic attacks [cc]miss {e0.miss_percent}% of the time[/cc]."
+display_name = "First-Circle Grease"
+description = "Coats enemies within {area} of the closest target in grease for {e0.duration}s: their basic attacks [cc]miss {e0.miss_percent}% of the time[/cc].
+[lore]The humble Grease spell from the Sword Coast, cooked in real lard.[/lore]"
 cooldown_seconds = 8.0
 targeting_policy = 1
 delivery_method = 3

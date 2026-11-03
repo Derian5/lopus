@@ -23,10 +23,13 @@ ROOT = _project_root()
 # from the ability data ({e0.damage}, {area}, ...); cooldown/range/radius live in the header, not the text, keywords are colour tags ([dmg], [cc], ...).
 TEMPLATES = {
     'ability.ogre_skull_crack': 'The next basic attack deals [dmg]{e0.amount} bonus damage[/dmg] and [cc]stuns for {e1.status.default_duration}s[/cc].',
+    'ability.ogre_bloodrage': 'After taking damage, grows [buff]{e0.status.visual_scale_multiplier:bonus_pct}% larger, gains +{e0.status.stat_modifiers.0.value:bonus_pct}% damage and immunity to negative effects and control[/buff] for {e0.status.default_duration}s. Removes existing negative effects and glows red.',
     'ability.troll_hex_of_rot': 'Enemies within {e0.radius} attack [debuff]{e0.multiplier:inv_pct}% slower[/debuff]. Slowing auras do not stack.',
     'ability.enemy_summon': 'Calls a [summon]Bog Spawn[/summon] from the mire, up to {e0.max_active_summons} at once.',
     'ability.bog_rotten_burst': 'On death, bursts for [dmg]{e0.damage} damage[/dmg] to enemies within {e0.radius}.',
     'ability.ogre_bone_leap': 'Leaps onto a random [kw]back-line[/kw] enemy (ranged) within {search}, dealing [dmg]{e0.damage} damage[/dmg]. Enemies within {e0.impact_radius} are [cc]knocked back and stunned for {e0.stun_duration}s[/cc].',
+    'ability.ogre_bone_crush': 'The next basic attack deals [dmg]{e0.damage_multiplier:pct}% of Attack Damage[/dmg] to its target and nearby enemies.',
+    'ability.ogre_bone_retribution': 'Returns [dmg]{e0.reflect_percent}% of damage received[/dmg] to the attacker. Reflected damage cannot be reflected again.',
     'ability.troll_blood': 'Each basic attack it takes adds a stack of [heal]regeneration: {e0.max_hp_percent_per_stack}% Max HP per second[/heal], up to {e0.max_stacks} stacks. Burst it down quickly.',
     'ability.bog_king_troll_blood': 'Each basic attack it takes adds a stack of [heal]regeneration: {e0.max_hp_percent_per_stack}% Max HP per second[/heal], up to {e0.max_stacks} stacks. Burst it down quickly.',
     'ability.troll_berserk': 'After taking damage, [buff]attacks {e0.modifier.value:bonus_pct}% faster[/buff] for {e0.duration}s.',
@@ -149,8 +152,10 @@ def ability(path, ability_id, name, description, icon, color_value, effects_buil
     base.setdefault("presentation_color", color_value)
     visual_styles = {
         "ability.ogre_skull_crack": "impact", "ability.troll_hex_of_rot": "shadow",
+        "ability.ogre_bloodrage": "fury",
         "ability.enemy_summon": "summon", "ability.bog_rotten_burst": "poison",
         "ability.ogre_bone_leap": "impact", "ability.troll_blood": "holy",
+        "ability.ogre_bone_crush": "impact", "ability.ogre_bone_retribution": "ward",
         "ability.bog_king_troll_blood": "holy", "ability.troll_berserk": "fury",
         "ability.bog_king_slam": "impact", "ability.bog_king_call": "summon",
         "ability.warden_iron_resolve": "ward",
@@ -170,7 +175,27 @@ BURN = None
 ABILITIES = []
 
 
+def define_brute_bloodrage(t):
+    def effects(res):
+        damage = res.add_sub("RageDamage", DEF + "/effects/stat_modifier.gd", {
+            "stat": "damage", "operation": 1, "value": float(t["brute_rage_damage_mult"])})
+        status = res.add_sub("Bloodrage", DEF + "/status_definition.gd", {
+            "id": sname("status.ogre_bloodrage"), "display_name": "Bloodrage",
+            "description": "Increased damage and size; immune to negative effects and control.",
+            "default_duration": float(t["brute_rage_duration"]), "polarity": 1,
+            "grants_effect_immunity": True, "visual_scale_multiplier": float(t["brute_rage_size_mult"]),
+            "visual_glow_color": "Color(1.0, 0.06, 0.025, 0.85)",
+            "stat_modifiers": "Array[StatModifier]([%s])" % damage})
+        return [res.add_sub("Rage", DEF + "/effects/apply_status_effect.gd", {
+            "effect_id": sname("effect.ogre_bloodrage"), "status": status})]
+    ability(A + "raider/ogre_bloodrage.tres", "ability.ogre_bloodrage", "Bloodrage", "",
+            "massive_ogre_rage", color(1.0, 0.06, 0.025), effects,
+            trigger_on_damage=True, cooldown_seconds=float(t["brute_rage_cd"]), targeting_policy=0,
+            tags=snames(["ability", "active", "enemy", "reactive", "buff"]))
+
+
 def define_abilities(t):
+    define_brute_bloodrage(t)
     # Ogre Brute: every few seconds the next blow cracks a skull and stuns.
     ability(A + "raider/ogre_skull_crack.tres", "ability.ogre_skull_crack", "Skull Crack",
             "Every %g seconds the next basic attack deals %d bonus damage and stuns the target for %.1f seconds." % (t["crack_cd"], t["crack_dmg"], t["crack_stun"]),
@@ -204,14 +229,30 @@ def define_abilities(t):
             kind=1, targeting_policy=0, delivery_method=0,
             tags=snames(["ability", "passive", "enemy", "death"]))
     # Troll Witch Doctor keeps heal + venom (authored by hand, untouched).
-    # Ogre Bonebreaker: leaps into the back line.
-    ability(A + "ogre_bonebreaker/ogre_bone_leap.tres", "ability.ogre_bone_leap", "Bone-Breaking Leap",
+    # Troll Berserker: inherited leap keeps its persistent content ID.
+    ability(A + "troll_berserker/ogre_bone_leap.tres", "ability.ogre_bone_leap", "Bone-Breaking Leap",
             "Every %g seconds leaps onto a random enemy within %d, dealing %d damage, knocking back and stunning enemies within %d for %.1f seconds." % (t["leap_cd"], t["leap_search"], t["leap_dmg"], t["leap_radius"], t["leap_stun"]),
             "wrath_leap_slam", color(0.86, 0.42, 0.2),
             lambda r: [r.add_sub("Leap", DEF + "/effects/leap_slam_effect.gd", {"effect_id": '&"effect.ogre_bone_leap"', "damage": float(t["leap_dmg"]), "impact_radius": float(t["leap_radius"]), "knockback_distance": 80.0, "stun_duration": float(t["leap_stun"])})],
             cooldown_seconds=float(t["leap_cd"]), initial_cooldown_seconds=float(t["leap_initial"]), targeting_policy=10, delivery_method=0,
             area_radius=float(t["leap_radius"]), target_search_radius=float(t["leap_search"]), priority=110,
-            tags=snames(["ability", "active", "enemy", "movement", "stun"]))
+             tags=snames(["ability", "active", "enemy", "movement", "stun"]))
+    # Bonebreaker: a replacement swing, not a normal hit plus a second area hit.
+    ability(A + "ogre_bonebreaker/ogre_bone_crush.tres", "ability.ogre_bone_crush", "Bone-Crushing Blow",
+            "", "wrath_ground_slam", color(0.86, 0.42, 0.2),
+            lambda r: [r.add_sub("Crush", DEF + "/effects/ground_slam_effect.gd", {
+                "effect_id": '&"effect.ogre_bone_crush"', "damage_multiplier": float(t["bone_crush_mult"]),
+                "radius": float(t["bone_crush_radius"]), "immediate_impact": True})],
+            activation_mode=1, cooldown_seconds=float(t["bone_crush_cd"]), targeting_policy=1, delivery_method=1,
+            area_radius=float(t["bone_crush_radius"]), priority=60,
+            tags=snames(["ability", "active", "enemy", "area"]))
+    ability(A + "ogre_bonebreaker/ogre_bone_retribution.tres", "ability.ogre_bone_retribution", "Brutal Retribution",
+            "", "wrath_threshold_guard", color(0.72, 0.3, 0.16),
+            lambda r: [r.add_sub("Retribution", DEF + "/effects/attack_reflect_effect.gd", {
+                "effect_id": '&"effect.ogre_bone_retribution"', "reflect_percent": float(t["bone_reflect_pct"]),
+                "reflect_all_damage": True})],
+            kind=1, targeting_policy=0, delivery_method=0,
+            tags=snames(["ability", "passive", "enemy", "reflection"]))
     # Troll Berserker / Bog King: troll blood regeneration builds as they are struck.
     for path, ability_id, name, stacks, percent in [
         (A + "troll_berserker/troll_blood.tres", "ability.troll_blood", "Troll Blood", t["blood_stacks"], t["blood_pct"]),
@@ -287,8 +328,8 @@ def enemy(path, enemy_id, name, description, stats, attack_type, abilities, rgb,
 
 def define_enemies(t, s):
     enemy(E + "ogre_brute.tres", "enemy.raider", "Ogre Brute",
-          "A thick-skinned wasteland ogre that cracks skulls and stuns whoever stands in front of it.",
-          s["brute"], "melee", ["ability.ogre_skull_crack"], (0.62, 0.36, 0.22), ["enemy", "melee", "ogre", "brute"])
+          "A thick-skinned wasteland ogre that cracks skulls and enters an unstoppable bloodrage when wounded.",
+          s["brute"], "melee", ["ability.ogre_skull_crack", "ability.ogre_bloodrage"], (0.62, 0.36, 0.22), ["enemy", "melee", "ogre", "brute"])
     enemy(E + "troll_hexer.tres", "enemy.summoner", "Troll Hexer",
           "A bog troll shaman that calls bloated Bog Spawn from the mire and curses nearby foes.",
           s["hexer"], "ranged", ["ability.enemy_summon", "ability.troll_hex_of_rot"], (0.48, 0.3, 0.6), ["enemy", "ranged", "troll", "summoner"])
@@ -296,11 +337,11 @@ def define_enemies(t, s):
           "A durable troll mystic that mends its kin and spreads lasting venom across new targets.",
           s["witch"], "ranged", ["ability.troll_priest_heal", "ability.troll_priest_poison"], (0.34, 0.58, 0.2), ["enemy", "ranged", "support", "troll", "priest"])
     enemy(E + "ogre_bonebreaker.tres", "enemy.ogre_bonebreaker", "Ogre Bonebreaker",
-          "A scarred ogre champion that leaps over the front line to smash the archers and priests behind it.",
-          s["bonebreaker"], "melee", ["ability.ogre_bone_leap"], (0.72, 0.3, 0.16), ["enemy", "melee", "ogre", "elite"])
+          "A scarred ogre champion whose crushing blows shatter clustered foes and whose brutal hide returns damage to attackers.",
+          s["bonebreaker"], "melee", ["ability.ogre_bone_crush", "ability.ogre_bone_retribution"], (0.72, 0.3, 0.16), ["enemy", "melee", "ogre", "elite"])
     enemy(E + "troll_berserker.tres", "enemy.troll_berserker", "Troll Berserker",
-          "A fast, frenzied troll that runs past the front line to tear into archers and priests. Its blood knits its wounds shut with every blow it takes.",
-          s["berserker"], "melee", ["ability.troll_blood", "ability.troll_berserk"], (0.3, 0.55, 0.36), ["enemy", "melee", "troll", "regeneration"], targeting="back_line")
+          "A fast, frenzied troll that leaps over the front line to tear into archers and priests. Its blood knits its wounds shut with every blow it takes.",
+          s["berserker"], "melee", ["ability.ogre_bone_leap", "ability.troll_blood", "ability.troll_berserk"], (0.3, 0.55, 0.36), ["enemy", "melee", "troll", "regeneration"], targeting="back_line")
     enemy(E + "bog_spawn.tres", "enemy.bog_spawn", "Bog Spawn",
           "A bloated mire creature raised by the Bog King and Troll Hexers. It bursts in a spray of rot when slain.",
           s["spawn"], "melee", ["ability.bog_rotten_burst"], (0.46, 0.56, 0.24), ["enemy", "summon", "melee", "troll"])
@@ -365,6 +406,7 @@ def define_encounters(enc):
 # --------------------------------------------------------------------------- tuning tables
 
 T = {
+    "brute_rage_cd": 12, "brute_rage_duration": 4, "brute_rage_damage_mult": 1.5, "brute_rage_size_mult": 1.3,
     "crack_cd": 8, "crack_dmg": 30, "crack_stun": 1.0,
     "hunt_range": 60,
     "hex_radius": 200, "hex_mult": 0.8,
@@ -372,6 +414,7 @@ T = {
     "sticky_cd": 5, "sticky_dmg": 8,
     "burst_dmg": 40, "burst_radius": 80,
     "leap_cd": 11, "leap_initial": 2.5, "leap_search": 520, "leap_dmg": 70, "leap_radius": 110, "leap_stun": 1.2,
+    "bone_crush_cd": 4, "bone_crush_mult": 1.5, "bone_crush_radius": 130, "bone_reflect_pct": 30,
     "blood_stacks": 10, "blood_pct": 0.4,
     "king_blood_stacks": 8, "king_blood_pct": 0.06,
     "berserk_mult": 1.6, "berserk_dur": 4, "berserk_cd": 10,
@@ -384,48 +427,50 @@ T = {
 }
 
 S = {
-    "brute": dict(max_hp=950, damage=19, attack_speed=1.0, movement_speed=95, attack_range=44, armor=24),
+    "brute": dict(max_hp=950, damage=28.5, attack_speed=0.7, movement_speed=95, attack_range=44, armor=24),
     "spear": dict(max_hp=300, damage=15, attack_speed=2.4, movement_speed=85, attack_range=250, armor=0),
     "hexer": dict(max_hp=520, damage=9, attack_speed=0.8, movement_speed=80, attack_range=190, armor=4),
     "juggernaut": dict(max_hp=1750, damage=42, attack_speed=1.5, movement_speed=64, attack_range=48, armor=52),
     "witch": dict(max_hp=500, damage=21, attack_speed=1.0, movement_speed=100, attack_range=250, armor=0),
-    "bonebreaker": dict(max_hp=1300, damage=28, attack_speed=0.9, movement_speed=92, attack_range=50, armor=30),
+    "bonebreaker": dict(max_hp=1300, damage=42, attack_speed=0.63, movement_speed=92, attack_range=50, armor=30),
     "berserker": dict(max_hp=780, damage=15, attack_speed=1.5, movement_speed=118, attack_range=42, armor=10),
     "drummer": dict(max_hp=700, damage=12, attack_speed=0.9, movement_speed=80, attack_range=200, armor=10),
     "spitter": dict(max_hp=120, damage=6, attack_speed=1.2, movement_speed=95, attack_range=190, armor=0),
     "spawn": dict(max_hp=220, damage=9, attack_speed=1.0, movement_speed=110, attack_range=40, armor=4),
     "bog_king": dict(max_hp=3600, damage=56, attack_speed=0.8, movement_speed=75, attack_range=60, armor=26),
-    "warden": dict(max_hp=4600, damage=64, attack_speed=0.75, movement_speed=72, attack_range=55, armor=30),
+    "warden": dict(max_hp=4600, damage=96, attack_speed=0.525, movement_speed=72, attack_range=55, armor=30),
 }
 
 # (file, id, name, description, tier, min, max, gold, power, units, props, {reinf...})
+# Reinforcement pass: balance_2026-10-24_19-51-06 (300 runs).
+# Loss rate below 10%: +2 reinforcements; 0%: +4 reinforcements.
 ENC = [
-    ("ogres_on_the_road.tres", "encounter.tutorial_volley", "Ogres on the Road", "A small ogre band blocks the old road out of the ruins.", "Low", 0, 0, 110, 1.4, "5B", ["Ogre Brutes only", "Skull Crack stuns your front line"]),
-    ("brute_patrol.tres", "encounter.raider_line", "Brute Patrol", "Ogre Brutes on patrol with a single Troll Hexer.", "Low", 1, 3, 120, 1.55, "5B 1H", ["Dense melee front", "One Hexer calling Bog Spawn"]),
-    ("spear_ambush.tres", "encounter.spear_ambush", "Raiding Party", "A raiding party led by a scarred champion.", "Low", 1, 3, 125, 1.73, "4B 1K", ["A Bonebreaker leaps into your back line", "Brutes hold the front"]),
+    ("ogres_on_the_road.tres", "encounter.tutorial_volley", "Ogres on the Road", "A small ogre band blocks the old road out of the ruins.", "Low", 0, 0, 110, 1.4, "5B", ["Ogre Brutes only", "Skull Crack stuns your front line"], {"reinf": "4B", "threshold": 2, "entry": 1}),
+    ("brute_patrol.tres", "encounter.raider_line", "Brute Patrol", "Ogre Brutes on patrol with a single Troll Hexer.", "Low", 1, 3, 120, 1.55, "5B 1H", ["Dense melee front", "One Hexer calling Bog Spawn"], {"reinf": "2B", "threshold": 2, "entry": 1}),
+    ("spear_ambush.tres", "encounter.spear_ambush", "Raiding Party", "A raiding party led by a scarred champion.", "Low", 1, 3, 125, 1.73, "4B 1K", ["A Bonebreaker crushes clustered foes and returns damage", "Brutes hold the front"], {"reinf": "2B", "threshold": 2, "entry": 1}),
     ("hexers_mire.tres", "encounter.hexers_mire", "Hexer's Mire", "Troll Hexers keep calling Bog Spawn from a stinking bog.", "Low", 2, 4, 125, 0.9, "3B 3H", ["Endless Bog Spawn", "Kill the Hexers first"]),
-    ("lone_juggernaut.tres", "encounter.lone_juggernaut", "Brute Vanguard", "A few brutes scout ahead. More wait over the dune.", "Low", 1, 3, 130, 2.75, "3B", ["Reinforcements over the dune"], {"reinf": "2B", "threshold": 1, "entry": 1}),
-    ("berserker_pack.tres", "encounter.berserker_pack", "Berserker Pack", "Fast trolls that regenerate unless you burst them down.", "Moderate", 3, 6, 150, 1.45, "5Z", ["Troll Blood regeneration", "Berserk when struck"]),
-    ("ogres_attack.tres", "encounter.ogres_attack", "Ogres Attack", "Brutes escort two Hexers while more brutes follow behind.", "Moderate", 3, 6, 155, 1.31, "3B 2H", ["Hexers call Bog Spawn"], {"reinf": "4B", "threshold": 2, "entry": 1}),
-    ("witch_doctors_escort.tres", "encounter.witch_escort", "Witch Doctor's Escort", "Brutes guard two Witch Doctors who mend every wound.", "Moderate", 4, 6, 155, 0.92, "4B 2W", ["Healing and venom", "Brutes shield the casters"]),
+    ("lone_juggernaut.tres", "encounter.lone_juggernaut", "Brute Vanguard", "A few brutes scout ahead. More wait over the dune.", "Low", 1, 3, 130, 2.75, "3B", ["Reinforcements over the dune"], {"reinf": "6B", "threshold": 1, "entry": 1}),
+    ("berserker_pack.tres", "encounter.berserker_pack", "Berserker Pack", "Fast trolls that regenerate unless you burst them down.", "Moderate", 3, 6, 150, 1.45, "5Z", ["Troll Blood regeneration", "Berserk when struck"], {"reinf": "2Z", "threshold": 2, "entry": 1}),
+    ("ogres_attack.tres", "encounter.ogres_attack", "Ogres Attack", "Brutes escort two Hexers while more brutes follow behind.", "Moderate", 3, 6, 155, 1.31, "3B 2H", ["Hexers call Bog Spawn"], {"reinf": "6B", "threshold": 2, "entry": 1}),
+    ("witch_doctors_escort.tres", "encounter.witch_escort", "Witch Doctor's Escort", "Brutes guard two Witch Doctors who mend every wound.", "Moderate", 4, 6, 155, 0.92, "4B 2W", ["Healing and venom", "Brutes shield the casters"], {"reinf": "2B", "threshold": 2, "entry": 1}),
     ("war_drums.tres", "encounter.war_drums", "Hex Circle", "Hexers curse your soldiers while a witch doctor keeps the brutes standing.", "Moderate", 4, 7, 160, 1.01, "4B 2H 1W", ["Bog Curse slows your attacks", "Healing support"]),
-    ("marching_warband.tres", "encounter.warband", "Marching Warband", "A full ogre warband on the march.", "Moderate", 4, 7, 165, 0.7, "6B 2H 1W", ["Large mixed force", "Durable melee majority"]),
-    ("bonebreakers.tres", "encounter.bonebreakers", "Bonebreakers", "Ogre champions that leap straight into your archers.", "Moderate", 4, 7, 170, 1.55, "2K 4B", ["Leaps into your back line", "Stuns on landing"]),
+    ("marching_warband.tres", "encounter.warband", "Marching Warband", "A full ogre warband on the march.", "Moderate", 4, 7, 165, 0.7, "6B 2H 1W", ["Large mixed force", "Durable melee majority"], {"reinf": "2B", "threshold": 2, "entry": 1}),
+    ("bonebreakers.tres", "encounter.bonebreakers", "Bonebreakers", "Ogre champions that crush clustered foes and return damage to attackers.", "Moderate", 4, 7, 170, 1.55, "2K 4B", ["Crushing area attacks", "Returns damage to attackers"], {"reinf": "1K 1B", "threshold": 2, "entry": 1}),
     ("spear_wall.tres", "encounter.bolt_screen", "Witch Wall", "Witch doctors chant behind a wall of brutes, mending every wound.", "High", 5, 8, 195, 0.9, "3B 3W 1H", ["Three healers", "Rewards fast pressure"]),
     ("encirclement.tres", "encounter.reinforced_assault", "Encirclement", "The first wave pins you down while the second closes in from every side.", "High", 5, 10, 205, 1.02, "3B 1H 1W", ["Second wave from all sides"], {"reinf": "1K 3B 1H", "threshold": 2, "entry": 0}),
-    ("troll_warcamp.tres", "encounter.crossfire", "Troll Warcamp", "A troll warcamp: berserkers in front, witch doctors and a hexer behind.", "High", 6, 10, 210, 0.77, "3B 2Z 2W 1H", ["Healing support", "Regenerating berserkers"]),
-    ("blood_frenzy.tres", "encounter.blood_frenzy", "Blood Frenzy", "A Bonebreaker leads a frenzied pack. More berserkers howl in the distance.", "High", 6, 11, 215, 0.86, "1K 3Z 1W", ["Leaps and regeneration"], {"reinf": "3Z", "threshold": 2, "entry": 1}),
-    ("bog_rising.tres", "encounter.bog_rising", "Bog Rising", "Hexers flood the field with Bog Spawn while berserkers charge.", "High", 7, 11, 220, 0.86, "3H 3Z 1W", ["Endless Bog Spawn"], {"reinf": "4B", "threshold": 2, "entry": 0}),
-    ("juggernaut_line.tres", "encounter.juggernaut_line", "Bonebreaker Line", "Three Bonebreakers advance behind a pair of cursing Hexers.", "High", 7, 11, 230, 0.8, "3K 2H", ["Three leaping champions", "Bog Curse"]),
-    ("night_raid.tres", "encounter.night_raid", "Night Raid", "Bonebreakers and berserkers strike your camp at night.", "High", 8, 11, 235, 0.92, "2K 3Z", ["Back-line leaps"], {"reinf": "2K 2B", "threshold": 2, "entry": 1}),
+    ("troll_warcamp.tres", "encounter.crossfire", "Troll Warcamp", "A troll warcamp: berserkers in front, witch doctors and a hexer behind.", "High", 6, 10, 210, 0.77, "3B 2Z 2W 1H", ["Healing support", "Regenerating berserkers"], {"reinf": "2Z", "threshold": 2, "entry": 1}),
+    ("blood_frenzy.tres", "encounter.blood_frenzy", "Blood Frenzy", "A Bonebreaker leads a frenzied pack. More berserkers howl in the distance.", "High", 6, 11, 215, 0.86, "1K 3Z 1W", ["Leaps and regeneration"], {"reinf": "5Z", "threshold": 2, "entry": 1}),
+    ("bog_rising.tres", "encounter.bog_rising", "Bog Rising", "Hexers flood the field with Bog Spawn while berserkers charge.", "High", 7, 11, 220, 0.86, "3H 3Z 1W", ["Endless Bog Spawn"], {"reinf": "6B", "threshold": 2, "entry": 0}),
+    ("juggernaut_line.tres", "encounter.juggernaut_line", "Bonebreaker Line", "Three Bonebreakers advance behind a pair of cursing Hexers.", "High", 7, 11, 230, 0.8, "3K 2H", ["Three area-striking, damage-returning champions", "Bog Curse"], {"reinf": "2K 2B", "threshold": 2, "entry": 1}),
+    ("night_raid.tres", "encounter.night_raid", "Night Raid", "Bonebreakers and berserkers strike your camp at night.", "High", 8, 11, 235, 0.92, "2K 3Z", ["Back-line leaps"], {"reinf": "4K 4B", "threshold": 2, "entry": 1}),
     ("court_of_the_bog_king.tres", "encounter.bog_king_court", "Court of the Bog King", "Mini-boss. Mugrot the Bog King holds court in his mire.", "Elite", 5, 7, 280, 0.92, "1M 2Z 1W", ["Mini-boss: regenerating troll chieftain", "Bog Spawn burst on death"], {"reinf": "3B", "threshold": 2, "entry": 1}),
-    ("mugrots_revenge.tres", "encounter.bog_king_revenge", "Mugrot's Revenge", "Mini-boss. The Bog King returns with his witch doctors and bonebreakers.", "Elite", 9, 11, 320, 0.75, "1M 1W 2K", ["Mini-boss with healers"], {"reinf": "3Z", "threshold": 2, "entry": 0}),
-    ("great_hunt.tres", "encounter.great_hunt", "The Great Hunt", "The whole warband hunts you across the wasteland.", "Elite", 8, 11, 300, 0.75, "5B 2H 1W", ["Huge army"], {"reinf": "3K 2Z", "threshold": 2, "entry": 0}),
-    ("siege_of_bones.tres", "encounter.siege_of_bones", "Siege of Bones", "Bonebreakers storm your line while hexers curse it and witch doctors mend the wounded.", "Elite", 9, 11, 310, 0.7, "4K 2H 2W", ["Four leaping champions"], {"reinf": "3B", "threshold": 2, "entry": 1}),
-    ("endless_swamp.tres", "encounter.endless_swamp", "Endless Swamp", "Hexers, witch doctors and berserkers wait in a swamp that never ends.", "Elite", 8, 11, 300, 0.66, "2H 2W 4Z", ["Summons, healing and regeneration"], {"reinf": "3Z", "threshold": 2, "entry": 0}),
+    ("mugrots_revenge.tres", "encounter.bog_king_revenge", "Mugrot's Revenge", "Mini-boss. The Bog King returns with his witch doctors and bonebreakers.", "Elite", 9, 11, 320, 0.75, "1M 1W 2K", ["Mini-boss with healers"], {"reinf": "5Z", "threshold": 2, "entry": 0}),
+    ("great_hunt.tres", "encounter.great_hunt", "The Great Hunt", "The whole warband hunts you across the wasteland.", "Elite", 8, 11, 300, 0.75, "5B 2H 1W", ["Huge army"], {"reinf": "3K 2Z 2B", "threshold": 2, "entry": 0}),
+    ("siege_of_bones.tres", "encounter.siege_of_bones", "Siege of Bones", "Bonebreakers storm your line while hexers curse it and witch doctors mend the wounded.", "Elite", 9, 11, 310, 0.7, "4K 2H 2W", ["Four area-striking, damage-returning champions"], {"reinf": "3B", "threshold": 2, "entry": 1}),
+    ("endless_swamp.tres", "encounter.endless_swamp", "Endless Swamp", "Hexers, witch doctors and berserkers wait in a swamp that never ends.", "Elite", 8, 11, 300, 0.66, "2H 2W 4Z", ["Summons, healing and regeneration"], {"reinf": "5Z", "threshold": 2, "entry": 0}),
     ("shapes_in_the_fog.tres", "encounter.unknown_fog", "Shapes in the Fog", "Something moves in the fog. You cannot tell what.", "Moderate", 1, 3, 200, 1.6, "3Z 2H", ["Composition concealed"], {"unknown": True}),
-    ("unknown_ambush.tres", "encounter.unknown_ambush", "Unknown Ambush", "Scouts report an ambush but not who is waiting.", "High", 6, 11, 340, 0.81, "4B 2H 1K", ["Composition concealed"], {"reinf": "2K 2Z", "threshold": 2, "entry": 0, "unknown": True}),
-    ("iron_warden.tres", "encounter.warden_guard", "The Iron Warden", "The ogre warlord of the wasteland waits with his guard.", "Boss", 0, 100, 300, 1.22, "1X 3B 2H", ["Armored boss with Iron Resolve", "Bog Curse slows your attacks", "Balanced guard"], {"boss": True}),
+    ("unknown_ambush.tres", "encounter.unknown_ambush", "Unknown Ambush", "Scouts report an ambush but not who is waiting.", "High", 6, 11, 340, 0.81, "4B 2H 1K", ["Composition concealed"], {"reinf": "2K 2Z 2B", "threshold": 2, "entry": 0, "unknown": True}),
+    ("iron_warden.tres", "encounter.warden_guard", "The Iron Warden", "The ogre warlord of the wasteland waits with his guard.", "Boss", 0, 100, 300, 1.22, "1X 3B 2H", ["Armored boss with Iron Resolve", "Bog Curse slows your attacks", "Balanced guard"], {"reinf": "2B", "threshold": 2, "entry": 1, "boss": True}),
     ("wardens_last_stand.tres", "encounter.warden_horde", "Warden's Last Stand", "The Iron Warden calls every ogre left in the wasteland.", "Boss", 0, 100, 450, 1.06, "1X 5B", ["Armored boss"], {"reinf": "2K 4B", "threshold": 2, "entry": 0, "boss": True}),
 ]
 
@@ -443,5 +488,12 @@ def main():
     print("generated", len(rows), "encounters")
 
 
+def apply_flavor():
+    """Item/ability display names and flavour come from tools/items/flavor_text.json."""
+    import runpy
+    runpy.run_path(os.path.join(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")), "tools", "items", "apply_flavor.py"), run_name="__main__")
+
+
 if __name__ == "__main__":
     main()
+    apply_flavor()

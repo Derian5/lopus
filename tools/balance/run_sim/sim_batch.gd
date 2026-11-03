@@ -16,7 +16,9 @@ func selectable_heroes() -> Array[StringName]:
 	for definition in registry.definitions.values():
 		if definition is HeroDefinition and definition.available_in_new_game:
 			heroes.append(definition)
-	heroes.sort_custom(func(a: HeroDefinition, b: HeroDefinition) -> bool: return a.selection_order < b.selection_order)
+	heroes.sort_custom(func(a: HeroDefinition, b: HeroDefinition) -> bool:
+		return a.selection_order < b.selection_order if a.selection_order != b.selection_order else String(a.id) < String(b.id)
+	)
 	var ids: Array[StringName] = []
 	for hero in heroes:
 		ids.append(hero.id)
@@ -105,5 +107,7 @@ func build_configs(options: Dictionary) -> Array[Dictionary]:
 				"encounter_pick": String(options.get("pick", "easiest")),
 				"max_rerolls": int(options.get("rerolls", 1)),
 				"resurrect": String(options.get("resurrect", "true")) != "false",
+				"reward_soldiers": String(options.get("rewards", "true")) != "false",
+				"reward_budget_percent": clampi(int(options.get("reward_budget", 50)), 0, 100),
 			})
 	return configs

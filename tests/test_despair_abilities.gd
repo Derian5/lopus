@@ -271,7 +271,7 @@ func _test_growth_and_ui() -> void:
 	root.add_child(panel)
 	panel.show_combatant(unit)
 	var status_text: String = panel.status_summary_text()
-	_check(status_text.contains("Endless Descent") and status_text.contains("+200.0%") and status_text.contains("Attack Speed +200.0%"), "Current growth appears in STATUS UI.")
+	_check(status_text.contains("Descent Without a Bottom") and status_text.contains("+200.0%") and status_text.contains("Attack Speed +200.0%"), "Current growth appears in STATUS UI.")
 	panel.free()
 	session.free()
 

@@ -39,8 +39,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_spinner_needle"
-display_name = "Binding Thread"
-description = "Basic attacks weave a Thread. At {e0.stacks_required} Threads the target is [cc]bound in place for {e0.trigger_status.default_duration}s[/cc] (once per {e0.per_target_cooldown}s per target)."
+display_name = "Three Threads"
+description = "Basic attacks weave a Thread. At {e0.stacks_required} Threads the target is [cc]bound in place for {e0.trigger_status.default_duration}s[/cc] (once per {e0.per_target_cooldown}s per target).
+[lore]Three threads woven, one fate bound.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

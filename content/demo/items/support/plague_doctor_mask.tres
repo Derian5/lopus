@@ -8,25 +8,25 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 900.0
+value = 450.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "cooldown_reduction"
 operation = 0
-value = 55.0
+value = 27.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "armor"
 operation = 0
-value = 15.0
+value = 7.0
 
 [sub_resource type="Resource" id="Stat3"]
 script = ExtResource("3")
 stat = "hp_regen"
 operation = 0
-value = 20.0
+value = 10.0
 
 [resource]
 script = ExtResource("1")
@@ -34,9 +34,9 @@ icon = ExtResource("2")
 category = 2
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2"), SubResource("Stat3")])
 ability_ids = Array[StringName]([])
-price = 450
-sell_price = 225
+price = 300
+sell_price = 150
 id = &"item.plague_doctor_mask"
-display_name = "Plague Doctor's Mask"
-description = "A relic of the cathedral's healers."
+display_name = "Haruspex's Beaked Mask"
+description = "Prescription: rest, leeches and twelve days in a dying town."
 tags = Array[StringName]([&"item", &"hero", &"support"])

@@ -28,8 +28,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_bell_of_last_night"
-display_name = "Last Night"
-description = "Once per battle, when less than {e0.army_alive_ratio:pct}% of the army is alive, all allies become [shield]invulnerable for {e0.status.default_duration}s[/shield] and [heal]heal {e0.heal_percent}% HP[/heal]."
+display_name = "The Final Night"
+description = "Once per battle, when less than {e0.army_alive_ratio:pct}% of the army is alive, all allies become [shield]invulnerable for {e0.status.default_duration}s[/shield] and [heal]heal {e0.heal_percent}% HP[/heal].
+[lore]Dawn of the final night: everyone gets one more hour.[/lore]"
 kind = 0
 targeting_policy = 0
 delivery_method = 0

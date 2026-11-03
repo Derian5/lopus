@@ -34,7 +34,7 @@ func _test_content_and_stats() -> void:
 	var snapshots := CombatSnapshotBuilder.build_player_army(_shieldbearer_run(6), registry)
 	_check(snapshots[0].stats.max_hp == 600.0 and snapshots[0].stats.armor == 80.0 and snapshots[0].stats.attack_speed == 0.5, "Shieldbearer has 600 HP, 80 armor, and 0.5 attacks per second before other modifiers.")
 	var tooltip := ContentButton.describe_content(&"job.shieldbearer")
-	_check(tooltip.contains("Level 1: Spiked Shields I") and tooltip.contains("Level 2: Spiked Shields II"), "Shieldbearer tooltip lists both purchasable skill levels.")
+	_check(tooltip.contains("Level 1: Retribution Spikes I") and tooltip.contains("Level 2: Retribution Spikes II"), "Shieldbearer tooltip lists both purchasable skill levels.")
 
 
 func _test_no_assignment_unlocks() -> void:

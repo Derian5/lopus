@@ -6,8 +6,8 @@
 [sub_resource type="Resource" id="Stats"]
 script = ExtResource("2")
 max_hp = 4600.0
-damage = 64.0
-attack_speed = 0.75
+damage = 96.0
+attack_speed = 0.525
 movement_speed = 72.0
 attack_range = 55.0
 armor = 30.0

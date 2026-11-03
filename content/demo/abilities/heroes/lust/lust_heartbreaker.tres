@@ -45,8 +45,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.lust_heartbreaker"
-display_name = "Heartbreaker"
-description = "Every {e0.hits_required}th basic attack hit [cc]knocks the target back {e0.knockback_distance} and stuns it for {e0.stun_duration}s[/cc]."
+display_name = "Heartbreaker Bash"
+description = "Every {e0.hits_required}th basic attack hit [cc]knocks the target back {e0.knockback_distance} and stuns it for {e0.stun_duration}s[/cc].
+[lore]Every few hits something breaks. Usually a heart, sometimes a jaw.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

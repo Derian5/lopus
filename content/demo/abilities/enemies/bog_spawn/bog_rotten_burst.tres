@@ -14,8 +14,9 @@ damage = 40.0
 script = ExtResource("1")
 presentation_icon = ExtResource("2")
 id = &"ability.bog_rotten_burst"
-display_name = "Rotten Burst"
-description = "On death, bursts for [dmg]{e0.damage} damage[/dmg] to enemies within {e0.radius}."
+display_name = "Corpse Explosion"
+description = "On death, bursts for [dmg]{e0.damage} damage[/dmg] to enemies within {e0.radius}.
+[lore]Somebody else's corpse explosion, for once.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

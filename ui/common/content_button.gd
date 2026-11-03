@@ -118,7 +118,9 @@ static func describe_item(item: ItemDefinition, registry: Node) -> String:
 	var lines: Array[String] = []
 	lines.append("[font_size=21][color=%s][b]%s[/b][/color][/font_size]" % [AbilityText.TITLE, item.display_name.to_upper()])
 	var kind := "%s ITEM" % ItemDefinition.category_name(item.category).to_upper()
-	if item.is_unique():
+	if item.is_job_item():
+		kind = item.restriction_text(registry).to_upper()
+	elif item.is_unique():
 		var names: Array[String] = []
 		for hero_id in item.allowed_hero_ids:
 			var hero := registry.get_definition(hero_id, false) as HeroDefinition
@@ -148,6 +150,8 @@ static func describe_item(item: ItemDefinition, registry: Node) -> String:
 		if not stats.is_empty():
 			lines.append(stats)
 		lines.append("[color=%s]%s[/color]" % [AbilityText.BODY, AbilityText.render(ability)])
+	if not item.ability_ids.is_empty() and not item.is_job_item():
+		lines.append("[color=%s]Duplicate copies on one Hero: stat bonuses stack; item ability effects do not.[/color]" % AbilityText.MUTED)
 	if not item.description.is_empty():
 		lines.append("")
 		lines.append("[i][color=%s]%s[/color][/i]" % [AbilityText.MUTED, item.description])
@@ -367,7 +371,7 @@ static func _describe_status(lines: PackedStringArray, status: StatusDefinition,
 	var polarity: String = String(StatusDefinition.Polarity.keys()[status.polarity]).capitalize()
 	lines.append("%sPolarity: %s" % [prefix, polarity])
 	var duration := "Until battle ends" if status.default_duration <= 0.0 else "%.1f s" % status.default_duration
-	lines.append("%sDuration: %s / Max stacks: %d / Stack policy: %s" % [prefix, duration, status.max_stacks, policy])
+	lines.append("%sDuration: %s / Max stacks: %s / Stack policy: %s" % [prefix, duration, "UNLIMITED" if status.max_stacks == 0 else str(status.max_stacks), policy])
 	if status.prevents_actions:
 		lines.append("%sPrevents all actions" % prefix)
 	elif status.prevents_movement:

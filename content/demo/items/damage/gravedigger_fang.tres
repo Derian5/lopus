@@ -8,13 +8,13 @@
 script = ExtResource("3")
 stat = "damage"
 operation = 0
-value = 60.0
+value = 30.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "lifesteal"
 operation = 0
-value = 25.0
+value = 12.0
 
 [resource]
 script = ExtResource("1")
@@ -22,9 +22,9 @@ icon = ExtResource("2")
 category = 0
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1")])
 ability_ids = Array[StringName]([])
-price = 250
-sell_price = 125
+price = 160
+sell_price = 80
 id = &"item.gravedigger_fang"
-display_name = "Gravedigger's Fang"
-description = "A weapon of the wasteland's executioners."
+display_name = "Fang of the Night Hunt"
+description = "We are born of the blood, the hunters say. This one was born behind the chapel."
 tags = Array[StringName]([&"item", &"hero", &"damage"])

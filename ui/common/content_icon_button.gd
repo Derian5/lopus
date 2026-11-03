@@ -72,6 +72,12 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var font_size := 12
 	var text_size := font.get_string_size(badge_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
+	# Long badges (e.g. NOT BOUGHT) must stay inside the slot; otherwise the
+	# inspector clips the left border on its first ability cell.
+	var available_width := maxf(1.0, size.x - 10.0)
+	while font_size > 1 and text_size.x + 8.0 > available_width:
+		font_size -= 1
+		text_size = font.get_string_size(badge_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
 	var badge_size := Vector2(text_size.x + 8.0, font.get_height(font_size) + 4.0)
 	var badge_rect := Rect2(size - badge_size - Vector2(5.0, 5.0), badge_size)
 	draw_rect(badge_rect, Color(0.035, 0.025, 0.02, 0.9))

@@ -7,7 +7,7 @@ extends RefCounted
 ## Template syntax (used in AbilityDefinition.description):
 ## - {path}            a number read from the ability data, e.g. {e0.damage}, {cd},
 ##                     {area}, {e1.status.default_duration}, {e1.status.stat_modifiers.0.value}.
-##                     Roots: cd, icd, area, search, cast, recent, eN (effect N).
+##                     Roots: cd, icd, area, search, cast, range, recent, eN (effect N).
 ## - {a*b}             product of two paths or a path and a number.
 ## - {path:fmt}        pct (x100), inv_pct ((1-x)x100), bonus_pct ((x-1)x100), abs.
 ## - [dmg] [heal] [shield] [cc] [buff] [debuff] [gold] [summon] [xp] [kw] ... [/tag]
@@ -28,6 +28,8 @@ const TAG_STYLES := {
 	"summon": {"color": "#7fd6c4", "icon": "summon"},
 	"xp": {"color": "#f2c96b", "icon": "xp"},
 	"kw": {"color": "#f1e6cf", "icon": ""},
+	# Flavour line appended to descriptions by tools/items/apply_flavor.py.
+	"lore": {"color": "#9c8f7a", "icon": ""},
 }
 const MUTED := "#8f8371"
 const BODY := "#d9cfbd"
@@ -60,6 +62,8 @@ static func type_line(ability: AbilityDefinition, level := 0) -> String:
 	parts.append("%s [color=%s]%s[/color]" % [icon("passive" if passive else "active"), MUTED, "PASSIVE" if passive else "ACTIVE"])
 	if ability.activation_mode == AbilityDefinition.ActivationMode.REPLACE_BASIC_ATTACK:
 		parts.append("[color=%s]EMPOWERED ATTACK[/color]" % MUTED)
+	if ability.trigger_on_damage:
+		parts.append("[color=%s]ON DAMAGE TAKEN[/color]" % MUTED)
 	var levels := level_count(ability)
 	if levels > 1:
 		parts.append("[color=%s]%s[/color]" % [MUTED, "LEVEL %d / %d" % [level, levels] if level > 0 else "%d LEVELS" % levels])
@@ -67,16 +71,48 @@ static func type_line(ability: AbilityDefinition, level := 0) -> String:
 
 
 ## Cooldown, range and radius with icons; per-level values when they differ.
-static func stat_line(ability: AbilityDefinition, level := 0, compare_level := 0) -> String:
+static func stat_line(ability: AbilityDefinition, level := 0, compare_level := 0, rich := true) -> String:
 	var parts: Array[String] = []
-	if ability.kind == AbilityDefinition.AbilityKind.ACTIVE and ability.cooldown_seconds > 0.0:
-		parts.append("%s %s" % [icon("cooldown"), _values_text(ability, "cd", "", level, true, compare_level, "s")])
-	var reach := "search" if ability.target_search_radius > 0.0 else ("cast" if ability.cast_range > 0.0 else "")
-	if not reach.is_empty():
-		parts.append("%s %s" % [icon("range"), _values_text(ability, reach, "", level, true, compare_level)])
-	if ability.area_radius > 0.0:
-		parts.append("%s %s" % [icon("radius"), _values_text(ability, "area", "", level, true, compare_level)])
+	if ability.cooldown_seconds > 0.0 and (ability.kind == AbilityDefinition.AbilityKind.ACTIVE or ability.tags.has(&"job_item")):
+		parts.append("%s %s" % [icon("cooldown") if rich else "Cooldown", _values_text(ability, "cd", "", level, rich, compare_level, "s")])
+	for stat in spatial_stats(ability):
+		var label := "%s [color=%s]%s[/color]" % [icon(stat.icon), MUTED, stat.label] if rich else String(stat.label)
+		parts.append("%s %s" % [label, _values_text(ability, stat.expression, "", level, rich, compare_level, " px")])
 	return "    ".join(parts)
+
+
+## Spatial fields shared by rich tooltips, plain enemy tooltips and Market chips.
+## Search selects a target; cast range determines how close the caster must move.
+static func spatial_stats(ability: AbilityDefinition) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if ability.cast_range > 0.0:
+		result.append({"expression": "cast", "label": "Range", "icon": "range"})
+	if ability.target_search_radius > 0.0 and not is_equal_approx(ability.target_search_radius, ability.cast_range):
+		result.append({"expression": "search", "label": "Target search" if ability.cast_range > 0.0 else "Range", "icon": "range"})
+	var radius := "area" if _has_positive_value(ability, "area") else ""
+	if radius.is_empty():
+		# Many passive auras store their radius on an effect, not area_radius.
+		for index in ability.effects.size():
+			for property in ability.effects[index].get_property_list():
+				if String(property.name) not in ["radius", "impact_radius"]:
+					continue
+				var expression := "e%d.%s" % [index, property.name]
+				if _has_positive_value(ability, expression):
+					radius = expression
+					break
+			if not radius.is_empty():
+				break
+	if not radius.is_empty():
+		result.append({"expression": radius, "label": "Radius", "icon": "radius"})
+	return result
+
+
+static func _has_positive_value(ability: AbilityDefinition, expression: String) -> bool:
+	for index in level_count(ability):
+		var source := ability.for_hero_level(index + 1) if not ability.hero_levels.is_empty() else ability
+		if _evaluate(source, expression) > 0.0:
+			return true
+	return false
 
 
 ## Description template rendered to BBCode.
@@ -189,6 +225,8 @@ static func _evaluate(ability: AbilityDefinition, expression: String) -> float:
 			value = ability.target_search_radius
 		"cast":
 			value = ability.cast_range
+		"range":
+			value = ability.cast_range if ability.cast_range > 0.0 else ability.target_search_radius
 		"recent":
 			value = ability.required_recent_damage_seconds
 		_:
@@ -207,6 +245,8 @@ static func _evaluate(ability: AbilityDefinition, expression: String) -> float:
 			value = items[int(key)] if int(key) < items.size() else null
 		elif value is Object:
 			value = (value as Object).get(key)
+		elif value is Dictionary:
+			value = value.get(key)
 		else:
 			value = null
 	if value == null:

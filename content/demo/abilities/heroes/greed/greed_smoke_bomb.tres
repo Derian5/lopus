@@ -73,8 +73,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.greed_smoke_bomb"
-display_name = "Smoke Bomb"
-description = "When an enemy comes within {e0.activation_enemy_radius}, drops a smoke cloud with radius {e0.radius} for {e0.duration}s. Allies inside [buff]dodge {e0.dodge_percent}% of incoming damage[/buff]."
+display_name = "Taffer's Smoke Bomb"
+description = "When an enemy comes within {e0.activation_enemy_radius}, drops a smoke cloud with radius {e0.radius} for {e0.duration}s. Allies inside [buff]dodge {e0.dodge_percent}% of incoming damage[/buff].
+[lore]A master thief's flash bomb, cheaper cousin. Can't hit what you can't see.[/lore]"
 cooldown_seconds = 15.0
 targeting_policy = 0
 delivery_method = 0

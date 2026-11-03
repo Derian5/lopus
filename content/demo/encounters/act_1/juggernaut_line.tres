@@ -4,13 +4,16 @@
 
 [resource]
 script = ExtResource("1")
+reinforcement_enemy_ids = Array[StringName]([&"enemy.ogre_bonebreaker", &"enemy.ogre_bonebreaker", &"enemy.raider", &"enemy.raider"])
+reinforcement_alive_threshold = 2
+reinforcement_entry_direction = 1
 enemy_ids = Array[StringName]([&"enemy.ogre_bonebreaker", &"enemy.ogre_bonebreaker", &"enemy.ogre_bonebreaker", &"enemy.summoner", &"enemy.summoner"])
 gold_reward = 230
 enemy_power = 0.8
 min_encounter_index = 7
 max_encounter_index = 11
 difficulty_hint = "High"
-key_properties = Array[String](["Three leaping champions", "Bog Curse"])
+key_properties = Array[String](["Three area-striking, damage-returning champions", "Bog Curse"])
 is_unknown = false
 is_boss = false
 id = &"encounter.juggernaut_line"

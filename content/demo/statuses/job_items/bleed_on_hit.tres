@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="StatusDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/status_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/damage_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="Tick"]
+script = ExtResource("2")
+effect_id = &"effect.job_item_bleed_tick"
+amount = 4
+
+[resource]
+script = ExtResource("1")
+id = &"status.job_item_bleed_on_hit"
+display_name = "Ragged Wound"
+description = "Job equipment effect."
+default_duration = 4
+polarity = 2
+max_stacks = 0
+stack_policy = 1
+independent_stack_durations = true
+periodic_interval = 1.0
+periodic_effects = Array[AbilityEffect]([SubResource("Tick")])
+presentation_style = &"bleed"

@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 500.0
+value = 250.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "armor"
 operation = 0
-value = 12.0
+value = 6.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "hp_regen"
 operation = 0
-value = 6.0
+value = 3.0
 
 [resource]
 script = ExtResource("1")
@@ -28,9 +28,9 @@ icon = ExtResource("2")
 category = 1
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([])
-price = 200
-sell_price = 100
+price = 130
+sell_price = 65
 id = &"item.bone_bell"
-display_name = "Bone Bell"
-description = "Protection paid for in blood and bone."
+display_name = "Bell of the Wailing Plague"
+description = "Tolled through Neverwinter's plague years. It never learned to stop."
 tags = Array[StringName]([&"item", &"hero", &"tank"])

@@ -21,8 +21,9 @@ duration = 4.0
 script = ExtResource("1")
 presentation_icon = ExtResource("2")
 id = &"ability.troll_berserk"
-display_name = "Berserk"
-description = "After taking damage, [buff]attacks {e0.modifier.value:bonus_pct}% faster[/buff] for {e0.duration}s."
+display_name = "Berserker Upgrade"
+description = "After taking damage, [buff]attacks {e0.modifier.value:bonus_pct}% faster[/buff] for {e0.duration}s.
+[lore]Researched at the war mill. Attack speed: yes.[/lore]"
 cooldown_seconds = 10.0
 required_recent_damage_seconds = 2.0
 targeting_policy = 0

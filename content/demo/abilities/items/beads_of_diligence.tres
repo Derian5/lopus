@@ -35,8 +35,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_beads_of_diligence"
-display_name = "Diligent Prayer"
-description = "All allies within {e0.radius} gain [heal]+{e0.status.stat_modifiers.0.value} HP regeneration per second[/heal] for {e0.status.default_duration}s."
+display_name = "Prayer Aura"
+description = "All allies within {e0.radius} gain [heal]+{e0.status.stat_modifiers.0.value} HP regeneration per second[/heal] for {e0.status.default_duration}s.
+[lore]Paladins kept this aura on all game. So should you.[/lore]"
 kind = 0
 cooldown_seconds = 20.0
 targeting_policy = 0

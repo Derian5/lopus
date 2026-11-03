@@ -24,6 +24,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("11_backdrop")
 horizon = -1.0
+battlefield = true
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://ui/management/hero_ability_reward_popup.tscn" id="4_ability_reward"]
 [ext_resource type="Theme" path="res://ui/management/management_atlas_theme.tres" id="5_theme"]
 [ext_resource type="Texture2D" path="res://graphics/ui/ui_atlas_v2.png" id="6_atlas"]
+[ext_resource type="Texture2D" path="res://graphics/ui/stat_attack_speed.png" id="15_atk_speed"]
 
 [ext_resource type="Script" path="res://ui/common/ornate_frame.gd" id="10_frame"]
 
@@ -13,6 +14,7 @@
 
 [ext_resource type="Script" path="res://ui/management/battlefield_preview.gd" id="12_battlefield"]
 [ext_resource type="Shader" path="res://ui/management/management_portrait.gdshader" id="13_portrait"]
+[ext_resource type="Script" path="res://ui/management/statistics_panel.gd" id="14_statistics"]
 
 [sub_resource type="StyleBoxFlat" id="PortraitFrameStyle"]
 bg_color = Color(0.045, 0.033, 0.025, 0.82)
@@ -136,6 +138,16 @@ theme_override_font_sizes/font_size = 18
 text = "BATTLEFIELD"
 tooltip_text = "Preview the battlefield and set the starting positions of your army."
 
+[node name="StatisticsViewTab" type="Button" parent="Page/Layout/Header/ViewTabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 46)
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 18
+text = "STATISTICS"
+tooltip_text = "Study this run and your lifetime company chronicle."
+
 [node name="HeaderSpacer" type="Control" parent="Page/Layout/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -185,7 +197,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 14
 
 [node name="ArmyCard" type="PanelContainer" parent="Page/Layout/ColumnsScroll/Columns" unique_id=1788617173]
-custom_minimum_size = Vector2(430, 0)
+custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Page/Layout/ColumnsScroll/Columns/ArmyCard" unique_id=1077453677]
@@ -207,6 +219,7 @@ autowrap_mode = 2
 visible = false
 
 [node name="RosterScroll" type="ScrollContainer" parent="Page/Layout/ColumnsScroll/Columns/ArmyCard/Margin/VBox" unique_id=1099952348]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
@@ -215,7 +228,7 @@ horizontal_scroll_mode = 0
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 5
+theme_override_constants/separation = 2
 
 [node name="Ornament" type="Control" parent="Page/Layout/ColumnsScroll/Columns/ArmyCard"]
 layout_mode = 1
@@ -341,12 +354,12 @@ layout_mode = 2
 [node name="StatsGrid" type="GridContainer" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 12
+theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
-columns = 4
+columns = 5
 
 [node name="HpStat" type="HBoxContainer" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText/StatsGrid"]
-custom_minimum_size = Vector2(105, 50)
+custom_minimum_size = Vector2(78, 50)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
@@ -375,7 +388,7 @@ theme_override_font_sizes/font_size = 12
 text = "HP"
 
 [node name="DamageStat" type="HBoxContainer" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText/StatsGrid"]
-custom_minimum_size = Vector2(105, 50)
+custom_minimum_size = Vector2(78, 50)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
@@ -403,8 +416,37 @@ theme_override_colors/font_color = Color(0.63, 0.57, 0.51, 1)
 theme_override_font_sizes/font_size = 12
 text = "DMG"
 
+[node name="AttackSpeedStat" type="HBoxContainer" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText/StatsGrid"]
+custom_minimum_size = Vector2(78, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText/StatsGrid/AttackSpeedStat"]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+texture = ExtResource("15_atk_speed")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText/StatsGrid/AttackSpeedStat"]
+layout_mode = 2
+
+[node name="AttackSpeedStatValue" type="Label" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText/StatsGrid/AttackSpeedStat/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.7, 1)
+theme_override_font_sizes/font_size = 20
+text = "0"
+
+[node name="Caption" type="Label" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText/StatsGrid/AttackSpeedStat/Text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.63, 0.57, 0.51, 1)
+theme_override_font_sizes/font_size = 12
+text = "ATK SPD"
+
 [node name="ArmorStat" type="HBoxContainer" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText/StatsGrid"]
-custom_minimum_size = Vector2(105, 50)
+custom_minimum_size = Vector2(78, 50)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
@@ -433,7 +475,7 @@ theme_override_font_sizes/font_size = 12
 text = "ARMOR"
 
 [node name="RangeStat" type="HBoxContainer" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText/StatsGrid"]
-custom_minimum_size = Vector2(105, 50)
+custom_minimum_size = Vector2(78, 50)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
@@ -533,6 +575,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
 text = "DO NOT AVOID"
+
+[node name="InnateAbilities" type="Label" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/BuildColumns/AbilityColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.67, 0.56, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2
+text = "INNATE"
 
 [node name="AbilityTitle" type="Label" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/BuildColumns/AbilityColumn" unique_id=261986268]
 unique_name_in_owner = true
@@ -694,6 +745,13 @@ accent_color = Color(0.86, 0.68, 0.32, 1)
 inset = -18.0
 crest_width = 110.0
 crest_bottom = false
+
+[node name="StatisticsPanel" type="VBoxContainer" parent="Page/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("14_statistics")
 
 [node name="Footer" type="HBoxContainer" parent="Page/Layout" unique_id=1260616146]
 layout_mode = 2

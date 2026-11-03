@@ -17,8 +17,9 @@ cooldown_seconds = 999.0
 script = ExtResource("1")
 presentation_icon = ExtResource("2")
 id = &"ability.warden_iron_resolve"
-display_name = "Iron Resolve"
-description = "The first time it drops below {e0.health_threshold:pct}% HP, gains a [shield]shield of {e0.shield_max_hp_multiplier:pct}% Max HP[/shield] and [buff]+{e0.armor_multiplier:bonus_pct}% armor[/buff] for {e0.duration}s."
+display_name = "Iron Last Stand"
+description = "The first time it drops below {e0.health_threshold:pct}% HP, gains a [shield]shield of {e0.shield_max_hp_multiplier:pct}% Max HP[/shield] and [buff]+{e0.armor_multiplier:bonus_pct}% armor[/buff] for {e0.duration}s.
+[lore]The Warden read the tank guide: pop the big cooldown at low health.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

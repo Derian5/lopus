@@ -101,7 +101,7 @@ func refresh_cooldowns() -> void:
 		var ability := abilities[index] as AbilityDefinition
 		var slot := %AbilityIcons.get_child(index) as AbilityCooldownIcon
 		var remaining := float(combatant.ability_cooldowns.get(ability.id, 0.0))
-		var total := maxf(maxf(ability.cooldown_seconds, ability.initial_cooldown_seconds), remaining)
+		var total := maxf(combatant.cooldown_total_for(ability), remaining)
 		slot.set_cooldown(remaining if ability.kind == AbilityDefinition.AbilityKind.ACTIVE else 0.0, total)
 	for raw_slot in %ItemIcons.get_children():
 		var slot := raw_slot as AbilityCooldownIcon
@@ -118,10 +118,10 @@ func _item_cooldown(item: ItemDefinition) -> Vector2:
 		return result
 	for ability_id in item.ability_ids:
 		var ability := _registry().get_definition(ability_id, false) as AbilityDefinition
-		if ability != null and ability.kind == AbilityDefinition.AbilityKind.ACTIVE:
+		if ability != null and (ability.kind == AbilityDefinition.AbilityKind.ACTIVE or (ability.tags.has(&"job_item") and ability.cooldown_seconds > 0)):
 			var remaining := maxf(0.0, float(combatant.ability_cooldowns.get(ability_id, 0.0)))
 			if remaining > result.x or result.y <= 0.0:
-				var total := maxf(maxf(combatant.cooldown_for(ability), ability.initial_cooldown_seconds), remaining)
+				var total := maxf(combatant.cooldown_total_for(ability), remaining)
 				result = Vector2(remaining, total)
 		# Periodic item effects have an interval timer rather than an AI cooldown.
 		for pulse in combatant.items.pulse_heals:
@@ -296,8 +296,11 @@ func _refresh_status_icons() -> void:
 
 func _status_entries() -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
+	for status in combatant.statuses:
+		if status.definition != null:
+			entries.append(_definition_status_entry(status))
 	var current: Dictionary = {}
-	for raw_line in _statuses_text().split("\n"):
+	for raw_line in _statuses_text(false).split("\n"):
 		var line := String(raw_line)
 		if line.begins_with("- "):
 			if not current.is_empty():
@@ -325,14 +328,19 @@ func _status_entries() -> Array[Dictionary]:
 			current.details += "\n%s" % line.strip_edges()
 	if not current.is_empty():
 		entries.append(current)
-	for entry in entries:
-		for status in combatant.statuses:
-			if status.definition != null and String(entry.title) == status.definition.display_name:
-				entry.duration = status.remaining_duration
-				entry.stacks = status.stacks
-				entry.icon = status.definition.icon
-				break
 	return entries
+
+
+func _definition_status_entry(status: StatusInstance) -> Dictionary:
+	var definition := status.definition
+	var polarity := "BUFF" if definition.polarity == StatusDefinition.Polarity.POSITIVE else ("DEBUFF" if definition.polarity == StatusDefinition.Polarity.NEGATIVE else "STATUS")
+	var stacks := " x%d" % status.stacks if status.stacks > 1 else ""
+	var description := ": %s" % definition.description if not definition.description.is_empty() else ""
+	var details := "%s%s%s [%s | %s]" % [definition.display_name, stacks, description, polarity, _duration_text(status.remaining_duration)]
+	for modifier in definition.stat_modifiers:
+		details += "\n  " + _modifier_text(modifier, status.stacks)
+	return {"title": definition.display_name, "details": details, "polarity": definition.polarity,
+		"duration": status.remaining_duration, "stacks": status.stacks, "icon": definition.icon}
 
 
 func _duration_from_summary(summary: String) -> float:
@@ -350,17 +358,12 @@ func status_summary_text() -> String:
 	return _statuses_text()
 
 
-func _statuses_text() -> String:
+func _statuses_text(include_definition_statuses := true) -> String:
 	var lines := PackedStringArray(["STATUSES"])
-	for status in combatant.statuses:
-		if status.definition == null:
-			continue
-		var polarity := "BUFF" if status.definition.polarity == StatusDefinition.Polarity.POSITIVE else ("DEBUFF" if status.definition.polarity == StatusDefinition.Polarity.NEGATIVE else "STATUS")
-		var stacks := " x%d" % status.stacks if status.stacks > 1 else ""
-		var details := ": %s" % status.definition.description if not status.definition.description.is_empty() else ""
-		lines.append("- %s%s%s [%s | %s]" % [status.definition.display_name, stacks, details, polarity, _duration_text(status.remaining_duration)])
-		for modifier in status.definition.stat_modifiers:
-			lines.append("  %s" % _modifier_text(modifier, status.stacks))
+	if include_definition_statuses:
+		for status in combatant.statuses:
+			if status.definition != null:
+				lines.append("- " + String(_definition_status_entry(status).details))
 	for entry in combatant.temporary_modifiers:
 		lines.append("- %s: %s [%s | %s]" % [
 			_entry_name(entry, "Stat modifier"),
@@ -385,39 +388,39 @@ func _statuses_text() -> String:
 		var death_count: int = combatant.session.get_lust_allied_death_count(combatant)
 		lines.append("- Fallen Devotion: %d allied deaths, HP/Damage/Armor +%.0f%% [BUFF | active]" % [death_count, death_count * combatant.lust_death_scaling_percent])
 	if is_instance_valid(combatant.lust_bond_partner):
-		lines.append("- Fatal Bond with %s: %.0f%% all-damage lifesteal, Attack Speed x%.1f [BUFF | permanent]" % [
+		lines.append("- Romance Lock-In with %s: %.0f%% all-damage lifesteal, Attack Speed x%.1f [BUFF | permanent]" % [
 			combatant.lust_bond_partner.snapshot.display_name,
 			combatant.lust_bond_lifesteal_percent,
 			combatant.lust_bond_attack_speed_multiplier,
 		])
 	var lust_slow_multiplier: float = combatant.session.get_lust_target_attack_speed_multiplier(combatant)
 	if lust_slow_multiplier < 1.0:
-		lines.append("- Beguiling Presence: Attack Speed -%.0f%% while targeting Lust [DEBUFF | active]" % ((1.0 - lust_slow_multiplier) * 100.0))
+		lines.append("- Paragon Charm: Attack Speed -%.0f%% while targeting Lust [DEBUFF | active]" % ((1.0 - lust_slow_multiplier) * 100.0))
 	var attack_speed_aura_multiplier: float = combatant.session.get_enemy_attack_speed_aura_multiplier(combatant)
 	if attack_speed_aura_multiplier < 1.0:
 		lines.append("- Enemy aura: Attack Speed %.0f%% [DEBUFF | active]" % ((attack_speed_aura_multiplier - 1.0) * 100.0))
 	var gluttony_aura: Dictionary = combatant.session.get_gluttony_lifesteal_aura(combatant)
 	if float(gluttony_aura.percent) > 0.0:
-		lines.append("- Shared Feast: Basic-attack lifesteal %.0f%% [BUFF | active in aura]" % float(gluttony_aura.percent))
+		lines.append("- Banquet Aura: Basic-attack lifesteal %.0f%% [BUFF | active in aura]" % float(gluttony_aura.percent))
 	if combatant.gluttony_regeneration_max_stacks > 0:
-		lines.append("- Bottomless Recovery: %d/%d stacks, %.1f HP per second [BUFF | battle]" % [combatant.gluttony_regeneration_stacks, combatant.gluttony_regeneration_max_stacks, combatant.gluttony_regeneration_per_second()])
+		lines.append("- %s: %d/%d stacks, %.1f HP per second [BUFF | battle]" % [_effect_name(combatant.gluttony_regeneration_ability_id, "Regeneration"), combatant.gluttony_regeneration_stacks, combatant.gluttony_regeneration_max_stacks, combatant.gluttony_regeneration_per_second()])
 	if combatant.gluttony_damage_aura_damage > 0.0:
-		lines.append("- Ravenous Miasma: %.1f damage every %.1f s within %.0f [BUFF | active]" % [combatant.gluttony_damage_aura_damage, combatant.gluttony_damage_aura_interval, combatant.gluttony_damage_aura_radius])
+		lines.append("- %s: %.1f damage every %.1f s within %.0f [BUFF | active]" % [_effect_name(combatant.gluttony_damage_aura_ability_id, "Damage aura"), combatant.gluttony_damage_aura_damage, combatant.gluttony_damage_aura_interval, combatant.gluttony_damage_aura_radius])
 	if combatant.gluttony_death_explosion_damage > 0.0 and not combatant.gluttony_death_explosion_triggered:
 		lines.append("- Final Course: %.1f damage within %.0f on final death [BUFF | ready]" % [combatant.gluttony_death_explosion_damage, combatant.gluttony_death_explosion_radius])
 	if combatant.despair_slow_stacks > 0:
-		lines.append("- Withering Touch: %d/%d stacks, Attack Speed -%.0f%% [DEBUFF | battle]" % [combatant.despair_slow_stacks, combatant.despair_slow_max_stacks, combatant.despair_slow_applied_percent])
+		lines.append("- %s: %d/%d stacks, Attack Speed -%.0f%% [DEBUFF | battle]" % [_effect_name(combatant.despair_slow_ability_id, "Attack-speed reduction"), combatant.despair_slow_stacks, combatant.despair_slow_max_stacks, combatant.despair_slow_applied_percent])
 	if combatant.despair_sanctuary_remaining > 0.0:
 		lines.append("- Still Sanctuary: Action locked, hostile immunity, heals %.0f%% max HP every %.1f s [BUFF | %.1f s]" % [combatant.despair_sanctuary_heal_percent, combatant.despair_sanctuary_interval, combatant.despair_sanctuary_remaining])
 	if not combatant.despair_growth_bonus_percent.is_empty():
-		lines.append("- Endless Descent: HP/DMG/ARM/MOVE +%.1f%%, Attack Speed +%.1f%% [BUFF | battle]" % [
+		lines.append("- Descent Without a Bottom: HP/DMG/ARM/MOVE +%.1f%%, Attack Speed +%.1f%% [BUFF | battle]" % [
 			float(combatant.despair_growth_bonus_percent.get(&"max_hp", 0.0)),
 			float(combatant.despair_growth_bonus_percent.get(&"attack_speed", 0.0)),
 		])
 	if combatant.envy_strongest_ally_damage_percent > 0.0:
 		var copied_damage: float = combatant.session.get_strongest_non_hero_ally_damage(combatant) * combatant.envy_strongest_ally_damage_percent / 100.0
 		if copied_damage > 0.0:
-			lines.append("- Borrowed Might: Damage +%.1f [BUFF | active]" % copied_damage)
+			lines.append("- Command Aura, Reversed: Damage +%.1f [BUFF | active]" % copied_damage)
 	if combatant.basic_attack_range_bonus > 0.0:
 		lines.append("- Farthest attack: Range +%.1f [BUFF | active]" % combatant.basic_attack_range_bonus)
 	if combatant.snapshot.is_boss and combatant.boss_phase > 1:
@@ -453,6 +456,10 @@ func _statuses_text() -> String:
 
 func _entry_name(entry: Dictionary, fallback: String) -> String:
 	var ability_id := StringName(entry.get("ability_id", &""))
+	return _content_name(ability_id) if not ability_id.is_empty() else fallback
+
+
+func _effect_name(ability_id: StringName, fallback: String) -> String:
 	return _content_name(ability_id) if not ability_id.is_empty() else fallback
 
 

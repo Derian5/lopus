@@ -7,6 +7,7 @@ const TYPES: Array[StringName] = [
 	&"job_unlock",
 	&"job_capacity",
 	&"job_ability",
+	&"job_item",
 ]
 
 var offer_id := ""
@@ -29,7 +30,7 @@ func is_valid() -> bool:
 		return false
 	if offer_type == &"hero_item":
 		return target_type == &"hero" and target_id.is_empty()
-	if offer_type in [&"job_unlock", &"job_capacity", &"job_ability"]:
+	if offer_type in [&"job_unlock", &"job_capacity", &"job_ability", &"job_item"]:
 		return target_type == &"job" and not target_id.is_empty()
 	return false
 

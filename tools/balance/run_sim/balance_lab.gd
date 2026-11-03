@@ -7,10 +7,10 @@ extends Control
 
 const STYLE_HINTS := {
 	"heroes": "Buys items for every Hero (the weakest Hero gets the next item).",
-	"one_hero": "Buys items only for the focus Hero; that Hero is never executed.",
-	"army": "Buys Job unlocks, capacity and Job abilities for every Job.",
-	"one_job": "Spends everything on one Job (random per run, or Job A when Jobs = Fixed).",
-	"two_jobs": "Splits spending between two different Jobs (random per run, or Job A / Job B when Fixed).",
+	"one_hero": "Buys items only for the focus Hero. The strongest Hero is still executed, even if it is the focus Hero.",
+	"army": "Buys Job unlocks, capacity, purchased skill levels and post-battle x2 XP rewards for Soldiers (including Militia).",
+	"one_job": "Buys one Job's capacity/skills and x2 XP for Soldiers in that Job (random per run, or Job A when Fixed).",
+	"two_jobs": "Buys two Jobs' capacity/skills and x2 XP for Soldiers in those Jobs (random per run, or Job A / Job B when Fixed).",
 	"nothing": "Never buys anything (resurrection still allowed if enabled).",
 }
 
@@ -33,6 +33,8 @@ var reroll_spin: SpinBox
 var workers_spin: SpinBox
 var active_parallel = null
 var resurrect_box: CheckBox
+var rewards_box: CheckBox
+var reward_budget_spin: SpinBox
 var run_button: Button
 var stop_button: Button
 var open_button: Button
@@ -119,6 +121,19 @@ func _build_ui() -> void:
 	resurrect_box.text = "Resurrect dead Heroes"
 	resurrect_box.button_pressed = true
 	left.add_child(resurrect_box)
+	rewards_box = CheckBox.new()
+	rewards_box.text = "Buy x2 Soldier XP (army styles)"
+	rewards_box.button_pressed = true
+	var progression := registry.get_definition(&"progression.demo") as ProgressionDefinition
+	rewards_box.tooltip_text = "Army only, One Job and Two Jobs reward the highest battle-XP Soldiers first. Current price: %d Gold per Soldier, from Demo Progression." % progression.unit_reward_cost
+	left.add_child(rewards_box)
+	var rewards_grid := GridContainer.new()
+	rewards_grid.columns = 2
+	rewards_grid.add_theme_constant_override("h_separation", 12)
+	left.add_child(rewards_grid)
+	reward_budget_spin = _spin(rewards_grid, "Gold budget for XP rewards (%)", 0, 100, 50)
+	reward_budget_spin.tooltip_text = "Share of company Gold available after reserving resurrection costs. The rest stays for Market shopping. Rewards happen before shopping; no spending on a lost or final battle."
+	rewards_box.toggled.connect(func(enabled: bool) -> void: reward_budget_spin.editable = enabled)
 	_refresh_hero_pickers()
 	_refresh_job_pickers()
 
@@ -188,6 +203,8 @@ func _options() -> Dictionary:
 		"pick": ["easiest", "random", "hardest"][pick_mode.selected],
 		"rerolls": int(reroll_spin.value),
 		"resurrect": "true" if resurrect_box.button_pressed else "false",
+		"rewards": "true" if rewards_box.button_pressed else "false",
+		"reward_budget": int(reward_budget_spin.value),
 	}
 
 
@@ -291,6 +308,17 @@ func _summary_bbcode(reports: Array[Dictionary]) -> String:
 		var s: Dictionary = data.styles[style]
 		var rate := float(s.wins) / maxf(s.runs, 1)
 		lines.append("[cell]%s  [/cell][cell]%d[/cell][cell][color=%s]%.0f%%[/color][/cell][cell]%.1f[/cell][cell]%.2f[/cell][cell]%.2f[/cell]" % [SimBot.STYLE_NAMES[style], s.runs, _rate_color(rate), rate * 100.0, float(s.battles_won) / maxf(s.runs, 1), float(s.soldiers_lost) / maxf(s.battles, 1), float(s.hero_deaths) / maxf(s.battles, 1)])
+	lines.append("[/table]")
+	lines.append("")
+	lines.append("[font_size=20][color=#e6b85c]SOLDIER XP REWARDS[/color][/font_size]")
+	lines.append("[table=5][cell][b]Style[/b]  [/cell][cell][b]Rewards/run[/b]  [/cell][cell][b]Gold/run[/b]  [/cell][cell][b]Bonus XP/run[/b]  [/cell][cell][b]Final rank[/b][/cell]")
+	for style in SimBot.STYLES:
+		if not data.styles.has(style):
+			continue
+		var s: Dictionary = data.styles[style]
+		var runs := maxf(s.runs, 1)
+		lines.append("[cell]%s  [/cell][cell]%.1f[/cell][cell]%.0f[/cell][cell]%.0f[/cell][cell]%.2f[/cell]" % [SimBot.STYLE_NAMES[style], float(s.rewarded_soldiers) / runs,
+			float(s.spent.get("unit_rewards", 0)) / runs, float(s.reward_xp) / runs, float(s.veterancy) / runs])
 	lines.append("[/table]")
 	lines.append("")
 	lines.append("[font_size=20][color=#e6b85c]HEROES[/color][/font_size]")

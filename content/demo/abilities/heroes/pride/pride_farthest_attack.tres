@@ -50,8 +50,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.pride_farthest_attack"
-display_name = "Above the Fray"
-description = "Gains [buff]+{e0.attack_range_bonus} attack range[/buff]. Basic attacks target the farthest enemy in range."
+display_name = "Commanding High Ground"
+description = "Gains [buff]+{e0.attack_range_bonus} attack range[/buff]. Basic attacks target the farthest enemy in range.
+[lore]Units on high ground fire first. Pride is always on high ground.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

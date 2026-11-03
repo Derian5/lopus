@@ -26,6 +26,7 @@ static func equip_or_swap(
 		item_ids.append(instance_id)
 	else:
 		item_ids[slot_index] = instance_id
+	run_state.inventory.bind_if_locked(instance_id, String(target_data.target.unique_id))
 	return {
 		"ok": true,
 		"error": "",
@@ -78,10 +79,28 @@ static func _validate_item_for_target(
 		return _failure("Unknown item instance or definition: %s." % instance_id)
 	if target_kind != &"hero":
 		return _failure("Only Heroes can equip items.")
+	if not run_state.inventory.can_transfer_to(instance_id, target.unique_id):
+		return _failure(transfer_explanation(run_state, instance_id, registry))
 	var hero_definition := registry.get_definition(target.definition_id, false) as HeroDefinition
 	if not item.is_compatible_with_hero(hero_definition):
 		return _failure("%s can only be equipped by %s." % [item.display_name, item.eligibility_text()])
 	return {"ok": true, "error": ""}
+
+
+static func transfer_explanation(run_state: RunState, instance_id: StringName, registry: Node) -> String:
+	var instance := run_state.inventory.get_item(instance_id)
+	if not bool(instance.get("transfer_locked", false)):
+		return "This item can be transferred between compatible Heroes until the next battle. After that battle, it is bound to its Hero."
+	var bound := String(instance.get("bound_hero_id", ""))
+	if bound.is_empty():
+		return "This item has passed its transfer round. Equipping it will bind it to that Hero immediately."
+	var owner_name := bound
+	for hero in run_state.heroes:
+		if hero.unique_id == bound:
+			var definition := registry.get_definition(hero.definition_id, false) as HeroDefinition
+			owner_name = definition.display_name if definition != null else bound
+			break
+	return "This item is bound to %s after battle and cannot be transferred to another Hero. Items may only be transferred in their acquisition round, before battle. You can still sell it." % owner_name
 
 
 static func _item_definition(run_state: RunState, instance_id: StringName, registry: Node) -> ItemDefinition:

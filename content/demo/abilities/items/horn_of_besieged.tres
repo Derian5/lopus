@@ -36,8 +36,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_horn_of_besieged"
-display_name = "Call of the Besieged"
-description = "When {e0.min_wounded_allies}+ allies are below {e0.wounded_health_ratio:pct}% HP, the whole army [buff]attacks {e0.status.stat_modifiers.0.value}% faster[/buff] for {e0.status.default_duration}s."
+display_name = "Stockpile Panic"
+description = "When {e0.min_wounded_allies}+ allies are below {e0.wounded_health_ratio:pct}% HP, the whole army [buff]attacks {e0.status.stat_modifiers.0.value}% faster[/buff] for {e0.status.default_duration}s.
+[lore]When the walls crack, everyone swings faster.[/lore]"
 kind = 0
 cooldown_seconds = 40.0
 targeting_policy = 0

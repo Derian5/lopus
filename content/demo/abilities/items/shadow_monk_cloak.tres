@@ -16,8 +16,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_shadow_monk_cloak"
-display_name = "Vanish"
-description = "Below {e0.health_threshold:pct}% HP, [buff]turns invisible for {e0.duration}s[/buff] (enemies lose their target) and [heal]restores {e0.heal_percent}% Max HP[/heal]."
+display_name = "Blend Into Nothing"
+description = "Below {e0.health_threshold:pct}% HP, [buff]turns invisible for {e0.duration}s[/buff] (enemies lose their target) and [heal]restores {e0.heal_percent}% Max HP[/heal].
+[lore]There was a crowd here a moment ago. So was the monk.[/lore]"
 kind = 0
 cooldown_seconds = 30.0
 targeting_policy = 0

@@ -1,0 +1,413 @@
+{
+ "app": "arcadia-effects",
+ "v": 2,
+ "doc": {
+  "v": 2,
+  "id": "fx_cbo_ab_healing_ward",
+  "name": "CBO Ab Healing Ward",
+  "comp": {
+   "w": 256,
+   "h": 320,
+   "dur": 0.8,
+   "fps": 60
+  },
+  "cam": {
+   "comp": 37
+  },
+  "exp": {
+   "cols": 4,
+   "rows": 3,
+   "frames": 12,
+   "cellW": 192,
+   "cellH": 240,
+   "t0": 0.0,
+   "t1": 0.76,
+   "mode": "rgba",
+   "thr": 0,
+   "ss": 2
+  },
+  "layers": [
+   {
+    "id": "lr_hw_spirits",
+    "name": "Rise",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "add",
+    "em": {
+     "y": 90,
+     "shape": "box",
+     "sx": 50,
+     "sy": 10,
+     "dir": "dir",
+     "angle": -90,
+     "spread": 10,
+     "speed": 200,
+     "speedRnd": 0.4,
+     "rate": 50,
+     "bursts": [],
+     "seed": 68
+    },
+    "pt": {
+     "life": 0.6,
+     "lifeRnd": 0.3,
+     "sprite": {
+      "kind": "shape",
+      "id": "ember",
+      "p": {}
+     },
+     "size": 16,
+     "sizeRnd": 0.5,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0.4
+       },
+       {
+        "t": 0.3,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 0.2
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0
+       },
+       {
+        "t": 0.12,
+        "v": 1
+       },
+       {
+        "t": 0.7,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         230,
+         255,
+         210
+        ]
+       },
+       {
+        "t": 0.5,
+        "c": [
+         140,
+         230,
+         120
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         60,
+         160,
+         80
+        ]
+       }
+      ]
+     },
+     "drag": 0.8,
+     "turbAmp": 80,
+     "turbFreq": 2,
+     "glow": 0.5,
+     "gravY": 0,
+     "squash": 0,
+     "alignVel": false,
+     "stretch": 0
+    },
+    "end": 0.5
+   },
+   {
+    "id": "lr_hw_totem",
+    "name": "Ward Glow",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "add",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.1,
+       "v": 0.6,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.7,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "soft",
+      "p": {}
+     },
+     "size": 360,
+     "x": 0,
+     "y": -40,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0.6,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.15,
+        "v": 1.0,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.7,
+        "v": 1.05,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 0.18,
+     "rot": 0,
+     "color": [
+      120,
+      220,
+      110
+     ],
+     "glow": 0.3,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 0
+    },
+    "end": 0.72
+   },
+   {
+    "id": "lr_hw_mask",
+    "name": "Spirit Mask",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "add",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.12,
+       "v": 0.8,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.5,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "poly",
+      "p": {
+       "n": 6
+      }
+     },
+     "size": 70,
+     "x": 0,
+     "y": -90,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0.6,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.4,
+        "v": 1.1,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 1.0,
+     "rot": 0,
+     "color": [
+      200,
+      255,
+      170
+     ],
+     "glow": 0.6,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 0
+    },
+    "end": 0.52
+   },
+   {
+    "id": "lr_hw_ring",
+    "name": "Ring",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "add",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0.9,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.2,
+       "v": 0.63,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.5,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "ring",
+      "p": {
+       "th": 0.08
+      }
+     },
+     "size": 170,
+     "x": 0,
+     "y": 100,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0.2,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.5,
+        "v": 1.3,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 1.0,
+     "rot": 0,
+     "color": [
+      130,
+      230,
+      120
+     ],
+     "glow": 0.5,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 1
+    },
+    "end": 0.52
+   }
+  ]
+ },
+ "tex": {}
+}

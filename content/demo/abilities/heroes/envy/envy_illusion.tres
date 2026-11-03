@@ -51,8 +51,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.envy_illusion"
-display_name = "Perfect Imitation"
-description = "Creates an allied [summon]illusion[/summon] of the strongest non-boss enemy with [summon]{e0.stat_percent}% of its stats[/summon] and its move speed. Lasts until the battle ends and uses basic attacks only."
+display_name = "Envious Mirror Image"
+description = "Creates an allied [summon]illusion[/summon] of the strongest non-boss enemy with [summon]{e0.stat_percent}% of its stats[/summon] and its move speed. Lasts until the battle ends and uses basic attacks only.
+[lore]A blademaster's mirror image, cast on someone else's reflection.[/lore]"
 cooldown_seconds = 10.0
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

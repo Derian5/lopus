@@ -1,0 +1,132 @@
+{
+  "item_description": "Shared Job equipment. Bonuses apply to every Soldier in this Job; cooldowns are tracked individually.",
+  "status_description": "Job equipment effect.",
+  "status_names": {
+    "stun": "Stunned",
+    "root": "Rooted",
+    "bleed": "Ragged Wound",
+    "armor": "Under My Shield"
+  },
+  "items": {
+    "clay_tipped_quiver": {
+      "name": "Clay-Tipped Quiver",
+      "ability_name": "Shattering Arrowhead",
+      "description_template": "Arrows deal normal damage to the primary target and [dmg]{e0.parameters.percent}% attack damage to other enemies around it[/dmg]. Fragments do not trigger basic attack effects."
+    },
+    "grave_watchers_lens": {
+      "name": "Grave Watcher's Lens",
+      "ability_name": "Find the Gap",
+      "description_template": "Basic attacks [dmg]ignore {e0.parameters.percent}% of the target's armor[/dmg]."
+    },
+    "marsh_tracker_bandolier": {
+      "name": "Marsh Tracker's Bandolier",
+      "ability_name": "Entangling Shot",
+      "description_template": "When an enemy gets close, [cc]roots it for {e0.parameters.root_duration}s[/cc] and [buff]retreats {e0.parameters.retreat_distance} px[/buff] in a safe direction."
+    },
+    "raven_bone_arrows": {
+      "name": "Raven-Bone Arrows",
+      "ability_name": "Finish the Survivors",
+      "description_template": "Basic attacks deal [dmg]{e0.parameters.percent}% more damage[/dmg] to enemies below {e0.parameters.threshold:pct}% HP."
+    },
+    "harvest_hook_spear": {
+      "name": "Harvest-Hook Spear",
+      "ability_name": "Halt!",
+      "description_template": "Every {e0.parameters.hits} basic attacks, [cc]stuns the target for {e0.parameters.stun}s[/cc]. Each Soldier has an individual attack counter."
+    },
+    "field_kettle": {
+      "name": "Field Kettle",
+      "ability_name": "Last Push",
+      "description_template": "Below {e0.parameters.threshold:pct}% HP, gains [buff]+{e0.parameters.base_percent}% damage and another +{e0.parameters.per_death_percent}% per fallen allied Hero or Soldier[/buff] for the rest of the battle. Reapplying updates the bonus instead of stacking it. Summons do not count."
+    },
+    "village_elders_horn": {
+      "name": "Village Elder's Horn",
+      "ability_name": "Stand Together!",
+      "description_template": "Gains [shield]a shield equal to {e0.parameters.per_ally_percent}% of the wearer's maximum HP per other nearby allied Militia Soldier[/shield]. Lasts until absorbed; repeated applications do not stack shields from this ability."
+    },
+    "village_watch_gambeson": {
+      "name": "Village Watch Gambeson",
+      "ability_name": "Shoulder to Shoulder",
+      "description_template": "Takes [shield]{e0.parameters.per_ally_percent}% less basic attack damage per other nearby allied Militia Soldier[/shield]. Does not reduce ability damage."
+    },
+    "iron_oath_gospel": {
+      "name": "Gospel of the Iron Oath",
+      "ability_name": "Shared Blessing",
+      "description_template": "Each effective heal also [heal]heals another wounded ally for {e0.parameters.percent}% of the HP restored[/heal]. This additional healing does not trigger another echo."
+    },
+    "quiet_prayer_censer": {
+      "name": "Censer of Quiet Prayer",
+      "ability_name": "No Prayer Wasted",
+      "description_template": "[shield]{e0.parameters.percent}% of overhealing becomes a shield[/shield]. The shield has no cap, stacks across multiple Priests and lasts until absorbed."
+    },
+    "last_confession_seal": {
+      "name": "Seal of the Last Confession",
+      "ability_name": "Not Your Time Yet",
+      "description_template": "An ally below {e0.parameters.threshold:pct}% HP gains [buff]immortality for {e0.parameters.duration}s[/buff]. If they reach 0 HP, they keep fighting but die when the effect ends, even if healed. If they never reach 0 HP, they survive."
+    },
+    "consecrated_oil_flask": {
+      "name": "Flask of Consecrated Oil",
+      "ability_name": "Repurposed Blessing",
+      "description_template": "[dmg]Deals {e0.parameters.percent}% of effective healing as damage to the enemy nearest the healed ally[/dmg]. This damage does not trigger lifesteal."
+    },
+    "rooted_greaves": {
+      "name": "Rooted Greaves",
+      "ability_name": "Immovable",
+      "description_template": "[buff]Reduces knockback suffered by the wearer by {e0.parameters.percent}%[/buff]."
+    },
+    "funeral_watch_lantern": {
+      "name": "Funeral Watch Lantern",
+      "ability_name": "Under My Shield",
+      "description_template": "Increases [buff]an allied Shieldbearer's armor by {e0.parameters.armor} for {e0.parameters.duration}s[/buff]. Stacks without limit; each stack has its own duration."
+    },
+    "last_redoubt_chain": {
+      "name": "Chain of the Last Redoubt",
+      "ability_name": "Eyes on Me",
+      "description_template": "[cc]Taunts one enemy attacking another ally for {e0.parameters.duration}s[/cc] and gains [buff]+{e0.parameters.armor} armor for the same duration[/buff]. Attacks already in progress are not redirected."
+    },
+    "city_gate_shield": {
+      "name": "City Gate Shield",
+      "ability_name": "Weather the Onslaught",
+      "description_template": "Every {cd}s, deals [dmg]{e0.parameters.percent}% of the HP actually lost over the last {e0.parameters.window}s[/dmg] as damage to surrounding enemies. Damage absorbed by shields does not count."
+    },
+    "closed_circle_chalk": {
+      "name": "Closed-Circle Chalk",
+      "ability_name": "Sturdy Vessel",
+      "description_template": "The wearer's summons gain [buff]+{e0.parameters.percent}% maximum HP[/buff]. When they merge, the bonus is retained once rather than reapplied to the already boosted total."
+    },
+    "hungry_pact_ring": {
+      "name": "Ring of the Hungry Pact",
+      "ability_name": "Reclaim the Pledge",
+      "description_template": "When one of the wearer's summons dies, [heal]restores {e0.parameters.percent}% of the wearer's maximum HP[/heal]. Merging, splitting and summon expiration do not trigger this healing."
+    },
+    "marrow_whistle": {
+      "name": "Marrow Whistle",
+      "ability_name": "Double Call",
+      "description_template": "The next summon creates [summon]{e0.parameters.count} creatures, each with {e0.parameters.power_percent}% of normal HP and damage[/summon]. Requires two free summon slots. Merging uses their actual boosted stats."
+    },
+    "otherworldly_beast_bridle": {
+      "name": "Otherworldly Beast's Bridle",
+      "ability_name": "Fulfill the Pact",
+      "description_template": "Gains [buff]{e0.parameters.percent}% of the maximum HP and damage of each of the wearer's living summons[/buff]. Creatures temporarily absorbed by a merge are not counted separately."
+    },
+    "executioners_serrated_cleaver": {
+      "name": "Executioner's Serrated Cleaver",
+      "ability_name": "Ragged Wound",
+      "description_template": "Each basic attack inflicts [dmg]bleeding: {e0.parameters.damage} damage/s for {e0.parameters.duration}s[/dmg]. Stacks without limit; each stack expires independently."
+    },
+    "judicial_duel_gauntlet": {
+      "name": "Judicial Duel Gauntlet",
+      "ability_name": "First Thrust",
+      "description_template": "The first successful basic attack against each new enemy deals [dmg]{e0.parameters.percent}% of normal damage[/dmg]. Critical damage multiplies this bonus."
+    },
+    "penitents_harness": {
+      "name": "Penitent's Harness",
+      "ability_name": "Nothing to Lose",
+      "description_template": "Below {e0.parameters.threshold:pct}% HP, gains [buff]+{e0.parameters.speed_percent}% attack speed and +{e0.parameters.crit_percent}% critical chance for {e0.parameters.duration}s[/buff]."
+    },
+    "grave_regiment_axe": {
+      "name": "Grave Regiment Axe",
+      "ability_name": "Repurposed Strength",
+      "description_template": "Gains [buff]armor equal to {e0.parameters.percent}% of the wearer's current attack damage[/buff]."
+    }
+  }
+}

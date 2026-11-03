@@ -28,7 +28,8 @@ func _run() -> void:
 	enemies.set_statistics(statistics)
 	await _layout()
 	var background := allies.get_theme_stylebox("panel") as StyleBoxFlat
-	_check(background != null and background.bg_color.a > 0.7 and background.bg_color.a < 0.85 and allies.modulate.a == 1.0, "Only the panel background is translucent; text and controls retain full opacity.")
+	_check(background != null and background.bg_color.a > 0.7 and background.bg_color.a < 0.85, "The panel background is translucent.")
+	_check(is_equal_approx(allies.modulate.a, allies.IDLE_ALPHA) and is_equal_approx(enemies.modulate.a, enemies.IDLE_ALPHA), "Away from the pointer the whole panel, text included, fades to its idle opacity.")
 	_check(allies.get_node("%Title").text.contains("120") and enemies.get_node("%Title").text.contains("80"), "Both headers show their own totals.")
 	var original_rect := allies.get_global_rect()
 	var arena: Control = combat.get_node("Page/VBox/BattleArea/Arena")
@@ -63,7 +64,7 @@ func _run() -> void:
 	_check(enemies.collapsed and not allies.collapsed and enemies.size.y < 75.0, "Enemy statistics have their own independent collapse button.")
 	combat.free()
 	if failures == 0:
-		print("Combat statistics panel tests passed: translucent background, independent collapse, live totals, resize and expansion.")
+		print("Combat statistics panel tests passed: translucent background, idle fade, independent collapse, live totals, resize and expansion.")
 		quit()
 	else:
 		quit(1)

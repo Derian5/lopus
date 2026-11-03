@@ -2,33 +2,62 @@ class_name MarketGenerator
 extends RefCounted
 
 
-const MIN_OFFERS := 5
-const MAX_OFFERS := 7
+const MIN_OFFERS := MarketState.OFFER_COUNT
+const MAX_OFFERS := MarketState.OFFER_COUNT
+const ARMY_OFFER_CHANCE := 0.70
 static func generate_offers(
 	run_state: RunState,
 	registry: Node,
 	stream: RngStreamState,
 	first_serial: int,
-	minimum_count: int = MIN_OFFERS
+	pinned_offers: Array[MarketOffer] = []
 ) -> Dictionary:
 	var candidates := _collect_candidates(run_state, registry)
-	minimum_count = clampi(minimum_count, MIN_OFFERS, MAX_OFFERS)
-	if candidates.size() < minimum_count:
+	var offers: Array[MarketOffer] = []
+	offers.resize(MAX_OFFERS)
+	var needed := MAX_OFFERS
+	var pinned_army := false
+	for index in mini(pinned_offers.size(), MAX_OFFERS):
+		var pinned := pinned_offers[index]
+		if pinned == null:
+			continue
+		offers[index] = pinned
+		needed -= 1
+		pinned_army = pinned_army or pinned.target_type == &"job"
+		# A locked skill/capacity must not be selected a second time. Items retain
+		# their remaining stock copies, since gear is not bound to a specific Hero.
+		for candidate_index in candidates.size():
+			var candidate := candidates[candidate_index]
+			if candidate.offer_type == pinned.offer_type and candidate.content_id == pinned.content_id and candidate.target_id == pinned.target_id:
+				candidates.remove_at(candidate_index)
+				break
+	if candidates.size() < needed:
 		return {"ok": false, "error": "Not enough eligible Market content."}
-	var desired_count := MIN_OFFERS + int(stream.next_u32() % (MAX_OFFERS - MIN_OFFERS + 1))
-	desired_count = maxi(desired_count, minimum_count)
-	desired_count = mini(desired_count, candidates.size())
 	var selected: Array[Dictionary] = []
-	_pick_from_group(candidates, selected, stream, true)
-	_pick_from_group(candidates, selected, stream, false)
-	while selected.size() < desired_count and not candidates.is_empty():
+	if needed > 0:
+		var include_army := pinned_army or float(stream.next_u32()) / 4294967296.0 < ARMY_OFFER_CHANCE
+		if include_army and not pinned_army:
+			_pick_from_group(candidates, selected, stream, false)
+		elif not include_army:
+			var hero_candidates: Array[Dictionary] = []
+			for candidate in candidates:
+				if bool(candidate.is_hero_offer):
+					hero_candidates.append(candidate)
+			# An exhausted category must not prevent an otherwise valid refresh.
+			if hero_candidates.size() >= needed:
+				candidates = hero_candidates
+	while selected.size() < needed and not candidates.is_empty():
 		var index := _weighted_index(candidates, stream)
 		selected.append(candidates[index])
 		candidates.remove_at(index)
 
-	var offers: Array[MarketOffer] = []
 	var serial := first_serial
-	for candidate in selected:
+	var selected_index := 0
+	for index in MAX_OFFERS:
+		if offers[index] != null:
+			continue
+		var candidate := selected[selected_index]
+		selected_index += 1
 		var offer := MarketOffer.new()
 		offer.offer_id = "market-%08d" % serial
 		offer.offer_type = candidate.offer_type
@@ -37,7 +66,7 @@ static func generate_offers(
 		offer.target_type = candidate.target_type
 		offer.target_id = candidate.target_id
 		offer.allowed_job_ids = candidate.allowed_job_ids.duplicate()
-		offers.append(offer)
+		offers[index] = offer
 		serial += 1
 	return {
 		"ok": true,
@@ -86,6 +115,13 @@ static func _collect_candidates(run_state: RunState, registry: Node) -> Array[Di
 	var jobs := _definitions(registry, JobDefinition)
 	for item_definition in items:
 		var item := item_definition as ItemDefinition
+		if item.is_job_item():
+			for job_id in item.allowed_job_ids:
+				var build := _find_job_build(run_state, job_id)
+				if not run_state.unlocked_job_ids.has(job_id) or (build != null and (build.item_ids.has(item.id) or build.item_ids.size() >= JobBuildState.MAX_ITEM_SLOTS)):
+					continue
+				candidates.append(_candidate(&"job_item", item.id, item.price, &"job", String(job_id), [job_id], 90.0, false))
+			continue
 		for hero in run_state.heroes:
 			var hero_definition := registry.get_definition(hero.definition_id, false) as HeroDefinition
 			if hero.life_state == HeroState.EXECUTED or not item.is_compatible_with_hero(hero_definition):

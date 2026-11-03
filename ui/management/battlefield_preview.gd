@@ -333,6 +333,9 @@ func _draw_token(token: Dictionary, font: Font, focused: bool) -> void:
 	if badge is Texture2D:
 		var badge_size := Vector2(radius * 1.15, radius * 1.38)
 		draw_texture_rect(badge, Rect2(center - badge_size * 0.5, badge_size), false)
+	elif token.get("icon") is Texture2D:
+		var icon_size := Vector2.ONE * radius * 1.3
+		draw_texture_rect(token.icon, Rect2(center - icon_size * 0.5, icon_size), false)
 	else:
 		var glyph_size := int(radius * 1.05)
 		draw_string(font, center + Vector2(-radius, glyph_size * 0.36), String(token.glyph), HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, glyph_size, ring.lightened(0.45))
@@ -389,6 +392,7 @@ func _player_token(snapshot: CombatUnitSnapshot, position: Vector2) -> Dictionar
 	return {
 		"id": snapshot.runtime_id, "kind": kind, "index": index, "team": "player",
 		"name": snapshot.display_name, "color": snapshot.placeholder_color, "glyph": glyph, "badge": badge,
+		"icon": job.icon if job != null and kind == "soldier" else null,
 		"veterancy": snapshot.veterancy_level if kind == "soldier" else -1,
 		"ranged": snapshot.attack_type == &"ranged", "range": snapshot.stats.attack_range, "pos": position, "boss": false,
 	}

@@ -39,6 +39,8 @@ enum ActivationMode {
 
 @export var kind := AbilityKind.ACTIVE
 @export var activation_mode := ActivationMode.STANDARD
+## Reactive self-cast on actual HP damage; never selected by the normal AI.
+@export var trigger_on_damage := false
 @export_range(0.0, 3600.0, 0.1, "or_greater") var cooldown_seconds := 0.0
 @export_range(0.0, 3600.0, 0.1, "or_greater") var initial_cooldown_seconds := 0.0
 @export var targeting_policy := TargetingPolicy.CLOSEST_ENEMY

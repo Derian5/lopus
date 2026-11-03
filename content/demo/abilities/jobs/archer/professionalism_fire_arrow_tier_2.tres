@@ -50,5 +50,6 @@ presentation_style = &"fire"
 projectile_vfx = &"fire_arrow"
 available_to_heroes = false
 id = &"ability.archer_professionalism_fire_arrow_tier_2"
-display_name = "Fire Arrow II"
-description = "The next basic attack fires a flaming arrow: [dmg]{e0.amount} damage[/dmg] to enemies within {area} of the impact, who then [dmg]burn for {e1.status.periodic_effects.0.amount} damage per second[/dmg] for {e1.status.default_duration}s."
+display_name = "Searing Arrows II"
+description = "The next basic attack fires a flaming arrow: [dmg]{e0.amount} damage[/dmg] to enemies within {area} of the impact, who then [dmg]burn for {e1.status.periodic_effects.0.amount} damage per second[/dmg] for {e1.status.default_duration}s.
+[lore]Autocast on, and now the whole hill is burning.[/lore]"

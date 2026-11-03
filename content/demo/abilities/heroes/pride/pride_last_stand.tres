@@ -58,4 +58,5 @@ allowed_hero_ids = Array[StringName]([&"hero.control_savant"])
 hero_levels = Array[ExtResource("2")]([SubResource("Level1"), SubResource("Level2"), SubResource("Level3"), SubResource("Level4")])
 id = &"ability.pride_last_stand"
 display_name = "Death Is Beneath Us"
-description = "Heroes and Soldiers keep fighting for [buff]{e0.duration}s at 0 HP[/buff], invulnerable and untargetable. Summons are excluded."
+description = "Heroes and Soldiers keep fighting for [buff]{e0.duration}s at 0 HP[/buff], invulnerable and untargetable. Summons are excluded.
+[lore]The army keeps fighting at zero health, out of sheer embarrassment.[/lore]"

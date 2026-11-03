@@ -14,8 +14,9 @@ status = ExtResource("3")
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.troll_priest_poison"
-display_name = "Troll Venom"
-description = "Poisons a random enemy that is not poisoned yet: [dmg]{e0.status.periodic_effects.0.amount} damage per second[/dmg] until the battle ends."
+display_name = "Envenomed Spit"
+description = "Poisons a random enemy that is not poisoned yet: [dmg]{e0.status.periodic_effects.0.amount} damage per second[/dmg] until the battle ends.
+[lore]Lasts the whole battle. Bring an antidote, or a better plan.[/lore]"
 cooldown_seconds = 5.0
 targeting_policy = 5
 delivery_method = 2

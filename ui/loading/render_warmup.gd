@@ -25,7 +25,7 @@ func prepare(textures: Array[Texture2D], materials: Array[Material], fonts: Arra
 	for font in fonts:
 		for font_size in font_sizes:
 			var label := Label.new()
-			label.text = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789%+-.,:!?/()"
+			label.text = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789%+-.,:!?/() ВРАГИ УСИЛЯЮТСЯ"
 			label.add_theme_font_override("font", font)
 			label.add_theme_font_size_override("font_size", font_size)
 			label.size = Vector2(256, 200)

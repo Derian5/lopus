@@ -16,8 +16,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_martyr_ribs"
-display_name = "Martyrdom"
-description = "[shield]Takes {e0.redirect_percent}% of the damage[/shield] dealt to allies within {e0.radius} and [heal]heals for {e0.heal_percent}%[/heal] of the damage taken this way."
+display_name = "Testudo"
+description = "[shield]Takes {e0.redirect_percent}% of the damage[/shield] dealt to allies within {e0.radius} and [heal]heals for {e0.heal_percent}%[/heal] of the damage taken this way.
+[lore]Take the blows for the line, heal from the bruises.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

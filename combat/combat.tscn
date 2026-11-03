@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://ui/combat/combat_statistics_panel.tscn" id="4_statistics"]
 [ext_resource type="PackedScene" path="res://ui/combat/selected_unit_panel.tscn" id="5_selected"]
 [ext_resource type="PackedScene" path="res://ui/management/run_event_popup.tscn" id="6_run_event"]
+[ext_resource type="Script" path="res://ui/combat/enemy_enrage_banner.gd" id="7_enrage"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBackground"]
 bg_color = Color(0.012, 0.014, 0.019, 1)
@@ -170,6 +171,21 @@ layout_mode = 2
 disabled = true
 text = "CONTINUE"
 theme_type_variation = &"PrimaryButton"
+
+[node name="EnemyEnrageBanner" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 150
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -430.0
+offset_top = 105.0
+offset_right = 430.0
+offset_bottom = 185.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("7_enrage")
 
 [node name="PlayerStatistics" parent="." unique_id=885549192 instance=ExtResource("4_statistics")]
 unique_name_in_owner = true

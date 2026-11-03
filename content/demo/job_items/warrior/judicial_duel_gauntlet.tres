@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/stat_modifier.gd" id="2"]
+[ext_resource type="Texture2D" path="res://graphics/ui/item_icons/job_items/warrior/judicial_duel_gauntlet.png" id="3"]
+
+[sub_resource type="Resource" id="Stat0"]
+script = ExtResource("2")
+stat = "crit_chance"
+operation = 0
+value = 20.0
+
+[resource]
+script = ExtResource("1")
+id = &"item.job_warrior_judicial_duel_gauntlet"
+display_name = "Tourney Duel Gauntlet"
+description = "Throw it at a man's feet and the first blow is yours. Calradian custom."
+category = 0
+price = 400
+sell_price = 200
+allowed_job_ids = Array[StringName]([&"job.warrior"])
+ability_ids = Array[StringName]([&"ability.item_job_warrior_judicial_duel_gauntlet"])
+icon = ExtResource("3")
+passive_effects = Array[ExtResource("2")]([SubResource("Stat0")])
+tags = Array[StringName]([&"item", &"job_item", &"warrior"])

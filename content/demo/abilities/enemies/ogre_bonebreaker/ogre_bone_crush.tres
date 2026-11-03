@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://graphics/generated/runware/final/ability_wrath_ground_slam.png" id="2"]
+[ext_resource type="Script" path="res://content/definitions/effects/ground_slam_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="Crush"]
+script = ExtResource("3")
+effect_id = &"effect.ogre_bone_crush"
+damage_multiplier = 1.5
+radius = 130.0
+immediate_impact = true
+
+[resource]
+script = ExtResource("1")
+presentation_icon = ExtResource("2")
+id = &"ability.ogre_bone_crush"
+display_name = "Ogre Bash"
+description = "The next basic attack deals [dmg]{e0.damage_multiplier:pct}% of Attack Damage[/dmg] to its target and nearby enemies.
+[lore]Two heads, one club, zero hesitation.[/lore]"
+activation_mode = 1
+cooldown_seconds = 4.0
+targeting_policy = 1
+delivery_method = 1
+area_radius = 130.0
+priority = 60
+tags = Array[StringName]([&"ability", &"active", &"enemy", &"area"])
+effects = Array[AbilityEffect]([SubResource("Crush")])
+presentation_color = Color(0.86, 0.42, 0.2, 1)
+presentation_text = "Bone-Crushing Blow"
+presentation_style = &"impact"
+available_to_heroes = false

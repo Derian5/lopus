@@ -16,8 +16,9 @@ max_allies = 5
 script = ExtResource("1")
 presentation_icon = ExtResource("icon")
 id = &"ability.militia_strength_in_numbers"
-display_name = "Strength in Numbers"
-description = "Gains [buff]+{e0.value_per_ally} armor[/buff] for each other Militia within {e0.radius}, up to [buff]+{e0.value_per_ally*e0.max_allies} armor[/buff]."
+display_name = "Peasant Rush"
+description = "Gains [buff]+{e0.value_per_ally} armor[/buff] for each other Militia within {e0.radius}, up to [buff]+{e0.value_per_ally*e0.max_allies} armor[/buff].
+[lore]Six peasants with pitchforks is a strategy. Kekeke.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 450.0
+value = 225.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "cooldown_reduction"
 operation = 0
-value = 35.0
+value = 17.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "damage"
 operation = 0
-value = 40.0
+value = 20.0
 
 [resource]
 script = ExtResource("1")
@@ -28,9 +28,9 @@ icon = ExtResource("2")
 category = 3
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([])
-price = 350
-sell_price = 175
+price = 230
+sell_price = 115
 id = &"item.executor_seal"
-display_name = "Executor's Seal"
-description = "A token that makes the whole army fight harder."
+display_name = "Executor's Signet of Honor"
+description = "Stamped with an oath older than any templar: 'En taro...' The rest is worn away."
 tags = Array[StringName]([&"item", &"hero", &"command"])

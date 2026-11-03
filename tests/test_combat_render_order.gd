@@ -32,6 +32,9 @@ func _run() -> void:
 		unit.health_bar_offset = 38.0
 	var near := session.get_combatant_by_runtime_id("near")
 	var far := session.get_combatant_by_runtime_id("far")
+	# Healthy regular units hide their bars; explicitly select the overlap probe.
+	near.selected = true
+	near.overhead_bar_alpha = 1.0
 	near.position = Vector2(90, 100)
 	far.position = Vector2(90, 85)
 	session.get_combatant_by_runtime_id("enemy").position = Vector2(155, 155)
@@ -68,6 +71,7 @@ func _run() -> void:
 		_check_pixel(viewport, Vector2i(90, 95), Color.RED, "A restored foreground body is drawn above the background unit again.")
 	viewport.free()
 	await _test_combat_ui_layers(rendered)
+	await process_frame
 	if failures == 0:
 		print("Combat render-order tests passed%s." % (" (including rendered pixel checks)" if rendered else " (layer and lifecycle checks)"))
 		quit()
@@ -87,6 +91,10 @@ func _test_combat_ui_layers(rendered: bool) -> void:
 	combat.set_process(false)
 	var session: CombatSession = combat.get_node("%CombatSession")
 	session.setup([_unit("ui-overlap", Color.BLUE)], [_unit("ui-enemy", Color.GRAY, CombatUnitSnapshot.Team.ENEMY)], 77002)
+	# These solid colour probes test draw order, independently of intentional
+	# foreground fog and screen colour grading. Weather has its own pixel test.
+	if session.atmosphere != null:
+		session.atmosphere.hide()
 	session.set_process(false)
 	session.set_physics_process(false)
 	for unit in session.combatants:

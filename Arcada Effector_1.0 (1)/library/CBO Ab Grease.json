@@ -1,0 +1,425 @@
+{
+ "app": "arcadia-effects",
+ "v": 2,
+ "doc": {
+  "v": 2,
+  "id": "fx_cbo_ab_grease",
+  "name": "CBO Ab Grease",
+  "comp": {
+   "w": 512,
+   "h": 320,
+   "dur": 0.8,
+   "fps": 60
+  },
+  "cam": {
+   "comp": 37
+  },
+  "exp": {
+   "cols": 4,
+   "rows": 3,
+   "frames": 12,
+   "cellW": 288,
+   "cellH": 180,
+   "t0": 0.0,
+   "t1": 0.78,
+   "mode": "rgba",
+   "thr": 0,
+   "ss": 2
+  },
+  "layers": [
+   {
+    "id": "lr_gr_splash",
+    "name": "Puff",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "normal",
+    "em": {
+     "y": 0,
+     "shape": "circle",
+     "sx": 60,
+     "sy": 30.0,
+     "dir": "out",
+     "speed": 220,
+     "speedRnd": 0.5,
+     "bursts": [
+      {
+       "t": 0,
+       "n": 16
+      }
+     ],
+     "seed": 19
+    },
+    "pt": {
+     "life": 0.6,
+     "lifeRnd": 0.3,
+     "sprite": {
+      "kind": "shape",
+      "id": "blob",
+      "p": {}
+     },
+     "size": 60,
+     "sizeRnd": 0.4,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0.5
+       },
+       {
+        "t": 1,
+        "v": 1.4
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0.9
+       },
+       {
+        "t": 0.5,
+        "v": 0.54
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         70,
+         55,
+         35
+        ]
+       },
+       {
+        "t": 0.5,
+        "c": [
+         45,
+         35,
+         22
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         25,
+         20,
+         14
+        ]
+       }
+      ]
+     },
+     "drag": 3.5,
+     "gravY": 300,
+     "spin": 50,
+     "squash": 1
+    },
+    "end": 0.05
+   },
+   {
+    "id": "lr_gr_drops",
+    "name": "Sparks",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "add",
+    "em": {
+     "x": 0,
+     "y": 0,
+     "shape": "point",
+     "sx": 60,
+     "dir": "dir",
+     "angle": -90,
+     "spread": 140,
+     "speed": 360,
+     "speedRnd": 0.5,
+     "bursts": [
+      {
+       "t": 0,
+       "n": 20
+      }
+     ],
+     "seed": 20
+    },
+    "pt": {
+     "life": 0.45,
+     "lifeRnd": 0.4,
+     "sprite": {
+      "kind": "shape",
+      "id": "dot",
+      "p": {}
+     },
+     "size": 12,
+     "sizeRnd": 0.5,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 1
+       },
+       {
+        "t": 0.4,
+        "v": 0.7
+       },
+       {
+        "t": 1,
+        "v": 0.1
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 1
+       },
+       {
+        "t": 0.6,
+        "v": 0.8
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         255,
+         200,
+         120
+        ]
+       },
+       {
+        "t": 0.5,
+        "c": [
+         180,
+         110,
+         40
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         70,
+         40,
+         15
+        ]
+       }
+      ]
+     },
+     "alignVel": false,
+     "stretch": 0,
+     "gravY": 900,
+     "drag": 0.8,
+     "glow": 0.1,
+     "spin": 180
+    },
+    "end": 0.05
+   },
+   {
+    "id": "lr_gr_pool",
+    "name": "Grease Pool",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "normal",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.15,
+       "v": 0.85,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.6,
+       "v": 0.7,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.78,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "blob",
+      "p": {}
+     },
+     "size": 320,
+     "x": 0,
+     "y": 0,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0.3,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.2,
+        "v": 1.0,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.78,
+        "v": 1.08,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 1.0,
+     "rot": 0,
+     "color": [
+      90,
+      62,
+      30
+     ],
+     "glow": 0,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 1
+    },
+    "end": 0.8
+   },
+   {
+    "id": "lr_gr_sheen",
+    "name": "Oily Sheen",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "add",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.2,
+       "v": 0.6,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.75,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "soft",
+      "p": {}
+     },
+     "size": 260,
+     "x": 0,
+     "y": 0,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0.6,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.75,
+        "v": 1.05,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 1.0,
+     "rot": 0,
+     "color": [
+      255,
+      170,
+      80
+     ],
+     "glow": 0.0,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 1
+    },
+    "end": 0.77
+   }
+  ]
+ },
+ "tex": {}
+}

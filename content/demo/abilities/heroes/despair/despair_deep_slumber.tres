@@ -46,8 +46,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.despair_deep_slumber"
-display_name = "Deep Slumber"
-description = "Puts the nearest enemy to [cc]sleep for {e0.duration}s[/cc]. Damage to its HP wakes it."
+display_name = "Dreadlord's Lullaby"
+description = "Puts the nearest enemy to [cc]sleep for {e0.duration}s[/cc]. Damage to its HP wakes it.
+[lore]Sleep, the dreadlord whispered. Damage wakes them; boredom does not.[/lore]"
 cooldown_seconds = 8.0
 targeting_policy = 1
 effects = Array[AbilityEffect]([SubResource("Base")])

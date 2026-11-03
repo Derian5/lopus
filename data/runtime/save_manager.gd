@@ -53,7 +53,21 @@ func load_run(registry: Node = null) -> Dictionary:
 	var paths := _generation_paths()
 	if paths.is_empty():
 		return _failure(&"missing", "No saved run was found.", false)
-	var parsed := _read_dictionary(paths[-1])
+	var latest := _load_generation(paths[-1], registry)
+	if latest.ok or latest.code not in [&"corrupt", &"io_error"]:
+		return latest
+	for index in range(paths.size() - 2, -1, -1):
+		var recovered := _load_generation(paths[index], registry)
+		if recovered.ok:
+			recovered["recovered"] = true
+			recovered["recovered_from"] = paths[-1]
+			recovered["message"] = "The latest save could not be loaded. Recovered the previous checkpoint; recent progress may need to be replayed."
+			return recovered
+	return latest
+
+
+func _load_generation(path: String, registry: Node) -> Dictionary:
+	var parsed := _read_dictionary(path)
 	if not parsed.ok:
 		return parsed
 	var data: Dictionary = parsed.data
@@ -77,7 +91,7 @@ func load_run(registry: Node = null) -> Dictionary:
 		"code": &"ok",
 		"message": "Saved run loaded.",
 		"run_state": run_state,
-		"path": paths[-1],
+		"path": path,
 		"exists": true,
 	}
 
@@ -132,6 +146,19 @@ func _migrate_version_8(source: Dictionary) -> Dictionary:
 
 
 func _validate_shape(data: Dictionary) -> String:
+	if data.has("analytics") and not data.analytics is Dictionary:
+		return "Save field 'analytics' must be an object."
+	if data.has("last_battle_rewards") and not data.last_battle_rewards is Dictionary:
+		return "Save field 'last_battle_rewards' must be an object."
+	var rewards: Dictionary = data.get("last_battle_rewards", {})
+	if not rewards.is_empty():
+		if not rewards.get("result_id") is String or String(rewards.result_id).is_empty() or not rewards.get("units") is Dictionary:
+			return "Last battle reward data is incomplete."
+		for entry: Variant in rewards.units.values():
+			if not entry is Dictionary:
+				return "Last battle reward entry must be an object."
+			if typeof(entry.get("xp")) not in [TYPE_INT, TYPE_FLOAT] or float(entry.xp) < 0.0 or not entry.get("rewarded") is bool:
+				return "Last battle reward XP or awarded flag is invalid."
 	for key in ["save_version", "run_seed", "run_phase", "run_status", "current_act", "encounter_index", "gold", "selected_encounter_id", "encounter_committed", "next_modifier_serial"]:
 		if not data.has(key):
 			return "Save field '%s' is missing." % key
@@ -147,6 +174,9 @@ func _validate_shape(data: Dictionary) -> String:
 		for entry in data[key]:
 			if not entry is Dictionary:
 				return "Save field '%s' contains an invalid entry." % key
+	for build in data.job_builds:
+		if build.has("item_ids") and not build.item_ids is Array:
+			return "Shared Job item IDs must be an array."
 	for key in ["event_id", "node_id", "target_ids"]:
 		if not data.pending_event.has(key):
 			return "Pending Run Event state is incomplete."
@@ -177,8 +207,19 @@ func _validate_shape(data: Dictionary) -> String:
 			return "Execution history is missing ability levels."
 	if not data.inventory.has("items") or not data.inventory.items is Array:
 		return "Inventory items must be an array."
+	for item in data.inventory.items:
+		if not item is Dictionary:
+			return "Inventory contains an invalid item entry."
+		if item.has("transfer_locked") and not item.transfer_locked is bool:
+			return "Item transfer lock must be a boolean."
+		if item.has("bound_hero_id") and not item.bound_hero_id is String:
+			return "Item bound Hero ID must be a string."
 	if not data.market.has("offers") or not data.market.offers is Array:
 		return "Market offers must be an array."
+	if data.market.has("free_reroll_used") and not data.market.free_reroll_used is bool:
+		return "Market free reroll flag must be a boolean."
+	if data.market.has("visit_key") and not data.market.visit_key is String:
+		return "Market visit key must be a string."
 	for offer in data.market.offers:
 		if not offer is Dictionary:
 			return "Market contains an invalid offer."
@@ -198,6 +239,8 @@ func _validate_run(run_state: RunState, registry: Node) -> String:
 		return "Run status is invalid."
 	if run_state.gold < 0:
 		return "Gold cannot be negative."
+	if not run_state.last_battle_rewards.is_empty() and not run_state.applied_combat_result_ids.has(String(run_state.last_battle_rewards.get("result_id", ""))):
+		return "Unit rewards reference a battle that has not been applied."
 	if run_state.next_modifier_serial < 1:
 		return "Runtime modifier serial is invalid."
 	var route := registry.get_definition(RunState.ROUTE_DEFINITION_ID, false) as RouteDefinition if registry != null else null
@@ -272,6 +315,8 @@ func _validate_run(run_state: RunState, registry: Node) -> String:
 			var item := registry.get_definition(item_definition_id, false) as ItemDefinition if registry != null else null
 			if item != null and not item.is_compatible_with_hero(hero_definition):
 				return "Hero %s equips an incompatible item." % hero.unique_id
+			if not run_state.inventory.can_transfer_to(instance_id, hero.unique_id):
+				return "Hero %s equips an item bound to another Hero." % hero.unique_id
 	var non_executed_hero_count := 0
 	for hero in run_state.heroes:
 		if hero.life_state != HeroState.EXECUTED:
@@ -410,11 +455,27 @@ func _validate_run(run_state: RunState, registry: Node) -> String:
 	for item in run_state.inventory.items:
 		if registry != null and not registry.get_definition(StringName(item.get("definition_id", "")), false) is ItemDefinition:
 			return "Inventory references a missing item definition."
+		if not item.get("transfer_locked", false) is bool or not item.get("bound_hero_id", "") is String:
+			return "Inventory item transfer metadata is invalid."
+		var bound := String(item.get("bound_hero_id", ""))
+		if not bound.is_empty() and (not bool(item.get("transfer_locked", false)) or not heroes_by_id.has(bound)):
+			return "Inventory item binding references an invalid Hero or transfer window."
 	for build in run_state.job_builds:
 		if registry != null and not registry.get_definition(build.job_id, false) is JobDefinition:
 			return "Job build references a missing Job."
 		if not run_state.unlocked_job_ids.has(build.job_id):
 			return "A locked Job has an active build."
+		if build.item_ids.size() > JobBuildState.MAX_ITEM_SLOTS:
+			return "A Job equips too many shared items."
+		var job_items := {}
+		for item_id in build.item_ids:
+			if job_items.has(item_id):
+				return "A Job equips the same shared item twice."
+			job_items[item_id] = true
+			if registry != null:
+				var item := registry.get_definition(item_id, false) as ItemDefinition
+				if item == null or not item.is_compatible_with_job(build.job_id):
+					return "Shared equipment is not compatible with its Job."
 		var owned_job_skills := {}
 		for ability_id in build.owned_ability_ids:
 			if registry != null and not registry.get_definition(ability_id, false) is AbilityDefinition:

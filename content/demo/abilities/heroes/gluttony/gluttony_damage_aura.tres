@@ -52,8 +52,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.gluttony_damage_aura"
-display_name = "Ravenous Miasma"
-description = "Every second, deals [dmg]{e0.damage} damage[/dmg] to all enemies within {e0.radius}."
+display_name = "Immolation of Hunger"
+description = "Every second, deals [dmg]{e0.damage} damage[/dmg] to all enemies within {e0.radius}.
+[lore]A demon hunter's immolation, but it smells like an open kitchen.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

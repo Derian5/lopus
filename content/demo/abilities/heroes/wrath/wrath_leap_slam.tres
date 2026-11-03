@@ -73,8 +73,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.wrath_leap_slam"
-display_name = "Cataclysmic Leap"
-description = "Leaps to the nearest enemy within {search} and deals [dmg]{e0.damage} damage[/dmg]. Other enemies within {e0.impact_radius} are [cc]knocked back {e0.knockback_distance} and stunned for {e0.stun_duration}s[/cc]."
+display_name = "Heroic Cataclysm"
+description = "Leaps to the nearest enemy within {search} and deals [dmg]{e0.damage} damage[/dmg]. Other enemies within {e0.impact_radius} are [cc]knocked back {e0.knockback_distance} and stunned for {e0.stun_duration}s[/cc].
+[lore]Lands like a heroic leap, knocks back like a bad decision.[/lore]"
 cooldown_seconds = 10.0
 targeting_policy = 1
 delivery_method = 0

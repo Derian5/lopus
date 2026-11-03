@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/stat_modifier.gd" id="2"]
+[ext_resource type="Texture2D" path="res://graphics/ui/item_icons/job_items/shieldbearer/city_gate_shield.png" id="3"]
+
+[sub_resource type="Resource" id="Stat0"]
+script = ExtResource("2")
+stat = "damage"
+operation = 0
+value = 7.0
+
+[resource]
+script = ExtResource("1")
+id = &"item.job_shieldbearer_city_gate_shield"
+display_name = "Gatehouse Grudge Shield"
+description = "Pulled off a gatehouse during a siege. You lost the gate. You kept the grudge."
+category = 1
+price = 440
+sell_price = 220
+allowed_job_ids = Array[StringName]([&"job.shieldbearer"])
+ability_ids = Array[StringName]([&"ability.item_job_shieldbearer_city_gate_shield"])
+icon = ExtResource("3")
+passive_effects = Array[ExtResource("2")]([SubResource("Stat0")])
+tags = Array[StringName]([&"item", &"job_item", &"shieldbearer"])

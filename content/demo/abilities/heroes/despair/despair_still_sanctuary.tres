@@ -61,8 +61,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.despair_still_sanctuary"
-display_name = "Still Sanctuary"
-description = "Shelters the most wounded other ally below {e0.health_threshold:pct}% HP for {e0.duration}s: it cannot act or be harmed and [heal]heals {e0.max_hp_heal_percent}% Max HP per second[/heal]."
+display_name = "Sanctuary of Stillness"
+description = "Shelters the most wounded other ally below {e0.health_threshold:pct}% HP for {e0.duration}s: it cannot act or be harmed and [heal]heals {e0.max_hp_heal_percent}% Max HP per second[/heal].
+[lore]Wrapped in a cyclone of quiet: out of the fight, out of danger, out of excuses.[/lore]"
 cooldown_seconds = 6.0
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

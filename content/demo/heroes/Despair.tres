@@ -7,8 +7,8 @@
 [sub_resource type="Resource" id="Stats"]
 script = ExtResource("1_oq5mk")
 max_hp = 520.0
-damage = 14.0
-attack_speed = 0.8
+damage = 15.0
+attack_speed = 0.5
 movement_speed = 96.0
 attack_range = 245.0
 armor = 14.0

@@ -50,8 +50,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.greed_gilded_armory"
-display_name = "Gilded Armory"
-description = "Stats from items equipped on Greed are [buff]{e0.bonus_percent}% stronger[/buff]."
+display_name = "Legendary Loot Only"
+description = "Stats from items equipped on Greed are [buff]{e0.bonus_percent}% stronger[/buff].
+[lore]Socketed, superior, unmistakably orange. Greed wears nothing less.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

@@ -2,24 +2,26 @@
 
 [ext_resource type="Script" uid="uid://b8ihwtri18wmf" path="res://content/definitions/job_definition.gd" id="1"]
 [ext_resource type="Script" uid="uid://bnuunit56pw5x" path="res://content/definitions/stat_block.gd" id="2"]
+[ext_resource type="Texture2D" path="res://graphics/ui/jobs/shieldbearer.png" id="job_icon"]
 
 [sub_resource type="Resource" id="Modifiers"]
 script = ExtResource("2")
-max_hp = 495.0
+max_hp = 795.0
 damage = 0.0
 attack_speed = -0.5
 movement_speed = 0.0
 attack_range = 0.0
-armor = 78.0
+armor = 96.0
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("job_icon")
 stat_modifiers = SubResource("Modifiers")
 attack_definition_id = &"attack.basic_melee"
 available_ability_ids = Array[StringName]([&"ability.shieldbearer_professionalism_reflect_tier_1", &"ability.shieldbearer_professionalism_reflect_tier_2"])
 restriction_tags = Array[StringName]([&"soldier"])
 unlock_price = 170
-placeholder_color = Color(0.34, 0.48, 0.62, 1)
+placeholder_color = Color(0.455, 0.533, 0.58, 1)
 id = &"job.shieldbearer"
 display_name = "Shieldbearer"
 description = "Heavily armored frontline role with exceptional health and slow attacks."

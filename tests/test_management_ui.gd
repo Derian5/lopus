@@ -35,9 +35,9 @@ func _run() -> void:
 	_check(draggable_soldiers == 9, "Army roster groups and exposes all nine soldiers as draggable units.")
 	_check(screen.get_node("%GoldLabel").text.contains("300"), "Gold is visible.")
 	_check(not run.unlocked_job_ids.has(&"job.warrior") and int(run.job_capacities.get("job.warrior", 0)) == 0, "A new run starts with Warrior locked and without free capacity.")
-	_check(not screen.get_node("%Roster").get_children().any(func(row: Node) -> bool: return row is ManagementDropSlot and row.target_payload.get("job_id", &"") == &"job.warrior"), "Management hides the Warrior 0 / 0 row while the Job is locked.")
+	_check(screen.get_node("%Roster").get_children().any(func(row: Node) -> bool: return row is ManagementDropSlot and row.target_payload.get("job_id", &"") == &"job.warrior" and row.text.contains("0 / 0")), "Management shows the locked Warrior with 0 / 0 capacity.")
 	_check(screen.get_node("%EncounterLabel").text.contains("OGRES ON THE ROAD") and not screen.get_node("%FightButton").disabled, "The fixed tutorial encounter appears compactly in the header and enables preparation.")
-	_check(run.market.offers.size() >= 5 and run.market.offers.size() <= 7, "Market generates five to seven offers.")
+	_check(run.market.offers.size() == 3, "Market generates exactly three offers.")
 	_check(screen.get_node("%MarketRows").get_child_count() == run.market.offers.size() + 2, "Market shows every offer below its reroll / sell toolbar and hint.")
 	var first_market_row := screen.get_node("%MarketRows").get_child(2) as Control
 	var first_pin := first_market_row.find_child("PinButton", true, false) as Button
@@ -49,7 +49,8 @@ func _run() -> void:
 	_check(first_market_row.find_child("Description", true, false) != null or first_market_row.find_child("Stats", true, false) != null, "Market cards show a short description or stat line next to the icon.")
 	_check(screen.find_child("MarketFilters", true, false) == null, "Market shows all offer types in one list without category filters.")
 	var item_offer := _offer("test-item-tooltip", &"hero_item", &"item.gravedigger_fang", 1, &"hero", "")
-	run.market.offers.append(item_offer)
+	# Keep the current three-slot Market valid through staged management actions.
+	run.market.offers[-1] = item_offer
 	screen._refresh_market()
 	var item_row: Control = screen.get_node("%MarketRows").get_child(screen.get_node("%MarketRows").get_child_count() - 1)
 	var item_content := item_row.find_child("Icon", true, false) as ContentButton
@@ -153,8 +154,9 @@ func _run() -> void:
 	var second_card := screen.get_node("%Roster").find_child("HeroCard1", false, false) as Control
 	var sold_slot := second_card.find_child("ItemSlots", true, false).get_child(0) as ManagementDropSlot
 	var gold_before_sale := run.gold
+	var sold_definition := registry.get_definition(run.inventory.get_definition_id(moved_instance)) as ItemDefinition
 	(screen.get_node("%MarketRows").find_child("SellDropSlot", true, false) as ManagementDropSlot)._drop_data(Vector2.ZERO, sold_slot.drag_payload)
-	_check(not run.inventory.has_instance(moved_instance) and run.gold == gold_before_sale + 100 and changed_actions.has(&"market_sale"), "Dropping equipped gear onto the Market sells it.")
+	_check(not run.inventory.has_instance(moved_instance) and run.gold == gold_before_sale + sold_definition.sell_price and changed_actions.has(&"market_sale"), "Dropping equipped gear onto the Market sells it.")
 	await process_frame
 	var blocked_item := _offer("test-blocked-direct-item", &"hero_item", &"item.bone_bell", 1, &"hero", "")
 	run.market.offers.append(blocked_item)
@@ -198,12 +200,12 @@ func _run() -> void:
 	_check(screen._job_build(&"job.archer").active_ability_id == &"ability.test_job_active", "A purchased Job ability automatically equips in the selected Soldier's shared build.")
 	screen._select_unit("soldier", 1)
 	await process_frame
-	_check(not screen.get_node("%EquipmentRows").visible and not screen.get_node("%EquipmentCount").visible, "The Soldier inspector contains no item slots.")
-	_check(screen.get_node("%AbilityRows").get_child_count() >= HeroState.MAX_ABILITY_SLOTS and screen.get_node("%AbilityRows").get_child(3) is ContentIconButton, "The Soldier inspector reserves at least four ability icon slots.")
+	_check(screen.get_node("%EquipmentRows").visible and screen.get_node("%EquipmentCount").visible and screen.get_node("%EquipmentRows").get_child_count() == 2, "The Soldier inspector displays two Soldier-only item placeholders.")
+	_check(screen.get_node("%AbilityRows").get_child_count() == HeroState.MAX_ABILITY_SLOTS and screen.get_node("%AbilityRows").get_child(3) is ContentIconButton, "The Soldier inspector reserves exactly four ability icon slots.")
 	_check(changed_actions.has(&"job_changed") and not changed_actions.has(&"hero_priority_changed"), "Soldier management mutations request autosave without obsolete Hero priority actions.")
 	_check(changed_actions.has(&"market_purchase") and changed_actions.has(&"job_build_changed"), "Market and Job build mutations request autosave.")
 	var tooltip := ContentButton.describe_content(&"ability.greed_dagger_nova")
-	_check(tooltip.contains("ACTIVE") and tooltip.contains("cooldown.png[/img] [b]8") and tooltip.contains("radius.png[/img] [b]200[/b]") and tooltip.contains("70") and tooltip.contains("damage") and not tooltip.contains("Target:") and not tooltip.contains("Delivery:"), "Ability tooltip uses a compact player-facing MOBA layout.")
+	_check(tooltip.contains("ACTIVE") and tooltip.contains("cooldown.png[/img] [b]8") and tooltip.contains("Radius[/color] [b]200 px[/b]") and tooltip.contains("70") and tooltip.contains("damage") and not tooltip.contains("Target:") and not tooltip.contains("Delivery:"), "Ability tooltip uses a compact player-facing MOBA layout.")
 	_check(ContentButton.describe_content(&"status.burn").contains("Max stacks: 3"), "Unified tooltip supports statuses.")
 
 	var snapshots := CombatSnapshotBuilder.build_player_army(run, root.get_node("ContentRegistry"))

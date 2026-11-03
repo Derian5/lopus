@@ -16,8 +16,9 @@ stun_duration = 1.2
 script = ExtResource("1")
 presentation_icon = ExtResource("2")
 id = &"ability.ogre_bone_leap"
-display_name = "Bone-Breaking Leap"
-description = "Leaps onto a random [kw]back-line[/kw] enemy (ranged) within {search}, dealing [dmg]{e0.damage} damage[/dmg]. Enemies within {e0.impact_radius} are [cc]knocked back and stunned for {e0.stun_duration}s[/cc]."
+display_name = "Back-Line Leap"
+description = "Leaps onto a random [kw]back-line[/kw] enemy (ranged) within {search}, dealing [dmg]{e0.damage} damage[/dmg]. Enemies within {e0.impact_radius} are [cc]knocked back and stunned for {e0.stun_duration}s[/cc].
+[lore]Death from above, casters first. It read the same strategy forum you did.[/lore]"
 cooldown_seconds = 11.0
 initial_cooldown_seconds = 2.5
 targeting_policy = 10

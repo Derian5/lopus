@@ -24,12 +24,15 @@ static func summarize(reports: Array[Dictionary], registry: Node) -> Dictionary:
 	var total_battles := 0
 	for report in reports:
 		var style := String(report.style)
-		var s: Dictionary = styles.get(style, {"runs": 0, "wins": 0, "battles_won": 0, "soldiers_lost": 0, "hero_deaths": 0, "battles": 0, "final_gold": 0, "levels": 0.0, "deaths_at": {}, "spent": {}})
+		var s: Dictionary = styles.get(style, {"runs": 0, "wins": 0, "battles_won": 0, "soldiers_lost": 0, "hero_deaths": 0, "battles": 0, "final_gold": 0, "levels": 0.0, "deaths_at": {}, "spent": {}, "rewarded_soldiers": 0, "reward_xp": 0, "veterancy": 0.0})
 		var won := String(report.result) == "win"
 		s.runs += 1
 		s.wins += 1 if won else 0
 		s.battles_won += int(report.battles_won)
 		s.final_gold += int(report.final_gold)
+		s.rewarded_soldiers += int(report.get("rewarded_soldiers", 0))
+		s.reward_xp += int(report.get("reward_xp", 0))
+		s.veterancy += float(report.get("average_veterancy", 0.0))
 		var level_sum := 0
 		for level in report.final_levels:
 			level_sum += int(level)
@@ -41,12 +44,14 @@ static func summarize(reports: Array[Dictionary], registry: Node) -> Dictionary:
 			s.soldiers_lost += int(battle.soldiers_lost)
 			s.hero_deaths += int(battle.heroes_died)
 			total_battles += 1
-			var e: Dictionary = encounters.get(String(battle.encounter), {"name": String(battle.encounter_name), "act": int(battle.act), "fights": 0, "losses": 0, "soldiers_lost": 0, "duration": 0.0, "timeouts": 0, "numbers": {}})
+			var e: Dictionary = encounters.get(String(battle.encounter), {"name": String(battle.encounter_name), "act": int(battle.act), "fights": 0, "losses": 0, "soldiers_lost": 0, "duration": 0.0, "timeouts": 0, "enrage_battles": 0, "enrage_stacks": 0, "numbers": {}})
 			e.fights += 1
 			e.losses += 0 if bool(battle.win) else 1
 			e.soldiers_lost += int(battle.soldiers_lost)
 			e.duration += float(battle.duration)
 			e.timeouts += 1 if bool(battle.timed_out) else 0
+			e.enrage_battles += 1 if int(battle.get("enrage_stacks", 0)) > 0 else 0
+			e.enrage_stacks += int(battle.get("enrage_stacks", 0))
 			e.numbers[str(int(battle.number))] = true
 			encounters[String(battle.encounter)] = e
 		if not won and not report.battles.is_empty():
@@ -112,6 +117,14 @@ static func text_summary(reports: Array[Dictionary], registry: Node) -> String:
 		var s: Dictionary = summary.styles[style]
 		lines.append("%-14s %4d  %6.0f%%  %15.1f  %20.2f" % [SimBot.STYLE_NAMES.get(style, style), s.runs, 100.0 * s.wins / maxf(s.runs, 1), float(s.battles_won) / maxf(s.runs, 1), float(s.soldiers_lost) / maxf(s.battles, 1)])
 	lines.append("")
+	lines.append("SOLDIER REWARDS  COUNT  GOLD SPENT  BONUS XP  AVG FINAL VETERANCY")
+	for style in SimBot.STYLES:
+		if not summary.styles.has(style):
+			continue
+		var s: Dictionary = summary.styles[style]
+		lines.append("%-16s %5d  %10d  %8d  %19.2f" % [SimBot.STYLE_NAMES.get(style, style), s.rewarded_soldiers,
+			int(s.spent.get("unit_rewards", 0)), s.reward_xp, float(s.veterancy) / maxf(s.runs, 1)])
+	lines.append("")
 	lines.append("HERO           RUNS  WINRATE  AVG BATTLES WON  DAMAGE/B  TANKED/B  HEALING/B  DEATHS/B  FINAL LVL")
 	var hero_ids: Array = summary.heroes.keys()
 	hero_ids.sort_custom(func(a, b) -> bool: return _winrate(summary.heroes[a]) > _winrate(summary.heroes[b]))
@@ -135,14 +148,14 @@ static func write(reports: Array[Dictionary], folder: String, registry: Node, op
 	var json_path := base + ".json"
 	var csv := FileAccess.open(csv_path, FileAccess.WRITE)
 	if csv != null:
-		csv.store_line("style,seed,heroes,result,battles_won,died_at,executed_hero,final_gold,final_levels,soldiers_lost,hero_deaths,spent_hero_items,spent_army,spent_rerolls,spent_resurrection,final_jobs,hero_damage,hero_tanked,hero_healing")
+		csv.store_line("style,seed,heroes,result,battles_won,died_at,executed_hero,final_gold,final_levels,soldiers_lost,hero_deaths,spent_hero_items,spent_army,spent_rerolls,spent_resurrection,final_jobs,hero_damage,hero_tanked,hero_healing,spent_unit_rewards,rewarded_soldiers,bonus_reward_xp,average_veterancy,gold_from_sales,enraged_battles,max_enrage_stacks,spent_job_items")
 		for report in reports:
 			var lost := 0
 			var hero_deaths := 0
 			for battle in report.battles:
 				lost += int(battle.soldiers_lost)
 				hero_deaths += int(battle.heroes_died)
-			var army := int(report.spent.job_unlock) + int(report.spent.job_capacity) + int(report.spent.job_ability)
+			var army := int(report.spent.job_unlock) + int(report.spent.job_capacity) + int(report.spent.job_ability) + int(report.spent.get("unit_rewards", 0)) + int(report.spent.get("job_items", 0))
 			csv.store_line(",".join(PackedStringArray([
 				report.style, str(report.seed), _csv(" / ".join(hero_names(report.heroes, registry))), report.result,
 				str(report.battles_won), _csv(report.died_at), _csv(" ".join(hero_names([report.executed_hero], registry)) if not String(report.executed_hero).is_empty() else ""),
@@ -150,6 +163,10 @@ static func write(reports: Array[Dictionary], folder: String, registry: Node, op
 				str(lost), str(hero_deaths), str(report.spent.hero_items), str(army), str(report.spent.reroll), str(report.spent.resurrection),
 				_csv(JSON.stringify(report.final_jobs)),
 				_csv(_hero_totals(report, "damage")), _csv(_hero_totals(report, "tanked")), _csv(_hero_totals(report, "healing")),
+				str(report.spent.get("unit_rewards", 0)), str(report.get("rewarded_soldiers", 0)), str(report.get("reward_xp", 0)),
+				str(report.get("average_veterancy", 0.0)), str(report.get("gold_from_sales", 0)),
+				str(report.get("enraged_battles", 0)), str(report.get("max_enrage_stacks", 0)),
+				str(report.spent.get("job_items", 0)),
 			])))
 		csv.close()
 	var data := {
@@ -161,6 +178,7 @@ static func write(reports: Array[Dictionary], folder: String, registry: Node, op
 		"runs": reports,
 		"hero_names": _all_hero_names(registry),
 		"route_battles": _route_battles(registry),
+		"balance": _balance_settings(registry),
 	}
 	var json := FileAccess.open(json_path, FileAccess.WRITE)
 	if json != null:
@@ -177,6 +195,17 @@ static func write(reports: Array[Dictionary], folder: String, registry: Node, op
 static func _route_battles(registry: Node) -> int:
 	var route := registry.get_definition(RunState.ROUTE_DEFINITION_ID, false) as RouteDefinition
 	return route.act_one_boss_wave + route.act_two_battle_count if route != null else 0
+
+
+static func _balance_settings(registry: Node) -> Dictionary:
+	var progression := registry.get_definition(&"progression.demo", false) as ProgressionDefinition
+	var route := registry.get_definition(RunState.ROUTE_DEFINITION_ID, false) as RouteDefinition
+	return {"unit_reward_cost": progression.unit_reward_cost, "resurrection_cost": progression.resurrection_cost,
+		"hero_xp_thresholds": Array(progression.hero_level_xp_thresholds), "veterancy_xp_thresholds": Array(progression.veterancy_xp_thresholds),
+		"damage_xp_rate": progression.damage_xp_rate, "healing_xp_rate": progression.healing_xp_rate, "tanking_xp_rate": progression.tanking_xp_rate,
+		"act_one_enemy_power_curve": Array(route.act_one_enemy_power_curve), "act_two_enemy_power_curve": Array(route.act_two_enemy_power_curve),
+		"enemy_enrage_start": CombatSession.ENEMY_ENRAGE_START, "enemy_enrage_interval": CombatSession.ENEMY_ENRAGE_INTERVAL,
+		"enemy_enrage_power": CombatSession.ENEMY_ENRAGE_POWER, "enemy_enrage_speed": CombatSession.ENEMY_ENRAGE_SPEED}
 
 
 static func _all_hero_names(registry: Node) -> Dictionary:

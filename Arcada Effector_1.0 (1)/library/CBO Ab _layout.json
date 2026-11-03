@@ -1,0 +1,649 @@
+{
+ "ability.despair_deep_slumber": {
+  "fx": "ab_deep_slumber",
+  "on": "status",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "_atlases": {
+  "ab_deep_slumber": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 12.63,
+   "additive": true
+  },
+  "ab_grasping_vines": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 14.12,
+   "additive": false
+  },
+  "ab_still_sanctuary": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 16,
+   "fps": 14.81,
+   "additive": true
+  },
+  "ab_burdened_guard": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 13.95,
+   "additive": true
+  },
+  "ab_dart_volley": {
+   "size": [
+    192,
+    192
+   ],
+   "cols": 4,
+   "frames": 8,
+   "fps": 17.78,
+   "additive": true
+  },
+  "ab_execute": {
+   "size": [
+    192,
+    192
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 24.0,
+   "additive": true
+  },
+  "ab_illusion": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.79,
+   "additive": true
+  },
+  "ab_stat_theft": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.79,
+   "additive": true
+  },
+  "ab_grease": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.38,
+   "additive": false
+  },
+  "ab_devour": {
+   "size": [
+    192,
+    192
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 24.0,
+   "additive": true
+  },
+  "ab_dagger_nova": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 21.82,
+   "additive": true
+  },
+  "ab_shadowstep": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 21.43,
+   "additive": false
+  },
+  "ab_smoke_bomb": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 16,
+   "fps": 15.24,
+   "additive": false
+  },
+  "ab_guardian_desire": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 13.95,
+   "additive": true
+  },
+  "ab_irresistible": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 16,
+   "fps": 16.33,
+   "additive": true
+  },
+  "ab_dispel": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.79,
+   "additive": true
+  },
+  "ab_dark_tribute": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 16,
+   "fps": 16.67,
+   "additive": true
+  },
+  "ab_frenzy": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 13.95,
+   "additive": true
+  },
+  "ab_earthshock": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 16.0,
+   "additive": false
+  },
+  "ab_cataclysm": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 16,
+   "fps": 16.84,
+   "additive": true
+  },
+  "ab_holy_light": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.79,
+   "additive": true
+  },
+  "ab_cleansing_flame": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 13.95,
+   "additive": true
+  },
+  "ab_convergence": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 13.95,
+   "additive": true
+  },
+  "ab_pit_brawler": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.79,
+   "additive": true
+  },
+  "ab_mire_rise": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 13.95,
+   "additive": false
+  },
+  "ab_mire_clap": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 16.0,
+   "additive": false
+  },
+  "ab_bone_crush": {
+   "size": [
+    192,
+    192
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 23.08,
+   "additive": true
+  },
+  "ab_skull_crack": {
+   "size": [
+    192,
+    192
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.79,
+   "additive": true
+  },
+  "ab_envenomed_spit": {
+   "size": [
+    192,
+    192
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 23.08,
+   "additive": true
+  },
+  "ab_spawn_larva": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.79,
+   "additive": false
+  },
+  "ab_troll_rage": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.79,
+   "additive": true
+  },
+  "ab_bone_leap": {
+   "size": [
+    288,
+    180
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 13.95,
+   "additive": false
+  },
+  "ab_healing_ward": {
+   "size": [
+    192,
+    240
+   ],
+   "cols": 4,
+   "frames": 12,
+   "fps": 15.79,
+   "additive": true
+  }
+ },
+ "ability.despair_grasping_vines": {
+  "fx": "ab_grasping_vines",
+  "on": "status",
+  "at": "target",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "normal",
+  "scale": 1.0
+ },
+ "ability.despair_still_sanctuary": {
+  "fx": "ab_still_sanctuary",
+  "on": "direct",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.despair_burdened_guard": {
+  "fx": "ab_burdened_guard",
+  "on": "cast",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.envy_dart_volley": {
+  "fx": "ab_dart_volley",
+  "on": "status",
+  "at": "target",
+  "kind": "hit",
+  "feet": 0.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.envy_execute": {
+  "fx": "ab_execute",
+  "on": "direct",
+  "at": "target",
+  "kind": "hit",
+  "feet": 0.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.envy_illusion": {
+  "fx": "ab_illusion",
+  "on": "cast",
+  "at": "source",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.envy_stat_theft": {
+  "fx": "ab_stat_theft",
+  "on": "direct",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.gluttony_grease": {
+  "fx": "ab_grease",
+  "on": "cast",
+  "at": "target",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "normal",
+  "scale": 1.0
+ },
+ "ability.gluttony_siphon": {
+  "fx": "ab_devour",
+  "on": "hit",
+  "at": "target",
+  "kind": "hit",
+  "feet": 0.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.greed_dagger_nova": {
+  "fx": "ab_dagger_nova",
+  "on": "cast",
+  "at": "source",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.greed_shadowstep": {
+  "fx": "ab_shadowstep",
+  "on": "cast",
+  "at": "source",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "normal",
+  "scale": 1.0
+ },
+ "ability.greed_smoke_bomb": {
+  "fx": "ab_smoke_bomb",
+  "on": "cast",
+  "at": "source",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "normal",
+  "scale": 1.0
+ },
+ "ability.lust_guardian_desire": {
+  "fx": "ab_guardian_desire",
+  "on": "direct",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.lust_recruit": {
+  "fx": "ab_irresistible",
+  "on": "cast",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.pride_cleanse": {
+  "fx": "ab_dispel",
+  "on": "cast",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.pride_sacrifice": {
+  "fx": "ab_dark_tribute",
+  "on": "cast",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.wrath_frenzy": {
+  "fx": "ab_frenzy",
+  "on": "cast",
+  "at": "source",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.wrath_ground_slam": {
+  "fx": "ab_earthshock",
+  "on": "hit",
+  "at": "target",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "normal",
+  "scale": 1.0
+ },
+ "ability.wrath_leap_slam": {
+  "fx": "ab_cataclysm",
+  "on": "hit",
+  "at": "target",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.priest_heal": {
+  "fx": "ab_holy_light",
+  "on": "cast",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.priest_professionalism_cleansing_flame_tier_1": {
+  "fx": "ab_cleansing_flame",
+  "on": "cast",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.priest_professionalism_cleansing_flame_tier_2": {
+  "fx": "ab_cleansing_flame",
+  "on": "cast",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.summoner_professionalism_merge_tier_1": {
+  "fx": "ab_convergence",
+  "on": "cast",
+  "at": "source",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.summoner_professionalism_merge_tier_2": {
+  "fx": "ab_convergence",
+  "on": "cast",
+  "at": "source",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.summoner_job_summon": {
+  "fx": "ab_pit_brawler",
+  "on": "cast",
+  "at": "source",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.bog_king_call": {
+  "fx": "ab_mire_rise",
+  "on": "cast",
+  "at": "source",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "normal",
+  "scale": 1.0
+ },
+ "ability.bog_king_slam": {
+  "fx": "ab_mire_clap",
+  "on": "hit",
+  "at": "target",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "normal",
+  "scale": 1.0
+ },
+ "ability.ogre_bone_crush": {
+  "fx": "ab_bone_crush",
+  "on": "hit",
+  "at": "target",
+  "kind": "hit",
+  "feet": 0.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.ogre_skull_crack": {
+  "fx": "ab_skull_crack",
+  "on": "hit",
+  "at": "target",
+  "kind": "hit",
+  "feet": 0.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.troll_priest_poison": {
+  "fx": "ab_envenomed_spit",
+  "on": "status",
+  "at": "target",
+  "kind": "hit",
+  "feet": 0.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.enemy_summon": {
+  "fx": "ab_spawn_larva",
+  "on": "cast",
+  "at": "source",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "normal",
+  "scale": 1.0
+ },
+ "ability.troll_berserk": {
+  "fx": "ab_troll_rage",
+  "on": "cast",
+  "at": "source",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ },
+ "ability.ogre_bone_leap": {
+  "fx": "ab_bone_leap",
+  "on": "hit",
+  "at": "target",
+  "kind": "ground",
+  "feet": 0.0,
+  "blend": "normal",
+  "scale": 1.0
+ },
+ "ability.troll_priest_heal": {
+  "fx": "ab_healing_ward",
+  "on": "cast",
+  "at": "target",
+  "kind": "body",
+  "feet": 75.0,
+  "blend": "add",
+  "scale": 1.0
+ }
+}

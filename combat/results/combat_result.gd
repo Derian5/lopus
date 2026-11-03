@@ -5,6 +5,7 @@ extends RefCounted
 var result_id := ""
 var winner: StringName
 var duration := 0.0
+var enrage_stacks := 0
 var timed_out := false
 var encounter_id: StringName
 var gold_reward := 0
@@ -27,6 +28,7 @@ static func from_statistics(
 	result.result_id = new_result_id
 	result.winner = statistics.winner
 	result.duration = statistics.duration
+	result.enrage_stacks = statistics.get_event_count(CombatEvent.ENEMIES_EMPOWERED)
 	result.timed_out = battle_timed_out
 	if encounter != null:
 		result.encounter_id = encounter.id

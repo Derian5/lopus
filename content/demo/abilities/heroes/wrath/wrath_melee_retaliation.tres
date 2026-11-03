@@ -56,7 +56,8 @@ script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.wrath_melee_retaliation"
 display_name = "Vengeful Host"
-description = "When Wrath takes melee damage, every other ally within {e0.radius} instantly strikes back for [dmg]{e0.damage_multiplier:pct}% of its damage[/dmg]."
+description = "When Wrath takes melee damage, every other ally within {e0.radius} instantly strikes back for [dmg]{e0.damage_multiplier:pct}% of its damage[/dmg].
+[lore]Retaliation for the whole squad. Hit Wrath, meet his friends.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

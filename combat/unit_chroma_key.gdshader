@@ -7,6 +7,7 @@ uniform float burn_amount : hint_range(0.0, 1.0) = 0.0;
 // Badly hurt: drained colours and a red heartbeat pulse (0..1).
 uniform float hurt_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float pulse_phase = 0.0;
+uniform vec4 status_glow : source_color = vec4(0.0);
 
 vec3 condition_look(vec3 rgb, float alpha) {
 	if (hurt_amount > 0.0) {
@@ -21,6 +22,7 @@ vec3 condition_look(vec3 rgb, float alpha) {
 		rgb = mix(rgb, rgb * vec3(0.66, 0.5, 0.42), burn_amount * 0.4);
 		rgb += vec3(0.2, 0.075, 0.01) * burn_amount * flicker * alpha;
 	}
+	rgb += status_glow.rgb * status_glow.a * (0.3 + 0.08 * sin(TIME * 5.0)) * alpha;
 	return rgb;
 }
 

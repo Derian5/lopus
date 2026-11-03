@@ -8,8 +8,10 @@ signal run_event_choice_requested(choice_id: StringName)
 signal hero_ability_reward_requested(offer_id: String)
 
 const ICON_SIZE := Vector2(92, 92)
-const HERO_SLOT_SIZE := Vector2(56, 56)
+const HERO_SLOT_SIZE := Vector2(44, 44)
 const ATLAS := preload("res://graphics/ui/ui_atlas_v2.png")
+## Framed attack-speed icon drawn to match the atlas stat icons (not in the atlas itself).
+const ATTACK_SPEED_ICON := preload("res://graphics/ui/stat_attack_speed.png")
 ## Atlas regions of the inspector's stat icons, reused by the Market cards.
 const STAT_ATLAS_REGIONS := {
 	"max_hp": Rect2(1038, 203, 46, 43),
@@ -47,6 +49,13 @@ var selected_ability_slot := 0
 var selected_equipment_slot := 0
 var roster_job_ids: Array[StringName] = []
 var field_view := false
+var statistics_view := false
+var statistics_directory := "user://save/statistics"
+## Pre-battle check: the issues the player was last warned about (a second press of
+## COMMIT TO BATTLE with the same issues marches anyway) and the pulses on screen.
+var pre_battle_warning_key := ""
+var attention_pulses: Array = []
+const ATTENTION_PULSE := preload("res://ui/management/attention_pulse.gd")
 
 
 func _ready() -> void:
@@ -62,8 +71,10 @@ func _ready() -> void:
 	var view_group := ButtonGroup.new()
 	%ArmyViewTab.button_group = view_group
 	%FieldViewTab.button_group = view_group
+	%StatisticsViewTab.button_group = view_group
 	%ArmyViewTab.pressed.connect(set_field_view.bind(false))
 	%FieldViewTab.pressed.connect(set_field_view.bind(true))
+	%StatisticsViewTab.pressed.connect(set_statistics_view)
 	%ResetFormationButton.pressed.connect(_on_reset_formation_pressed)
 	%BattlefieldPreview.formation_changed.connect(_on_formation_changed)
 	%BattlefieldPreview.unit_selected.connect(_on_preview_unit_selected)
@@ -97,6 +108,7 @@ func _on_run_event_choice_selected(choice_id: StringName) -> void:
 
 
 func _on_hero_ability_reward_selected(offer_id: String) -> void:
+	GameSfx.play(&"ability_pick")
 	hero_ability_reward_requested.emit(offer_id)
 
 
@@ -111,6 +123,10 @@ func _show_pending_popups() -> void:
 ## Switches between the build view (inspector + market) and the battlefield preview.
 func set_field_view(enabled: bool) -> void:
 	field_view = enabled
+	statistics_view = false
+	%StatisticsViewTab.set_pressed_no_signal(false)
+	%StatisticsPanel.visible = false
+	$Page/Layout/ColumnsScroll.visible = true
 	%ArmyViewTab.set_pressed_no_signal(not enabled)
 	%FieldViewTab.set_pressed_no_signal(enabled)
 	$Page/Layout/ColumnsScroll/Columns/InspectorCard.visible = not enabled
@@ -119,6 +135,17 @@ func set_field_view(enabled: bool) -> void:
 	if enabled:
 		%BattlefieldPreview.setup(run_state)
 		%BattlefieldPreview.highlight_unit(_selected_unit_id())
+
+
+func set_statistics_view() -> void:
+	field_view = false
+	statistics_view = true
+	%ArmyViewTab.set_pressed_no_signal(false)
+	%FieldViewTab.set_pressed_no_signal(false)
+	%StatisticsViewTab.set_pressed_no_signal(true)
+	$Page/Layout/ColumnsScroll.visible = false
+	%StatisticsPanel.visible = true
+	%StatisticsPanel.refresh(run_state, statistics_directory)
 
 
 func _on_formation_changed() -> void:
@@ -157,6 +184,8 @@ func _refresh_all() -> void:
 	_refresh_market()
 	_refresh_encounter()
 	_refresh_selected()
+	if statistics_view:
+		%StatisticsPanel.refresh(run_state, statistics_directory)
 	if field_view:
 		%BattlefieldPreview.setup(run_state)
 		%BattlefieldPreview.highlight_unit(_selected_unit_id())
@@ -167,6 +196,7 @@ func _refresh_roster() -> void:
 	var hero_heading := Label.new()
 	hero_heading.text = "HEROES"
 	hero_heading.theme_type_variation = &"EyebrowLabel"
+	hero_heading.add_theme_font_size_override("font_size", 15)
 	hero_heading.add_theme_color_override("font_color", Color("e2b468"))
 	%Roster.add_child(hero_heading)
 	for index in run_state.heroes.size():
@@ -180,19 +210,25 @@ func _refresh_roster() -> void:
 		if job == null:
 			continue
 		var heading := ManagementDropSlot.new()
-		var assigned := _assigned_count(job_id)
+		heading.name = "Job_" + String(job_id).trim_prefix("job.")
+		var unlocked := run_state.unlocked_job_ids.has(job_id)
+		var assigned := _assigned_count(job_id) if unlocked else 0
 		heading.text = "%s   %s" % [job.display_name.to_upper(), "UNLIMITED" if job_id == &"job.militia" else "%d / %d" % [assigned, _capacity(job_id)]]
 		heading.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		heading.theme_type_variation = &"LedgerButton"
-		heading.custom_minimum_size.y = 42.0
+		heading.theme_type_variation = &"RowButton"
+		heading.add_theme_font_size_override("font_size", 16)
+		heading.custom_minimum_size.y = 34.0
+		heading.set_meta("sfx_silent", true)
+		if not unlocked:
+			heading.modulate = Color(0.72, 0.72, 0.72)
+			heading.tooltip_override = ContentButton.describe_job(job, _registry()) + "\n\nNOT UNLOCKED — buy this Job in the Market."
 		heading.content_id = job.id
 		heading.icon = _market_icon_texture(job, &"job_capacity")
 		heading.expand_icon = true
-		heading.add_theme_constant_override("icon_max_width", 28)
+		heading.add_theme_constant_override("icon_max_width", 26)
 		heading.accepted_sources = [&"soldier"]
 		heading.target_payload = {"target": &"job", "job_id": job_id}
 		heading.payload_dropped.connect(_on_management_drop)
-		heading.pressed.connect(_select_job.bind(job_id))
 		%Roster.add_child(heading)
 		for index in run_state.soldiers.size():
 			var soldier := run_state.soldiers[index]
@@ -214,16 +250,18 @@ func _add_hero_card(index: int) -> void:
 	card.add_theme_stylebox_override("panel", _hero_card_style(definition.placeholder_color, selected))
 	card.gui_input.connect(_on_hero_card_gui_input.bind(index))
 	card.set_drag_forwarding(Callable(), _hero_card_can_drop.bind(index), _hero_card_drop.bind(index))
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 7)
+	var column := HBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
 	column.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.add_child(column)
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
+	top.add_theme_constant_override("separation", 8)
+	top.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.mouse_filter = Control.MOUSE_FILTER_PASS
 	column.add_child(top)
 	var badge := TextureRect.new()
-	badge.custom_minimum_size = Vector2(30, 36)
+	badge.custom_minimum_size = Vector2(26, 32)
 	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	badge.texture = HeroSelectionCard.atlas_texture(HeroSelectionCard.BADGE_REGIONS[HeroSelectionCard.identity_index_of(definition)])
@@ -239,31 +277,25 @@ func _add_hero_card(index: int) -> void:
 	title.name = "HeroName"
 	title.text = definition.display_name.to_upper()
 	title.theme_type_variation = &"EyebrowLabel"
-	title.add_theme_font_size_override("font_size", 19)
+	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", CARD_MUTED if dead else (Color(1.0, 0.86, 0.56) if selected else CARD_TITLE))
 	names.add_child(title)
 	var sub := Label.new()
-	sub.text = "LEVEL %d   ·   %d / %d ITEMS" % [hero.level, hero.item_ids.size(), HeroState.MAX_ITEM_SLOTS]
-	sub.add_theme_font_size_override("font_size", 13)
-	sub.add_theme_color_override("font_color", CARD_MUTED)
+	sub.text = "LV %d · FALLEN" % hero.level if dead else "LV %d · %d/%d ITEMS" % [hero.level, hero.item_ids.size(), HeroState.MAX_ITEM_SLOTS]
+	sub.add_theme_font_size_override("font_size", 12)
+	sub.add_theme_color_override("font_color", Color(1.0, 0.45, 0.38) if dead else CARD_MUTED)
 	names.add_child(sub)
-	if dead:
-		var fallen := Label.new()
-		fallen.text = "FALLEN"
-		fallen.add_theme_font_size_override("font_size", 14)
-		fallen.add_theme_color_override("font_color", Color(1.0, 0.45, 0.38))
-		fallen.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		top.add_child(fallen)
 	var slots := HBoxContainer.new()
 	slots.name = "ItemSlots"
-	slots.add_theme_constant_override("separation", 6)
+	slots.add_theme_constant_override("separation", 4)
+	slots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slots.mouse_filter = Control.MOUSE_FILTER_PASS
 	column.add_child(slots)
 	for slot_index in HeroState.MAX_ITEM_SLOTS:
 		var occupied := slot_index < hero.item_ids.size()
 		var item := _item_definition(hero.item_ids[slot_index]) if occupied else null
 		var slot := ManagementDropSlot.new()
-		slot.configure(item, &"item", "", false)
+		slot.configure(item, &"item", "", false, _hero_item_tooltip(hero.item_ids[slot_index], item) if occupied else "")
 		_apply_atlas_slot(slot, selected and occupied and selected_equipment_slot == slot_index)
 		slot.custom_minimum_size = HERO_SLOT_SIZE
 		if occupied:
@@ -285,7 +317,7 @@ func _add_hero_card(index: int) -> void:
 func _hero_card_style(accent: Color, selected: bool) -> StyleBoxFlat:
 	var border := Color(0.98, 0.78, 0.42, 0.95) if selected else Color(accent.r, accent.g, accent.b, 0.45)
 	var bg := Color(0.12, 0.08, 0.05, 0.96) if selected else Color(0.065, 0.047, 0.035, 0.92)
-	var style := UiStyle.chamfer_box(bg, border, 2, 6, Color(0.98, 0.7, 0.3, 0.2) if selected else Color(0, 0, 0, 0), 8 if selected else 0, Vector4(12, 9, 12, 10))
+	var style := UiStyle.chamfer_box(bg, border, 2, 6, Color(0.98, 0.7, 0.3, 0.2) if selected else Color(0, 0, 0, 0), 8 if selected else 0, Vector4(10, 7, 10, 7))
 	style.border_width_left = 5
 	return style
 
@@ -339,7 +371,7 @@ func _add_spare_items() -> void:
 	for item in spare:
 		var definition := _registry().get_definition(StringName(item.definition_id), false) as ItemDefinition
 		var slot := ManagementDropSlot.new()
-		slot.configure(definition, &"item", "", false)
+		slot.configure(definition, &"item", "", false, _hero_item_tooltip(StringName(item.instance_id), definition))
 		_apply_atlas_slot(slot, false)
 		slot.custom_minimum_size = HERO_SLOT_SIZE
 		slot.accepted_sources = [&"none"]
@@ -355,7 +387,7 @@ func _auto_equip_spare_items() -> bool:
 		return false
 	var changed := false
 	for item in EquipmentService.get_unequipped_items(run_state):
-		var target := _free_item_slot_hero(StringName(item.definition_id))
+		var target := _free_item_slot_hero(StringName(item.definition_id), StringName(item.instance_id))
 		if target < 0:
 			continue
 		var result := EquipmentService.equip_or_swap(run_state, &"hero", target, run_state.heroes[target].item_ids.size(), StringName(item.instance_id), _registry())
@@ -365,7 +397,7 @@ func _auto_equip_spare_items() -> bool:
 
 ## Index of the Hero who should receive a new item: the selected Hero if it fits,
 ## otherwise the first compatible Hero with a free slot; -1 when nobody has room.
-func _free_item_slot_hero(item_id: StringName) -> int:
+func _free_item_slot_hero(item_id: StringName, instance_id: StringName = &"") -> int:
 	var item := _registry().get_definition(item_id, false) as ItemDefinition
 	if item == null:
 		return -1
@@ -379,9 +411,17 @@ func _free_item_slot_hero(item_id: StringName) -> int:
 		var hero := run_state.heroes[index]
 		if hero.life_state == HeroState.EXECUTED or hero.item_ids.size() >= HeroState.MAX_ITEM_SLOTS:
 			continue
+		if not instance_id.is_empty() and not run_state.inventory.can_transfer_to(instance_id, hero.unique_id):
+			continue
 		if item.is_compatible_with_hero(_registry().get_definition(hero.definition_id, false) as HeroDefinition):
 			return index
 	return -1
+
+
+func _hero_item_tooltip(instance_id: StringName, definition: ItemDefinition) -> String:
+	if definition == null:
+		return ""
+	return ContentButton.describe_item(definition, _registry()) + "\n\n[color=%s]%s[/color]" % [AbilityText.MUTED, EquipmentService.transfer_explanation(run_state, instance_id, _registry())]
 
 
 func _add_roster_row(
@@ -402,7 +442,7 @@ func _add_roster_row(
 		row.add_child(badge)
 	else:
 		var icon := TextureRect.new()
-		icon.custom_minimum_size = Vector2(34, 34)
+		icon.custom_minimum_size = Vector2(28, 28)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -417,15 +457,17 @@ func _add_roster_row(
 		button = ContentButton.new()
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.text = label
+	button.clip_text = true
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.theme_type_variation = &"RowButton"
-	button.custom_minimum_size.y = 36.0
+	button.custom_minimum_size.y = 30.0
+	button.add_theme_font_size_override("font_size", 15)
 	button.content_id = content_id
 	button.pressed.connect(_select_unit.bind(kind, index))
 	row.add_child(button)
 	if kind == "soldier" and index >= 0 and index < run_state.soldiers.size():
 		var insignia := VeterancyInsignia.new()
-		insignia.custom_minimum_size = Vector2(30, 34)
+		insignia.custom_minimum_size = Vector2(26, 26)
 		insignia.level = run_state.soldiers[index].veterancy_level
 		insignia.tooltip_text = _veterancy_text(run_state.soldiers[index])
 		row.add_child(insignia)
@@ -453,10 +495,13 @@ func _select_job(job_id: StringName) -> void:
 	selected_job_id = job_id
 	_refresh_job_build_panel()
 	_refresh_selected()
+	call_deferred("_refresh_roster")
 
 
 func _refresh_selected() -> void:
 	%ResurrectionButton.visible = false
+	%InnateAbilities.visible = false
+	%AbilityTitle.tooltip_text = ""
 	if run_state == null or (selected_index < 0 and selected_kind != "job"):
 		return
 	var registry := _registry()
@@ -498,21 +543,23 @@ func _refresh_selected() -> void:
 		%BehaviorControls.visible = true
 		%AbilityTitle.visible = true
 		%AbilityRows.visible = true
-		%EquipmentColumn.visible = false
-		%EquipmentCount.visible = false
-		%EquipmentRows.visible = false
+		%EquipmentColumn.visible = true
+		%EquipmentCount.visible = true
+		%EquipmentRows.visible = true
 		_refresh_behavior_controls(soldier, snapshot.attack_type)
 		_refresh_soldier_abilities(job, snapshot.abilities)
-		_clear(%EquipmentRows)
+		_refresh_soldier_items(job)
 	elif selected_kind == "job" and not String(selected_job_id).is_empty():
 		var job := registry.get_definition(selected_job_id, false) as JobDefinition
 		if job == null:
 			return
 		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1))
 		%SelectedTitle.text = "%s COMPANY" % job.display_name.to_upper()
-		%DetailsLabel.text = "SHARED JOB BUILD  -  %d / %s" % [
-			_assigned_count(job.id), "unlimited" if job.id == &"job.militia" else str(_capacity(job.id)),
-		]
+		%DetailsLabel.text = (
+			"SHARED JOB BUILD  -  %d / %s" % [_assigned_count(job.id), "unlimited" if job.id == &"job.militia" else str(_capacity(job.id))]
+			if run_state.unlocked_job_ids.has(job.id)
+			else "NOT UNLOCKED  -  0 / 0  -  buy this Job in the Market"
+		)
 		%StatsGrid.visible = false
 		if %StatsGrid.get_parent().has_node("SecondaryStats"):
 			%StatsGrid.get_parent().get_node("SecondaryStats").visible = false
@@ -587,10 +634,12 @@ func _set_stat_values(stats: CombatStats) -> void:
 	%StatsGrid.visible = true
 	%HpStatValue.text = "%.0f" % stats.max_hp
 	%DamageStatValue.text = "%.0f" % stats.damage
+	%AttackSpeedStatValue.text = "%.2f" % stats.attack_speed
 	%ArmorStatValue.text = "%.0f" % stats.armor
 	%RangeStatValue.text = "%.0f" % stats.attack_range
 	_set_control_tooltip(%StatsGrid.get_node("HpStat"), StatBreakdownFormatter.from_stats(stats, &"max_hp"))
 	_set_control_tooltip(%StatsGrid.get_node("DamageStat"), StatBreakdownFormatter.from_stats(stats, &"damage"))
+	_set_control_tooltip(%StatsGrid.get_node("AttackSpeedStat"), StatBreakdownFormatter.from_stats(stats, &"attack_speed"))
 	_set_control_tooltip(%StatsGrid.get_node("ArmorStat"), StatBreakdownFormatter.from_stats(stats, &"armor"))
 	_set_control_tooltip(%StatsGrid.get_node("RangeStat"), StatBreakdownFormatter.from_stats(stats, &"attack_range"))
 	var extra_label := %StatsGrid.get_parent().get_node_or_null("SecondaryStats") as Label
@@ -682,12 +731,13 @@ func _selected_behavior_owner():
 
 func _refresh_equipment(item_ids: Array[StringName], max_slots: int) -> void:
 	_clear(%EquipmentRows)
+	%EquipmentRows.columns = HeroState.MAX_ITEM_SLOTS
 	selected_equipment_slot = clampi(selected_equipment_slot, 0, max_slots - 1)
 	for slot_index in max_slots:
 		var occupied := slot_index < item_ids.size()
 		var definition := _item_definition(item_ids[slot_index]) if occupied else null
 		var button := ManagementDropSlot.new()
-		button.configure(definition, &"item", str(slot_index + 1), selected_equipment_slot == slot_index)
+		button.configure(definition, &"item", str(slot_index + 1), selected_equipment_slot == slot_index, _hero_item_tooltip(item_ids[slot_index], definition) if occupied else "")
 		_apply_atlas_slot(button, selected_equipment_slot == slot_index)
 		button.custom_minimum_size = ICON_SIZE
 		if definition != null:
@@ -739,47 +789,88 @@ func _refresh_readonly_abilities(abilities: Array[AbilityDefinition]) -> void:
 		%AbilityRows.add_child(button)
 
 
-## Soldier abilities include previews of every purchasable Job skill level.
-func _refresh_soldier_abilities(job: JobDefinition, abilities: Array[AbilityDefinition]) -> void:
+## Equipped shared-build skills come first; remaining cells preview unpurchased
+## Job skills. These are read-only previews, not changes to the equipped build.
+func _refresh_soldier_abilities(job: JobDefinition, _abilities: Array[AbilityDefinition]) -> void:
 	_clear(%AbilityRows)
-	var trait_ids: Array[StringName] = []
-	trait_ids.append_array(job.innate_ability_ids)
-	trait_ids.append_array(job.available_ability_ids)
-	var shown := 0
-	for ability in abilities:
-		if ability == null or trait_ids.has(ability.id):
+	var build := _job_build(job.id)
+	%AbilityTitle.tooltip_text = "These four slots use the shared Job build. Buy skills and upgrades in the Market. Innate abilities are separate."
+	for index in HeroState.MAX_ABILITY_SLOTS:
+		var ability_id: StringName = build.active_ability_id if index == 0 else (build.passive_ability_ids[index - 1] if index - 1 < build.passive_ability_ids.size() else &"")
+		var ability := _registry().get_definition(ability_id, false) as AbilityDefinition
+		if ability == null:
 			continue
 		var button := ContentIconButton.new()
-		button.configure(ability, &"ability", str(shown + 1), false, ContentButton.describe_ability_definition(ability))
+		button.name = "SoldierAbilitySlot%d" % (%AbilityRows.get_child_count() + 1)
+		var badge := "A" if index == 0 else "P%d" % index
+		var tooltip := ContentButton.describe_ability_definition(ability) if ability != null else ("Active ability slot" if index == 0 else "Passive ability slot %d" % index)
+		button.configure(ability, &"ability", badge, false, tooltip + "\n\nShared Job build — buy skills and upgrades in the Market.")
 		_apply_atlas_slot(button, false)
 		button.custom_minimum_size = ICON_SIZE
 		%AbilityRows.add_child(button)
-		shown += 1
-	_append_job_skill_previews(job)
+	_append_job_skill_previews(job, false, %AbilityRows, true)
 	while %AbilityRows.get_child_count() < HeroState.MAX_ABILITY_SLOTS:
 		var empty := ContentIconButton.new()
-		empty.configure(null, &"ability", "")
+		empty.name = "SoldierAbilitySlot%d" % (%AbilityRows.get_child_count() + 1)
+		empty.configure(null, &"ability")
 		_apply_atlas_slot(empty, false)
 		empty.custom_minimum_size = ICON_SIZE
 		%AbilityRows.add_child(empty)
+	var innate_names := PackedStringArray()
+	var innate_descriptions := PackedStringArray()
+	for id in job.innate_ability_ids:
+		var innate := _registry().get_definition(id, false) as AbilityDefinition
+		if innate != null:
+			innate_names.append(innate.display_name)
+			innate_descriptions.append(innate.display_name + ": " + AbilityText.plain(innate))
+	%InnateAbilities.visible = not innate_names.is_empty()
+	%InnateAbilities.text = "INNATE · " + ", ".join(innate_names)
+	%InnateAbilities.tooltip_text = "\n\n".join(innate_descriptions)
+
+
+## Presentation-only reserved slots; deliberately not equipment drop targets.
+func _refresh_soldier_items(job: JobDefinition) -> void:
+	_clear(%EquipmentRows)
+	%EquipmentRows.columns = 2
+	var build := _job_build(job.id)
+	%EquipmentCount.text = "SHARED %s ITEMS  %d / 2" % [job.display_name.to_upper(), build.item_ids.size()]
+	for index in 2:
+		var definition := _registry().get_definition(build.item_ids[index], false) as ItemDefinition if index < build.item_ids.size() else null
+		var slot := ManagementDropSlot.new()
+		slot.name = "SoldierItemSlot%d" % (index + 1)
+		slot.configure(definition, &"item", "", false, ContentButton.describe_content(definition.id) if definition != null else "Shared Job item slot. Buy equipment for this profession in the Market. Every Soldier of this Job receives its bonuses; cooldowns are individual.")
+		_apply_atlas_slot(slot, false)
+		slot.custom_minimum_size = ICON_SIZE
+		slot.accepted_sources = [&"market", &"job_item"]
+		slot.target_payload = {"target": &"job_equipment", "job_id": job.id, "slot_index": index if definition != null else -1}
+		if definition != null:
+			slot.drag_payload = {"source": &"job_item", "job_id": job.id, "item_id": definition.id, "slot_index": index}
+		slot.payload_dropped.connect(_on_management_drop)
+		%EquipmentRows.add_child(slot)
 
 
 ## Preview unpurchased levels even before their prerequisites have been bought.
-func _append_job_skill_previews(job: JobDefinition, skip_equipped := false) -> void:
-	for ability_id in job.innate_ability_ids:
-		var innate := _registry().get_definition(ability_id, false) as AbilityDefinition
-		if innate == null:
-			continue
-		var button := ContentIconButton.new()
-		var lines: Array[String] = ["", "[color=%s]INNATE  -  every %s has it[/color]" % [AbilityText.MUTED, job.display_name]]
-		button.configure(innate, &"ability", "I", false, ContentButton.describe_ability_definition(innate, 0, lines))
-		_apply_atlas_slot(button, false)
-		button.custom_minimum_size = ICON_SIZE
-		%AbilityRows.add_child(button)
+func _append_job_skill_previews(job: JobDefinition, skip_equipped := false, target: Container = null, only_unowned := false) -> void:
+	var rows: Container = %AbilityRows if target == null else target
+	if not only_unowned:
+		for ability_id in job.innate_ability_ids:
+			var innate := _registry().get_definition(ability_id, false) as AbilityDefinition
+			if innate == null:
+				continue
+			var button := ContentIconButton.new()
+			var lines: Array[String] = ["", "[color=%s]INNATE  -  every %s has it[/color]" % [AbilityText.MUTED, job.display_name]]
+			button.configure(innate, &"ability", "I", false, ContentButton.describe_ability_definition(innate, 0, lines))
+			_apply_atlas_slot(button, false)
+			button.custom_minimum_size = ICON_SIZE
+			rows.add_child(button)
 	var build := _job_build(job.id)
 	for ability_id in job.available_ability_ids:
+		if only_unowned and rows.get_child_count() >= HeroState.MAX_ABILITY_SLOTS:
+			break
 		var ability := _registry().get_definition(ability_id, false) as AbilityDefinition
 		if ability == null:
+			continue
+		if only_unowned and build.owned_ability_ids.has(ability_id):
 			continue
 		var equipped := build.active_ability_id == ability_id or build.passive_ability_ids.has(ability_id)
 		if skip_equipped and equipped:
@@ -806,15 +897,21 @@ func _append_job_skill_previews(job: JobDefinition, skip_equipped := false) -> v
 		button.locked = not owned
 		if replaced:
 			button.modulate = Color(0.7, 0.66, 0.6)
-		%AbilityRows.add_child(button)
+		rows.add_child(button)
 
 
 func _refresh_roster_job_ids() -> void:
 	roster_job_ids.clear()
 	for definition in _definitions(JobDefinition):
 		var job := definition as JobDefinition
-		if run_state.unlocked_job_ids.has(job.id):
-			roster_job_ids.append(job.id)
+		roster_job_ids.append(job.id)
+	# Every specialist is visible; the unlimited fallback Job always goes last.
+	roster_job_ids.sort_custom(func(a: StringName, b: StringName) -> bool:
+		if a == &"job.militia" or b == &"job.militia":
+			return a != &"job.militia" and b == &"job.militia"
+		var a_name := _display_name(a)
+		var b_name := _display_name(b)
+		return a_name < b_name if a_name != b_name else String(a) < String(b))
 
 
 func _refresh_job_build_panel() -> void:
@@ -828,7 +925,7 @@ func _refresh_job_build_panel() -> void:
 	%CapacityLabel.text = (
 		"CAPACITY  %d assigned / UNLIMITED" % _assigned_count(job_id)
 		if job_id == &"job.militia"
-		else "CAPACITY  %d / %d assigned" % [_assigned_count(job_id), _capacity(job_id)]
+		else ("CAPACITY  %d / %d assigned" % [_assigned_count(job_id), _capacity(job_id)] if run_state.unlocked_job_ids.has(job_id) else "NOT UNLOCKED  -  CAPACITY  0 / 0")
 	)
 	%CapacityLabel.tooltip_text = String(job_id)
 	_refresh_job_ability_slots(job_id)
@@ -855,7 +952,7 @@ func _job_ability_drop_slot(job_id: StringName, slot_kind: StringName, slot_inde
 	slot.configure(ability, &"ability", "A" if slot_kind == &"active" else "P%d" % (slot_index + 1))
 	_apply_atlas_slot(slot, false)
 	slot.custom_minimum_size = ICON_SIZE
-	slot.accepted_sources = [&"market"]
+	slot.accepted_sources.assign([&"market"] if run_state.unlocked_job_ids.has(job_id) else [&"none"])
 	slot.target_payload = {"target": &"ability", "owner_kind": &"job", "owner_id": String(job_id), "slot_kind": slot_kind, "slot_index": slot_index}
 	slot.payload_dropped.connect(_on_management_drop)
 	return slot
@@ -883,7 +980,9 @@ func _refresh_market() -> void:
 	reroll.theme_type_variation = &"GoldButton"
 	reroll.custom_minimum_size = Vector2(0.0, 50.0)
 	reroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	reroll.text = "REROLL   %d" % MarketService.reroll_price(run_state.market)
+	var reroll_price := MarketService.reroll_price(run_state.market)
+	reroll.text = "REROLL   FREE" if reroll_price == 0 else "REROLL   %d G" % reroll_price
+	reroll.tooltip_text = "One free reroll before each battle. Further rerolls cost 50 Gold, then +25 Gold each. Pinned offers stay in place."
 	reroll.icon = _ability_icon("gold")
 	reroll.add_theme_constant_override("icon_max_width", 22)
 	reroll.add_theme_font_override("font", _number_font())
@@ -899,7 +998,7 @@ func _refresh_market() -> void:
 	sell.add_theme_font_size_override("font_size", 15)
 	sell.add_theme_color_override("font_color", Color(0.95, 0.72, 0.5))
 	sell.tooltip_override = "Drag an item from a Hero onto this slot to sell it for its sell price."
-	sell.accepted_sources = [&"equipped_item", &"inventory_item"]
+	sell.accepted_sources = [&"equipped_item", &"inventory_item", &"job_item"]
 	sell.target_payload = {"target": &"sell"}
 	sell.payload_dropped.connect(_on_management_drop)
 	toolbar.add_child(sell)
@@ -933,6 +1032,7 @@ func _market_card(offer: MarketOffer, definition: ContentDefinition) -> PanelCon
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.add_theme_stylebox_override("panel", _offer_card_style(accent, offer.is_pinned))
 	card.gui_input.connect(_on_market_offer_gui_input.bind(offer.offer_id))
+	_bind_hover_tooltip(card, tooltip, false)
 	card.set_drag_forwarding(_market_card_drag.bind(payload, _market_icon_texture(definition, offer.offer_type)), Callable(), Callable())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -1047,6 +1147,8 @@ func _offer_accent(offer: MarketOffer, definition: ContentDefinition) -> Color:
 ## Short kind line: "TANK ITEM  ·  MELEE HEROES", "NEW JOB", "ARCHER SKILL  ·  LEVEL 2  ·  UPGRADE".
 func _offer_tag(offer: MarketOffer, definition: ContentDefinition) -> String:
 	match offer.offer_type:
+		&"job_item":
+			return "%s EQUIPMENT  ·  ALL SOLDIERS" % _display_name(StringName(offer.target_id)).to_upper()
 		&"hero_item":
 			var item := definition as ItemDefinition
 			var parts: Array[String] = ["UNIQUE ITEM" if item.is_unique() else "%s ITEM" % ItemDefinition.category_name(item.category).to_upper()]
@@ -1069,6 +1171,10 @@ func _offer_tag(offer: MarketOffer, definition: ContentDefinition) -> String:
 
 func _offer_description(offer: MarketOffer, definition: ContentDefinition) -> String:
 	match offer.offer_type:
+		&"job_item":
+			var item := definition as ItemDefinition
+			if not item.ability_ids.is_empty():
+				return AbilityText.plain(_registry().get_definition(item.ability_ids[0], false) as AbilityDefinition)
 		&"job_ability":
 			return AbilityText.plain(definition as AbilityDefinition)
 		&"job_capacity":
@@ -1094,7 +1200,8 @@ func _fill_offer_stats(stats: HFlowContainer, offer: MarketOffer, definition: Co
 			var ability := _registry().get_definition(ability_id, false) as AbilityDefinition
 			if ability != null:
 				var passive := ability.kind == AbilityDefinition.AbilityKind.PASSIVE
-				_stat_chip(stats, _ability_icon("passive" if passive else "active"), ability.display_name, "", false)
+				var chip := _stat_chip(stats, _ability_icon("passive" if passive else "active"), ability.display_name, "", false)
+				_bind_hover_tooltip(chip, ContentButton.describe_ability_definition(ability))
 	elif definition is JobDefinition:
 		var job := definition as JobDefinition
 		if job.stat_modifiers != null:
@@ -1111,15 +1218,12 @@ func _fill_offer_stats(stats: HFlowContainer, offer: MarketOffer, definition: Co
 		_stat_chip(stats, _ability_icon("passive" if passive else "active"), "PASSIVE" if passive else "ACTIVE", "")
 		if not passive and ability.cooldown_seconds > 0.0:
 			_stat_chip(stats, _ability_icon("cooldown"), "%ss" % StatModifier.format_number(ability.cooldown_seconds), "")
-		var reach := ability.target_search_radius if ability.target_search_radius > 0.0 else ability.cast_range
-		if reach > 0.0:
-			_stat_chip(stats, _ability_icon("range"), StatModifier.format_number(reach), "")
-		if ability.area_radius > 0.0:
-			_stat_chip(stats, _ability_icon("radius"), StatModifier.format_number(ability.area_radius), "")
+		for spatial in AbilityText.spatial_stats(ability):
+			_stat_chip(stats, _ability_icon(spatial.icon), "%s px" % StatModifier.format_number(AbilityText._evaluate(ability, spatial.expression)), String(spatial.label).to_upper())
 
 
 ## One "icon value LABEL" group; groups wrap as a whole inside the stats flow.
-func _stat_chip(stats: HFlowContainer, texture: Texture2D, value: String, label: String, negative := false) -> void:
+func _stat_chip(stats: HFlowContainer, texture: Texture2D, value: String, label: String, negative := false) -> HBoxContainer:
 	var chip := HBoxContainer.new()
 	chip.add_theme_constant_override("separation", 4)
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1145,6 +1249,15 @@ func _stat_chip(stats: HFlowContainer, texture: Texture2D, value: String, label:
 		caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		chip.add_child(caption)
 	stats.add_child(chip)
+	return chip
+
+
+## Rich hover tooltip (same popup as the stat tiles) for a non-button control, e.g. a
+## whole Market card or an ability chip on it. `help_cursor` false keeps the drag cursor.
+func _bind_hover_tooltip(control: Control, text: String, help_cursor := true) -> void:
+	_set_control_tooltip(control, text)
+	if not help_cursor:
+		control.mouse_default_cursor_shape = Control.CURSOR_ARROW
 
 
 ## Lining numerals: the heading font's old-style digits read poorly in prices.
@@ -1153,6 +1266,8 @@ func _number_font() -> Font:
 
 
 func _stat_icon(stat: String) -> Texture2D:
+	if stat == "attack_speed":
+		return ATTACK_SPEED_ICON
 	if STAT_ATLAS_REGIONS.has(stat):
 		var texture := AtlasTexture.new()
 		texture.atlas = ATLAS
@@ -1234,6 +1349,7 @@ func _on_management_drop(source: Dictionary, target: Dictionary) -> void:
 	# The drop target is locked until Control._drop_data() returns.
 	call_deferred("_refresh_all")
 	var action := StringName(result.get("action", &"build_changed"))
+	_play_action_sound(action, bool(result.get("purchased", false)))
 	_set_feedback("", false)
 	run_state_changed.emit(action)
 
@@ -1276,6 +1392,7 @@ func _buy_market_offer(offer_id: String) -> void:
 			return
 		call_deferred("_refresh_all")
 		_set_feedback("", false)
+		GameSfx.play(&"coin_buy")
 		run_state_changed.emit(&"job_build_changed" if offer.offer_type == &"job_ability" else &"market_purchase")
 		return
 	var target := _automatic_market_target(offer)
@@ -1293,6 +1410,7 @@ func _buy_market_offer(offer_id: String) -> void:
 		return
 	call_deferred("_refresh_all")
 	_set_feedback("", false)
+	GameSfx.play(&"coin_buy")
 	run_state_changed.emit(StringName(result.get("action", &"market_purchase")))
 
 
@@ -1363,6 +1481,7 @@ func _on_market_reroll_pressed() -> void:
 		return
 	call_deferred("_refresh_all")
 	_set_feedback("", false)
+	GameSfx.play(&"coin_sell")
 	run_state_changed.emit(&"market_reroll")
 
 
@@ -1394,7 +1513,108 @@ func _resurrect_selected_hero() -> void:
 
 
 func _on_fight_button_pressed() -> void:
+	var issues := pre_battle_issues()
+	var key := JSON.stringify(issues)
+	if not issues.is_empty() and key != pre_battle_warning_key:
+		pre_battle_warning_key = key
+		_show_pre_battle_issues(issues)
+		return
+	_clear_attention()
 	combat_requested.emit()
+
+
+## Things worth fixing before a battle that the player can fix right now: a dead Hero
+## while there is Gold to resurrect them, and free places in an unlocked Job while some
+## Soldiers are still plain Militia.
+func pre_battle_issues() -> Array:
+	var issues: Array = []
+	if run_state == null:
+		return issues
+	var progression := _registry().get_definition(&"progression.demo", false) as ProgressionDefinition
+	var cost := progression.resurrection_cost if progression != null else 0
+	for index in run_state.heroes.size():
+		var hero := run_state.heroes[index]
+		if hero.life_state == HeroState.DEAD and progression != null and run_state.gold >= cost:
+			issues.append({"kind": "hero", "index": index, "name": _display_name(hero.definition_id), "cost": cost})
+	var militia := 0
+	for soldier in run_state.soldiers:
+		if soldier.current_job_id == &"job.militia":
+			militia += 1
+	if militia > 0:
+		for job_id in run_state.unlocked_job_ids:
+			if job_id == &"job.militia":
+				continue
+			var free := _capacity(job_id) - _assigned_count(job_id)
+			if free > 0:
+				issues.append({"kind": "job", "job_id": String(job_id), "name": _display_name(job_id), "free": free})
+	return issues
+
+
+## Blocks the march once: pulses the dead Hero (and the resurrection button) or the Job
+## with free places (and the Militia to take them from), shakes the button and says why.
+func _show_pre_battle_issues(issues: Array) -> void:
+	_clear_attention()
+	if statistics_view or field_view:
+		set_field_view(false)
+	var lines: Array[String] = []
+	var first_hero := -1
+	for issue in issues:
+		if issue.kind == "hero":
+			lines.append("%s lies dead: resurrect them for %d Gold." % [issue.name, int(issue.cost)])
+			if first_hero < 0:
+				first_hero = int(issue.index)
+		else:
+			lines.append("%s has %d free %s: drag Militia onto it." % [issue.name, int(issue.free), "place" if int(issue.free) == 1 else "places"])
+	if first_hero >= 0:
+		_select_unit("hero", first_hero)
+	_set_feedback("Not ready to march. " + " ".join(lines) + " Press COMMIT TO BATTLE again to march anyway.", true)
+	_shake_fight_button()
+	call_deferred("_pulse_issue_targets", issues)
+
+
+func _pulse_issue_targets(issues: Array) -> void:
+	var targets: Array[Control] = []
+	for issue in issues:
+		if issue.kind == "hero":
+			targets.append(%Roster.get_node_or_null("HeroCard%d" % int(issue.index)))
+			if selected_kind == "hero" and selected_index == int(issue.index):
+				targets.append(%ResurrectionButton)
+		else:
+			targets.append(%Roster.get_node_or_null("Job_" + String(issue.job_id).trim_prefix("job.")))
+			if not targets.has(%Roster.get_node_or_null("Job_militia")):
+				targets.append(%Roster.get_node_or_null("Job_militia"))
+	var first := true
+	for target in targets:
+		if target == null or not target.is_visible_in_tree():
+			continue
+		if first:
+			var scroll := %Roster.get_parent() as ScrollContainer
+			if scroll != null and scroll.is_ancestor_of(target):
+				scroll.ensure_control_visible(target)
+			first = false
+		var pulse := ATTENTION_PULSE.new()
+		pulse.target = target
+		pulse.colour = Color(1.0, 0.36, 0.22) if target is ManagementDropSlot or String(target.name).begins_with("HeroCard") else Color(1.0, 0.72, 0.3)
+		add_child(pulse)
+		attention_pulses.append(pulse)
+
+
+func _clear_attention() -> void:
+	for pulse in attention_pulses:
+		if is_instance_valid(pulse):
+			pulse.dismiss()
+	attention_pulses.clear()
+
+
+func _shake_fight_button() -> void:
+	var button := %FightButton as Control
+	button.pivot_offset = button.size * 0.5
+	var shake := button.create_tween()
+	for angle in [-2.5, 2.5, -1.8, 1.8, -0.8, 0.0]:
+		shake.tween_property(button, "rotation_degrees", angle, 0.05)
+	var flash := button.create_tween()
+	flash.tween_property(button, "modulate", Color(1.6, 0.75, 0.6), 0.08)
+	flash.tween_property(button, "modulate", Color.WHITE, 0.45)
 
 
 func _on_menu_button_pressed() -> void:
@@ -1407,7 +1627,9 @@ func _job_build(job_id: StringName) -> JobBuildState:
 			return build
 	var build := JobBuildState.new()
 	build.job_id = job_id
-	run_state.job_builds.append(build)
+	# Viewing a locked Job is a read-only preview, not an unlock or a saved build.
+	if run_state.unlocked_job_ids.has(job_id):
+		run_state.job_builds.append(build)
 	return build
 
 
@@ -1420,7 +1642,7 @@ func _assigned_count(job_id: StringName) -> int:
 
 
 func _capacity(job_id: StringName) -> int:
-	return int(run_state.job_capacities.get(String(job_id), 0))
+	return int(run_state.job_capacities.get(String(job_id), 0)) if run_state.unlocked_job_ids.has(job_id) else 0
 
 
 func _definitions(script_type: Variant) -> Array[ContentDefinition]:
@@ -1515,7 +1737,22 @@ func _names(ids: Array[StringName]) -> String:
 	return ", ".join(names)
 
 
+## Sound of a successful drag-and-drop: gear clanks on, gold for buying and selling,
+## a stamp for job changes.
+func _play_action_sound(action: StringName, purchased: bool) -> void:
+	if purchased:
+		GameSfx.play(&"coin_buy")
+	elif action == &"market_sale":
+		GameSfx.play(&"coin_sell")
+	elif action in [&"equipment_changed", &"job_equipment_changed"]:
+		GameSfx.play(&"item_equip")
+	elif action in [&"job_changed", &"job_build_changed", &"hero_ability_changed"]:
+		GameSfx.play(&"assign_job")
+
+
 func _set_feedback(message: String, is_error: bool) -> void:
+	if is_error and not message.is_empty():
+		GameSfx.play(&"ui_error")
 	%FeedbackLabel.text = message
 	%FeedbackLabel.modulate = Color(1.0, 0.48, 0.4) if is_error else Color(0.62, 0.82, 0.68)
 

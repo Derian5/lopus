@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/status_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"status.job_item_nth_hit_stun"
+display_name = "Stunned"
+description = "Job equipment effect."
+default_duration = 1
+polarity = 2
+prevents_actions = true
+presentation_style = &"stun"

@@ -63,8 +63,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.greed_dagger_nova"
-display_name = "Dagger Nova"
-description = "Throws daggers at every enemy within {e0.radius}, dealing [dmg]{e0.damage} damage[/dmg] to each."
+display_name = "Invoiced Dagger Nova"
+description = "Throws daggers at every enemy within {e0.radius}, dealing [dmg]{e0.damage} damage[/dmg] to each.
+[lore]A ring of daggers, each one with a price tag still attached.[/lore]"
 cooldown_seconds = 8.0
 targeting_policy = 0
 delivery_method = 0

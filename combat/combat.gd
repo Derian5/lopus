@@ -5,6 +5,7 @@ signal management_requested
 signal menu_requested
 signal battle_resolved(result: CombatResult)
 signal run_event_choice_requested(choice_id: StringName)
+signal unit_reward_requested(result_id: String, runtime_id: String)
 
 const SPEEDS: Array[float] = [0.5, 1.0, 2.0, 4.0]
 const DEFAULT_SPEED_INDEX := 1
@@ -25,13 +26,17 @@ var battle_seed := 0
 var statistics_refresh_timer := 0.0
 var statistics_dirty := true
 var battle_started := false
+var enrage_announced := false
+var hitstop_generation := 0
 
 
 func _ready() -> void:
 	combat_session.battle_finished.connect(_on_battle_finished)
 	combat_session.combat_event_emitted.connect(_on_combat_event_emitted)
 	combat_session.combatant_selected.connect(_on_combatant_selected)
+	combat_session.hitstop_requested.connect(_on_hitstop_requested)
 	%PostBattlePanel.continue_requested.connect(_on_management_button_pressed)
+	%PostBattlePanel.unit_reward_requested.connect(_on_unit_reward_requested)
 	%RunEventPopup.choice_selected.connect(func(choice_id: StringName) -> void: run_event_choice_requested.emit(choice_id))
 	selected_unit_panel.close_requested.connect(_clear_inspector)
 	player_statistics.setup("ALLIES", CombatUnitSnapshot.Team.PLAYER)
@@ -77,6 +82,8 @@ func _start_demo_battle() -> void:
 		%RunEventPopup.show_pending(run_state)
 		return
 	battle_started = true
+	enrage_announced = false
+	%EnemyEnrageBanner.reset()
 	_set_battle_paused(false)
 	%PostBattlePanel.hide_summary()
 	_clear_inspector()
@@ -111,6 +118,8 @@ func _start_demo_battle() -> void:
 	player_statistics.set_statistics(combat_session.statistics)
 	enemy_statistics.set_statistics(combat_session.statistics)
 	statistics_dirty = true
+	if combat_session.vfx_enabled:
+		ScreenFx.key_moment(self, &"battle_start")
 
 
 func setup_run(new_run_state: RunState, new_battle_seed := 0) -> void:
@@ -134,6 +143,8 @@ func _on_menu_button_pressed() -> void:
 
 
 func _on_restart_button_pressed() -> void:
+	enrage_announced = false
+	%EnemyEnrageBanner.reset()
 	_set_battle_paused(false)
 	%PostBattlePanel.hide_summary()
 	_clear_inspector()
@@ -158,18 +169,25 @@ func _on_pause_button_pressed() -> void:
 
 func _set_speed(new_index: int) -> void:
 	speed_index = clampi(new_index, 0, SPEEDS.size() - 1)
+	hitstop_generation += 1
 	Engine.time_scale = SPEEDS[speed_index]
 	var speed := SPEEDS[speed_index]
 	%SpeedLabel.text = "SPEED  x%d" % int(speed) if is_equal_approx(speed, roundf(speed)) else "SPEED  x%.1f" % speed
 
 
 func _set_battle_paused(value: bool) -> void:
+	# Cancel any short hit-stop before changing pause state. Its old timer must
+	# not overwrite a later pause/resume or speed selection.
+	hitstop_generation += 1
+	Engine.time_scale = SPEEDS[speed_index]
 	battle_paused = value and combat_session.battle_active
 	combat_session.process_mode = Node.PROCESS_MODE_DISABLED if battle_paused else Node.PROCESS_MODE_INHERIT
 	%PauseButton.text = "RESUME" if battle_paused else "PAUSE"
+	%EnemyEnrageBanner.pause_animation(battle_paused)
 
 
 func _on_battle_finished(winner: StringName, duration: float, timed_out: bool) -> void:
+	%EnemyEnrageBanner.reset()
 	_set_battle_paused(false)
 	%PauseButton.disabled = true
 	var progression := get_node("/root/ContentRegistry").get_definition(&"progression.demo") as ProgressionDefinition
@@ -185,10 +203,27 @@ func _on_battle_finished(winner: StringName, duration: float, timed_out: bool) -
 		battle_resolved.emit(result)
 	elif last_result != null:
 		result = last_result
-	%PostBattlePanel.show_result(result)
+	if combat_session.vfx_enabled:
+		ScreenFx.key_moment(self, &"victory" if winner == &"player" else &"defeat")
+	%PostBattlePanel.show_result(result, run_state)
 	_refresh_statistics()
 	%ManagementButton.disabled = false
 	$Page/VBox/Footer/RestartButton.disabled = true
+
+
+func _on_unit_reward_requested(runtime_id: String) -> void:
+	if last_result != null and %PostBattlePanel.visible and not combat_session.battle_active:
+		unit_reward_requested.emit(last_result.result_id, runtime_id)
+
+
+func refresh_unit_rewards(new_run_state: RunState, message: String) -> void:
+	run_state = new_run_state
+	%PostBattlePanel.refresh_rewards(run_state, message)
+
+
+func set_reward_feedback(message: String) -> void:
+	%PostBattlePanel.refresh_rewards(run_state)
+	%PostBattlePanel.set_reward_feedback(message, true)
 
 
 func _on_combatant_selected(combatant: Combatant) -> void:
@@ -208,8 +243,11 @@ func _clear_inspector() -> void:
 	combat_session._select_combatant(null)
 
 
-func _on_combat_event_emitted(_event: CombatEvent) -> void:
+func _on_combat_event_emitted(event: CombatEvent) -> void:
 	statistics_dirty = true
+	if event.event_type == CombatEvent.ENEMIES_EMPOWERED and not enrage_announced:
+		enrage_announced = true
+		%EnemyEnrageBanner.show_warning()
 
 
 func _on_statistics_unit_requested(runtime_id: String) -> void:
@@ -222,7 +260,22 @@ func _refresh_statistics() -> void:
 	statistics_dirty = false
 
 
+## Hit-stop: a crushing blow freezes the fight for a few hundredths of a second
+## (real time), then the chosen speed returns. Simulation results do not change.
+func _on_hitstop_requested(duration: float) -> void:
+	if battle_paused or not is_inside_tree():
+		return
+	var speed := SPEEDS[speed_index]
+	hitstop_generation += 1
+	var generation := hitstop_generation
+	Engine.time_scale = speed * 0.04
+	await get_tree().create_timer(duration, true, false, true).timeout
+	if is_inside_tree() and generation == hitstop_generation:
+		Engine.time_scale = SPEEDS[speed_index]
+
+
 func _reset_time_scale() -> void:
+	hitstop_generation += 1
 	if is_instance_valid(combat_session):
 		combat_session.process_mode = Node.PROCESS_MODE_INHERIT
 	Engine.time_scale = 1.0

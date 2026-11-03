@@ -36,7 +36,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(380, 340)
+custom_minimum_size = Vector2(420, 410)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
@@ -68,6 +68,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "RESUME"
 theme_type_variation = &"PrimaryButton"
+
+[node name="SettingsButton" type="Button" parent="Center/Panel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "SETTINGS"
+theme_type_variation = &"LedgerButton"
 
 [node name="MainMenuButton" type="Button" parent="Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 48)
@@ -109,5 +117,6 @@ corner_gem = &"gold"
 side_notches = true
 
 [connection signal="pressed" from="Center/Panel/Margin/VBox/ResumeButton" to="." method="_on_resume_button_pressed"]
+[connection signal="pressed" from="Center/Panel/Margin/VBox/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="Center/Panel/Margin/VBox/MainMenuButton" to="." method="_on_main_menu_button_pressed"]
 [connection signal="pressed" from="Center/Panel/Margin/VBox/QuitButton" to="." method="_on_quit_button_pressed"]

@@ -12,6 +12,8 @@ extends SceneTree
 ##   jobs=random|fixed  (random: each run picks its own Job A and Job B)
 ##   job_a=job.warrior job_b=job.archer   (used with jobs=fixed)   focus_hero=0
 ##   pick=easiest|random|hardest   rerolls=1   resurrect=true
+##   rewards=true       army styles buy post-battle x2 Soldier XP
+##   reward_budget=50   % of Gold after resurrection reserve (0..100)
 ##   out=user://balance_reports    report folder (CSV + HTML)
 ##   workers=auto       parallel Godot processes (auto = CPU cores - 1; 1 = this process only)
 

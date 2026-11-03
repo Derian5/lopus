@@ -65,6 +65,8 @@ var selected_order := -1
 
 func _ready() -> void:
 	%CardHitbox.pressed.connect(func() -> void: card_requested.emit())
+	# HeroSelectionScreen plays the select / turn sounds itself.
+	%CardHitbox.set_meta("sfx_silent", true)
 	var icons := [%HpIcon, %DamageIcon, %AttackSpeedIcon, %MoveSpeedIcon, %RangeIcon, %ArmorIcon]
 	for index in icons.size():
 		icons[index].texture = atlas_texture(STAT_ICON_REGIONS[index])

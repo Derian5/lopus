@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://graphics/generated/runware/final/ability_wrath_threshold_guard.png" id="2"]
+[ext_resource type="Script" path="res://content/definitions/effects/attack_reflect_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="Retribution"]
+script = ExtResource("3")
+effect_id = &"effect.ogre_bone_retribution"
+reflect_percent = 30.0
+reflect_all_damage = true
+
+[resource]
+script = ExtResource("1")
+presentation_icon = ExtResource("2")
+id = &"ability.ogre_bone_retribution"
+display_name = "Ogre Thorns"
+description = "Returns [dmg]{e0.reflect_percent}% of damage received[/dmg] to the attacker. Reflected damage cannot be reflected again.
+[lore]Hit an ogre, get hit back. The oldest aura in the book.[/lore]"
+kind = 1
+targeting_policy = 0
+delivery_method = 0
+tags = Array[StringName]([&"ability", &"passive", &"enemy", &"reflection"])
+effects = Array[AbilityEffect]([SubResource("Retribution")])
+presentation_color = Color(0.72, 0.3, 0.16, 1)
+presentation_text = "Brutal Retribution"
+presentation_style = &"ward"
+available_to_heroes = false

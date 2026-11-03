@@ -14,8 +14,9 @@ max_hp_percent_per_stack = 0.06
 script = ExtResource("1")
 presentation_icon = ExtResource("2")
 id = &"ability.bog_king_troll_blood"
-display_name = "Ancient Troll Blood"
-description = "Each basic attack it takes adds a stack of [heal]regeneration: {e0.max_hp_percent_per_stack}% Max HP per second[/heal], up to {e0.max_stacks} stacks. Burst it down quickly."
+display_name = "Ancient Regeneration"
+description = "Each basic attack it takes adds a stack of [heal]regeneration: {e0.max_hp_percent_per_stack}% Max HP per second[/heal], up to {e0.max_stacks} stacks. Burst it down quickly.
+[lore]The reason every bestiary since the 2000s says: bring fire.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

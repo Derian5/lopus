@@ -57,5 +57,6 @@ presentation_style = &"boon"
 allowed_hero_ids = Array[StringName]([&"hero.control_savant"])
 hero_levels = Array[ExtResource("2")]([SubResource("Level1"), SubResource("Level2"), SubResource("Level3"), SubResource("Level4")])
 id = &"ability.pride_attack_speed_aura"
-display_name = "Crushing Presence"
-description = "Enemies within {e0.radius} attack [debuff]{e0.multiplier:inv_pct}% slower[/debuff]."
+display_name = "Unholy Presence"
+description = "Enemies within {e0.radius} attack [debuff]{e0.multiplier:inv_pct}% slower[/debuff].
+[lore]An aura of pure contempt: enemies forget how to swing quickly.[/lore]"

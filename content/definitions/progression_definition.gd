@@ -33,6 +33,8 @@ enum XpRounding {
 @export var xp_rounding_mode := XpRounding.FLOOR
 @export_range(0, 1000000, 1) var max_contribution_xp := 0
 @export_range(0, 1000000, 1) var resurrection_cost := 150
+## Once per Soldier after a battle: pay Gold to add the earned Veterancy XP again.
+@export_range(0, 1000000, 1) var unit_reward_cost := 50
 
 
 func hero_level_for_xp(xp: int) -> int:

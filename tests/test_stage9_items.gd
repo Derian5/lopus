@@ -31,7 +31,7 @@ func _test_definitions_and_validation(registry: Node) -> void:
 	_check(hero_item.hero_eligibility == ItemDefinition.HeroEligibility.ANY, "Items default to compatibility with every Hero.")
 	var item_count := 0
 	for definition in registry.definitions.values():
-		if definition is ItemDefinition:
+		if definition is ItemDefinition and not definition.is_job_item():
 			item_count += 1
 	_check(item_count == 42, "The game exposes the 42 designed Hero item definitions.")
 
@@ -65,7 +65,11 @@ func _test_equipment_transactions_and_snapshots(registry: Node) -> void:
 	var equip := EquipmentService.equip_or_swap(run, &"hero", 0, 0, blade, registry)
 	_check(equip.ok, "A Hero item equips through the shared transaction service.")
 	var equipped_hero := CombatSnapshotBuilder.build_hero(run.heroes[0], run.inventory, registry)
-	_check(is_equal_approx(equipped_hero.stats.damage, base_hero.stats.damage + 60.0), "Equipping immediately updates preview and combat snapshot stats.")
+	var damage_bonus := 0.0
+	for modifier in (registry.get_definition(&"item.gravedigger_fang") as ItemDefinition).passive_effects:
+		if modifier.stat == "damage" and modifier.operation == StatModifier.Operation.ADD:
+			damage_bonus += modifier.value
+	_check(is_equal_approx(equipped_hero.stats.damage, base_hero.stats.damage + damage_bonus), "Equipping immediately updates preview and combat snapshot stats.")
 	_check(equipped_hero.equipped_item_instance_ids == [blade] and equipped_hero.equipped_item_definition_ids == [&"item.gravedigger_fang"], "Combat snapshots retain exact equipment for selected-unit details.")
 	var duplicated_hero := equipped_hero.duplicate_snapshot()
 	equipped_hero.equipped_item_instance_ids.clear()
@@ -161,9 +165,12 @@ func _test_management_actions(registry: Node) -> void:
 		_check(changed_actions.count(&"equipment_changed") == 1, "Moving gear requests one autosave.")
 	screen._select_unit("soldier", 0)
 	await process_frame
-	_check(not screen.get_node("%EquipmentRows").visible and not screen.get_node("%EquipmentCount").visible, "Soldiers expose no equipment section.")
+	_check(screen.get_node("%EquipmentRows").visible and screen.get_node("%EquipmentRows").get_child_count() == JobBuildState.MAX_ITEM_SLOTS and screen.get_node("%EquipmentRows").get_children().all(func(slot: ManagementDropSlot) -> bool: return slot.target_payload.get("target") == &"job_equipment" and not slot.accepted_sources.has(&"equipped_item")), "Soldiers expose shared Job gear slots, never individual Hero equipment.")
 	var tooltip := ContentButton.describe_content(&"item.gravedigger_fang")
-	_check(not tooltip.contains("COMMON") and not tooltip.contains("RARE") and not tooltip.contains("Any Hero") and tooltip.contains("[b]+60[/b] Damage") and tooltip.contains("sells for 125"), "Item tooltips omit rarity and redundant universal Hero compatibility while retaining modifiers and prices.")
+	var damage_text := ""
+	for modifier in blade_item.passive_effects:
+		if modifier.stat == "damage": damage_text = modifier.display_text().get_slice(" ", 0)
+	_check(not tooltip.contains("COMMON") and not tooltip.contains("RARE") and not tooltip.contains("Any Hero") and tooltip.contains("[b]%s[/b] Damage" % damage_text) and tooltip.contains("sells for %d" % blade_item.sell_price), "Item tooltips omit rarity and redundant universal Hero compatibility while retaining modifiers and prices.")
 	screen.free()
 
 

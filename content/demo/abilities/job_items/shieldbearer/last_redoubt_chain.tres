@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/job_item_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+effect_id = &"effect.item_job_shieldbearer_last_redoubt_chain"
+mechanic = &"taunt_armor"
+parameters = {
+"radius": 130,
+"duration": 3,
+"armor": 50
+}
+
+[resource]
+script = ExtResource("1")
+id = &"ability.item_job_shieldbearer_last_redoubt_chain"
+display_name = "Hold the Aggro"
+description = "[cc]Taunts one enemy attacking another ally for {e0.parameters.duration}s[/cc] and gains [buff]+{e0.parameters.armor} armor for the same duration[/buff]. Attacks already in progress are not redirected.
+[lore]Look at me. Not the healer. Me.[/lore]"
+kind = 0
+cooldown_seconds = 18.0
+targeting_policy = 0
+delivery_method = 0
+priority = 180
+area_radius = 130.0
+available_to_heroes = false
+effects = Array[AbilityEffect]([SubResource("Effect")])
+tags = Array[StringName]([&"ability", &"item", &"job_item", &"active"])
+presentation_style = &"ward"

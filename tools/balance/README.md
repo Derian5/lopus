@@ -1,6 +1,6 @@
 ### Сложность Act I
 
-Сложность Act I задаётся тремя слоями. Первые два перемножаются в общую силу `p`, которая даёт врагу `p^0.85` Max HP и `p^1.15` Damage: урон растёт быстрее здоровья, чтобы поздние бои становились опаснее, а не длиннее (по таймауту в 120 секунд побеждает сторона с большим суммарным HP). Это касается стартовой группы и подкреплений; призванные существа используют свои базовые значения.
+Сложность Act I задаётся тремя слоями. Первые два перемножаются в общую силу `p`, которая даёт врагу `p^0.85` Max HP и `p^1.15` Damage: урон растёт быстрее здоровья, чтобы поздние бои становились опаснее. Это касается стартовой группы и подкреплений; призванные существа используют свои базовые значения. Ограничения в 120 секунд больше нет: с 90-й секунды каждые 3 секунды враги получают x1.10 к HP/Damage и x1.05 к Attack/Movement Speed; множители накапливаются. Новые враги наследуют текущую ступень. Balance Lab использует то же правило.
 
 | Слой | Где | Назначение |
 |---|---|---|
@@ -30,8 +30,8 @@
 | `enemy.raider` | Ogre Brute | Бронированный ближний бой | Skull Crack — периодический оглушающий удар |
 | `enemy.summoner` | Troll Hexer | Призыватель | Call Bog Spawn; Bog Curse — враги рядом атакуют медленнее |
 | `enemy.troll_priest` | Troll Witch Doctor | Поддержка | Лечение и яд |
-| `enemy.ogre_bonebreaker` | Ogre Bonebreaker | Элитный прыгун | Bone-Breaking Leap — прыгает во вторую линию и оглушает |
-| `enemy.troll_berserker` | Troll Berserker | Быстрый ближний бой | Troll Blood — регенерация от каждого полученного удара; Berserk |
+| `enemy.ogre_bonebreaker` | Ogre Bonebreaker | Элитный боец по области | Bone-Crushing Blow — следующая атака наносит 150% урона атаки цели и врагам в радиусе 130, CD 4 с; Brutal Retribution — возвращает 30% полученного урона |
+| `enemy.troll_berserker` | Troll Berserker | Прыжок во вторую линию | Bone-Breaking Leap — прыгает во вторую линию и оглушает; Troll Blood — регенерация от каждого полученного удара; Berserk |
 | `enemy.bog_spawn` | Bog Spawn | Призыв Bog King и Troll Hexer | Rotten Burst — взрыв при смерти |
 | `enemy.bog_king` | Mugrot the Bog King | Мини-босс (`BossDefinition`, 2 фазы) | Call of the Mire, Mire Slam, Ancient Troll Blood |
 | `enemy.iron_warden` | The Iron Warden | Босс Act I | Iron Resolve — щит и броня при низком HP |

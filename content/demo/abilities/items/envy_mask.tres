@@ -40,8 +40,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_envy_mask"
-display_name = "Stolen Joy"
-description = "When an enemy within {e0.radius} uses an active ability, gain [buff]+{e0.status.stat_modifiers.0.value}% damage and +{e0.status.stat_modifiers.1.value}% attack speed[/buff] for {e0.status.default_duration}s, stacking up to {e0.status.max_stacks} times."
+display_name = "Terrible Fate"
+description = "When an enemy within {e0.radius} uses an active ability, gain [buff]+{e0.status.stat_modifiers.0.value}% damage and +{e0.status.stat_modifiers.1.value}% attack speed[/buff] for {e0.status.default_duration}s, stacking up to {e0.status.max_stacks} times.
+[lore]Every spell an enemy casts makes the mask grin wider.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

@@ -14,8 +14,9 @@ multiplier = 0.8
 script = ExtResource("1")
 presentation_icon = ExtResource("2")
 id = &"ability.troll_hex_of_rot"
-display_name = "Bog Curse"
-description = "Enemies within {e0.radius} attack [debuff]{e0.multiplier:inv_pct}% slower[/debuff]. Slowing auras do not stack."
+display_name = "Slow-Rot Hex"
+description = "Enemies within {e0.radius} attack [debuff]{e0.multiplier:inv_pct}% slower[/debuff]. Slowing auras do not stack.
+[lore]Hex in the old shadow hunter sense: everyone nearby suddenly moves like a frog.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

@@ -4,13 +4,20 @@ extends RefCounted
 
 const BASE_REROLL_PRICE := 50
 const REROLL_PRICE_STEP := 25
+const ANALYTICS := preload("res://data/runtime/run_analytics.gd")
+const JOB_ITEMS := preload("res://data/runtime/job_item_service.gd")
 
 
 static func reroll_price(market: MarketState) -> int:
+	if not market.free_reroll_used:
+		return 0
 	return BASE_REROLL_PRICE + market.reroll_count * REROLL_PRICE_STEP
 
 
 static func begin_visit(run_state: RunState, registry: Node) -> Dictionary:
+	var key := _visit_key(run_state)
+	if run_state.market.visit_key == key:
+		return {"ok": true, "error": ""}
 	var staged_stream := RngStreamState.from_dictionary(run_state.market_rng.to_dictionary())
 	var generated := _generate_refresh(run_state, registry, staged_stream)
 	if not generated.ok:
@@ -19,6 +26,8 @@ static func begin_visit(run_state: RunState, registry: Node) -> Dictionary:
 	run_state.market.offers = generated.offers
 	run_state.market.next_offer_serial = generated.next_offer_serial
 	run_state.market.reroll_count = 0
+	run_state.market.free_reroll_used = false
+	run_state.market.visit_key = key
 	return {"ok": true, "error": ""}
 
 
@@ -40,6 +49,8 @@ static func buy_offer(run_state: RunState, offer_id: String, registry: Node, aut
 	match offer.offer_type:
 		&"hero_item":
 			run_state.inventory.create_item(offer.content_id)
+		&"job_item":
+			_ensure_job_build(run_state, StringName(offer.target_id)).item_ids.append(offer.content_id)
 		&"job_unlock":
 			var key := String(offer.content_id)
 			if run_state.unlocked_job_ids.has(offer.content_id):
@@ -58,11 +69,20 @@ static func buy_offer(run_state: RunState, offer_id: String, registry: Node, aut
 				build.equip_purchased_ability(registry.get_definition(offer.content_id) as AbilityDefinition)
 
 	run_state.gold -= offer.price
+	var mechanic := "hero_items" if offer.offer_type == &"hero_item" else ("job_items" if offer.offer_type == &"job_item" else String(offer.offer_type))
+	var group := "items" if offer.offer_type in [&"hero_item", &"job_item"] else ("abilities" if offer.offer_type == &"job_ability" else "jobs")
+	ANALYTICS.spend(run_state, mechanic, offer.price, String(offer.content_id), group)
+	if offer.offer_type == &"job_ability":
+		var ability := registry.get_definition(offer.content_id) as AbilityDefinition
+		var row := ANALYTICS.entry(run_state, "abilities", String(offer.content_id))
+		ANALYTICS.add(row, "chosen", 1)
+		ANALYTICS.add(row, "upgrades", 0 if ability.upgrades_ability_id.is_empty() else 1)
+		row.max_level = maxi(int(row.max_level), 1 if ability.upgrades_ability_id.is_empty() else 2)
 	run_state.market.offers.remove_at(offer_index)
 	# Older pinned/duplicate offers must not sell an already-owned or obsolete level.
 	for index in range(run_state.market.offers.size() - 1, -1, -1):
 		var remaining := run_state.market.offers[index]
-		if remaining.offer_type == &"job_ability" and not _validate_purchase(run_state, remaining, registry).ok:
+		if remaining.offer_type in [&"job_ability", &"job_item"] and not _validate_purchase(run_state, remaining, registry).ok:
 			run_state.market.offers.remove_at(index)
 	return {"ok": true, "error": "", "offer": offer}
 
@@ -77,10 +97,15 @@ static func reroll(run_state: RunState, registry: Node) -> Dictionary:
 		return _failure(generated.error)
 
 	run_state.gold -= price
+	ANALYTICS.spend(run_state, "reroll", price)
 	run_state.market_rng = staged_stream
 	run_state.market.offers = generated.offers
 	run_state.market.next_offer_serial = generated.next_offer_serial
-	run_state.market.reroll_count += 1
+	if not run_state.market.free_reroll_used:
+		run_state.market.free_reroll_used = true
+	else:
+		run_state.market.reroll_count += 1
+	run_state.market.visit_key = _visit_key(run_state)
 	return {"ok": true, "error": "", "price": price}
 
 
@@ -104,6 +129,7 @@ static func sell_item(run_state: RunState, instance_id: StringName, registry: No
 	if not run_state.inventory.remove_item(instance_id):
 		return _failure("The selected item is no longer available.")
 	run_state.gold += item.sell_price
+	ANALYTICS.income(run_state, "sales", item.sell_price)
 	return {"ok": true, "error": "", "gold": item.sell_price, "item_id": definition_id}
 
 
@@ -113,6 +139,8 @@ static func _validate_purchase(run_state: RunState, offer: MarketOffer, registry
 		return schema
 	var definition: ContentDefinition = schema.definition
 	match offer.offer_type:
+		&"job_item":
+			return JOB_ITEMS.can_buy(run_state, definition as ItemDefinition, StringName(offer.target_id))
 		&"hero_item":
 			var item := definition as ItemDefinition
 			if not _has_compatible_hero(run_state, item, registry):
@@ -146,8 +174,13 @@ static func validate_offer_schema(run_state: RunState, offer: MarketOffer, regis
 	if definition == null:
 		return _failure("Market content is missing.")
 	match offer.offer_type:
+		&"job_item":
+			var item := definition as ItemDefinition
+			var job_id := StringName(offer.target_id)
+			if item == null or not item.is_compatible_with_job(job_id) or not _same_job_ids(offer.allowed_job_ids, [job_id]):
+				return _failure("Job equipment restrictions are invalid.")
 		&"hero_item":
-			if not definition is ItemDefinition or not offer.target_id.is_empty():
+			if not definition is ItemDefinition or definition.is_job_item() or not offer.target_id.is_empty():
 				return _failure("Hero item offer restrictions are invalid.")
 			if not offer.allowed_job_ids.is_empty():
 				return _failure("Hero item offer restrictions do not match its content.")
@@ -206,28 +239,21 @@ static func _same_job_ids(first: Array[StringName], second: Array) -> bool:
 
 
 static func _generate_refresh(run_state: RunState, registry: Node, stream: RngStreamState) -> Dictionary:
-	var minimum_count := MarketGenerator.MIN_OFFERS
-	for index in run_state.market.offers.size():
-		if _keep_pinned_offer(run_state, run_state.market.offers[index], registry):
-			minimum_count = maxi(minimum_count, index + 1)
-	var generated := MarketGenerator.generate_offers(
-		run_state, registry, stream, run_state.market.next_offer_serial, minimum_count
-	)
-	if not generated.ok:
-		return generated
-	var refreshed: Array[MarketOffer] = []
-	for offer in generated.offers:
-		refreshed.append(offer)
-	for index in run_state.market.offers.size():
-		var pinned_offer := run_state.market.offers[index]
-		if _keep_pinned_offer(run_state, pinned_offer, registry):
-			refreshed[index] = pinned_offer
-	generated["offers"] = refreshed
-	return generated
+	var pinned: Array[MarketOffer] = []
+	pinned.resize(MarketState.OFFER_COUNT)
+	for index in mini(run_state.market.offers.size(), MarketState.OFFER_COUNT):
+		var offer := run_state.market.offers[index]
+		if _keep_pinned_offer(run_state, offer, registry):
+			pinned[index] = offer
+	return MarketGenerator.generate_offers(run_state, registry, stream, run_state.market.next_offer_serial, pinned)
+
+
+static func _visit_key(run_state: RunState) -> String:
+	return "%d:%d:%d" % [run_state.current_act, run_state.encounter_index, run_state.applied_combat_result_ids.size()]
 
 
 static func _keep_pinned_offer(run_state: RunState, offer: MarketOffer, registry: Node) -> bool:
-	return offer.is_pinned and (offer.offer_type != &"job_ability" or _validate_purchase(run_state, offer, registry).ok)
+	return offer.is_pinned and _validate_purchase(run_state, offer, registry).ok
 
 
 static func _failure(message: String) -> Dictionary:

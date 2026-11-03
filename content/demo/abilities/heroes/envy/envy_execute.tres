@@ -46,8 +46,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.envy_execute"
-display_name = "Coveted Demise"
-description = "Instantly [dmg]executes[/dmg] a non-boss enemy anywhere on the field that is [dmg]below {e0.health_threshold:pct}% HP[/dmg], ignoring last stand."
+display_name = "Coveted Coup de Grace"
+description = "Instantly [dmg]executes[/dmg] a non-boss enemy anywhere on the field that is [dmg]below {e0.health_threshold:pct}% HP[/dmg], ignoring last stand.
+[lore]Below the threshold it is not murder. It is inventory management.[/lore]"
 cooldown_seconds = 20.0
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

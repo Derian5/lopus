@@ -1,6 +1,8 @@
 class_name RunEventService
 extends RefCounted
 
+const ANALYTICS := preload("res://data/runtime/run_analytics.gd")
+
 
 const UINT32_RANGE := 4294967296.0
 
@@ -245,6 +247,10 @@ static func _apply_effect(run_state: RunState, target_ids: Array[String], effect
 			if effect.amount == 0 or run_state.gold + effect.amount < 0:
 				return _failure("Gold reward cannot be applied.")
 			run_state.gold += effect.amount
+			if effect.amount < 0:
+				ANALYTICS.spend(run_state, "events", -effect.amount)
+			else:
+				ANALYTICS.income(run_state, "events", effect.amount)
 		RunEventEffect.EffectType.HERO_XP_DELTA:
 			var progression := registry.get_definition(&"progression.demo", false) as ProgressionDefinition
 			var heroes := _available_heroes(run_state)

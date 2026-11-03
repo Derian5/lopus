@@ -6,8 +6,8 @@
 [sub_resource type="Resource" id="Stats"]
 script = ExtResource("2")
 max_hp = 1300.0
-damage = 28.0
-attack_speed = 0.9
+damage = 42.0
+attack_speed = 0.63
 movement_speed = 92.0
 attack_range = 50.0
 armor = 30.0
@@ -15,9 +15,9 @@ armor = 30.0
 [resource]
 script = ExtResource("1")
 base_stats = SubResource("Stats")
-ability_ids = Array[StringName]([&"ability.ogre_bone_leap"])
+ability_ids = Array[StringName]([&"ability.ogre_bone_crush", &"ability.ogre_bone_retribution"])
 placeholder_color = Color(0.72, 0.3, 0.16, 1)
 id = &"enemy.ogre_bonebreaker"
 display_name = "Ogre Bonebreaker"
-description = "A scarred ogre champion that leaps over the front line to smash the archers and priests behind it."
+description = "A scarred ogre champion whose crushing blows shatter clustered foes and whose brutal hide returns damage to attackers."
 tags = Array[StringName]([&"enemy", &"melee", &"ogre", &"elite"])

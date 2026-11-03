@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/stat_modifier.gd" id="2"]
+[ext_resource type="Texture2D" path="res://graphics/ui/item_icons/job_items/priest/iron_oath_gospel.png" id="3"]
+
+[sub_resource type="Resource" id="Stat0"]
+script = ExtResource("2")
+stat = "max_hp"
+operation = 0
+value = 50.0
+
+[sub_resource type="Resource" id="Stat1"]
+script = ExtResource("2")
+stat = "cooldown_reduction"
+operation = 0
+value = 12.0
+
+[resource]
+script = ExtResource("1")
+id = &"item.job_priest_iron_oath_gospel"
+display_name = "Gospel of Chained Mending"
+description = "One prayer, two mended. Shamans call it a chain; the Church calls it doctrine."
+category = 2
+price = 480
+sell_price = 240
+allowed_job_ids = Array[StringName]([&"job.priest"])
+ability_ids = Array[StringName]([&"ability.item_job_priest_iron_oath_gospel"])
+icon = ExtResource("3")
+passive_effects = Array[ExtResource("2")]([SubResource("Stat0"), SubResource("Stat1")])
+tags = Array[StringName]([&"item", &"job_item", &"priest"])

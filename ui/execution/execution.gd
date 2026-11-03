@@ -125,17 +125,13 @@ func _build_card(hero: HeroState, definition: HeroDefinition) -> Control:
 	details_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	details_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(details_panel)
-	var details := Label.new()
-	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details.add_theme_font_size_override("font_size", 15)
-	details.add_theme_color_override("font_color", Color(0.78, 0.8, 0.86))
-	details.text = _hero_details(hero)
-	details_panel.add_child(details)
+	details_panel.add_child(_stats_view(hero, accent))
 
 	var frame := UiStyle.add_frame(card, UiStyle.RED if condemned else accent, 1.0 if condemned else 0.0, -10.0)
 	frame.crest_width = 100.0
 	frame.side_notches = condemned
 	if not condemned:
+		HoverAccent.attach(card, accent.lightened(0.2), 4.0)
 		card.mouse_entered.connect(func() -> void: _set_card_glow(frame, true))
 		card.mouse_exited.connect(func() -> void: _set_card_glow(frame, false))
 	return card
@@ -173,7 +169,9 @@ func _select_hero(hero_id: String) -> void:
 		var conspirator := _hero_name(hero)
 		var favorite := _find_hero(favorite_hero_id)
 		_set_feedback("%s plotted against %s. This is not their sentence to bear." % [conspirator, _hero_name(favorite)], true)
+		GameSfx.play(&"ui_error")
 		return
+	GameSfx.play(&"card_select")
 	selected_hero_id = hero_id
 	_refresh()
 	_set_feedback("%s grew too powerful. The other two have already made their choice." % _hero_name(hero), false)
@@ -257,6 +255,7 @@ func _play_execution_cutscene(favorite: HeroState) -> void:
 	_play_actor_animation(left, &"attack", 0.85)
 	_play_actor_animation(right, &"attack", 0.85)
 	await _cutscene_pause(0.45)
+	ScreenFx.key_moment(self, &"betrayal")
 	_add_betrayal_strike(Vector2(485, 375), Vector2(672, 448))
 	_add_betrayal_strike(Vector2(795, 375), Vector2(608, 448))
 	var flash := favorite_actor.unit_sprite.material as ShaderMaterial
@@ -370,6 +369,146 @@ func _add_cutscene_actor(hero: HeroState, actor_position: Vector2, is_favorite: 
 	holder.add_child(name_label)
 	cutscene_actors[hero.unique_id] = actor
 	return actor
+
+
+## The card's numbers: main score (with how close it stands to the crown) and XP as
+## big numbers, then the Boss battle contribution as icon bars against the best of
+## the three Heroes.
+func _stats_view(hero: HeroState, accent: Color) -> Control:
+	var registry := _registry()
+	var maxima := {"score": 1.0, "damage_dealt": 1.0, "effective_healing": 1.0, "damage_tanked": 1.0}
+	for other in run_state.heroes:
+		if other.life_state not in [HeroState.ALIVE, HeroState.DEAD]:
+			continue
+		maxima.score = maxf(maxima.score, MarketGenerator.hero_main_score(run_state, other, registry))
+		var other_contribution: Dictionary = (run_state.pending_execution_contributions.get(other.unique_id, {}) as Dictionary).get("contribution", {})
+		for metric in ["damage_dealt", "effective_healing", "damage_tanked"]:
+			maxima[metric] = maxf(maxima[metric], float(other_contribution.get(metric, 0.0)))
+	var battle: Dictionary = run_state.pending_execution_contributions.get(hero.unique_id, {})
+	var contribution: Dictionary = battle.get("contribution", {})
+	var score := MarketGenerator.hero_main_score(run_state, hero, registry)
+	var column := VBoxContainer.new()
+	column.name = "Stats"
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 6)
+	column.tooltip_text = _hero_details(hero)
+	var numbers := HBoxContainer.new()
+	numbers.add_theme_constant_override("separation", 10)
+	column.add_child(numbers)
+	numbers.add_child(_big_number("MAIN SCORE", "%.0f" % score, UiStyle.GOLD))
+	numbers.add_child(_big_number("XP", str(hero.xp), accent.lightened(0.3)))
+	column.add_child(_stat_bar(&"crown", "TOWARD THE CROWN", score / maxima.score, "", UiStyle.GOLD))
+	var heading := Label.new()
+	heading.text = "BOSS BATTLE"
+	heading.theme_type_variation = &"EyebrowLabel"
+	heading.add_theme_font_size_override("font_size", 13)
+	heading.add_theme_color_override("font_color", UiStyle.GOLD_DIM)
+	column.add_child(heading)
+	if not bool(battle.get("participated", false)):
+		var absent := Label.new()
+		absent.text = "DID NOT TAKE PART"
+		absent.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		absent.add_theme_font_size_override("font_size", 15)
+		absent.add_theme_color_override("font_color", Color(0.78, 0.4, 0.36))
+		column.add_child(absent)
+		return column
+	for metric in [
+		[&"damage", "damage_dealt", "DAMAGE", Color(0.92, 0.36, 0.3)],
+		[&"healing", "effective_healing", "HEALING", Color(0.38, 0.84, 0.58)],
+		[&"tanking", "damage_tanked", "TANKING", Color(0.42, 0.68, 0.96)],
+	]:
+		var value := float(contribution.get(metric[1], 0.0))
+		column.add_child(_stat_bar(metric[0], metric[2], value / maxima[metric[1]], "%.0f" % value, metric[3]))
+	var xp_line := Label.new()
+	xp_line.text = "+%d CONTRIBUTION XP" % int(contribution.get("total_xp", 0))
+	xp_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	xp_line.add_theme_font_size_override("font_size", 13)
+	xp_line.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	column.add_child(xp_line)
+	return column
+
+
+func _big_number(caption: String, value: String, color: Color) -> Control:
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", -4)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var number := Label.new()
+	number.text = value
+	number.theme_type_variation = &"NumberLabel"
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number.add_theme_font_size_override("font_size", 34)
+	number.add_theme_color_override("font_color", color)
+	box.add_child(number)
+	var label := Label.new()
+	label.text = caption
+	label.theme_type_variation = &"EyebrowLabel"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_color_override("font_color", UiStyle.GOLD_DIM)
+	box.add_child(label)
+	return box
+
+
+func _stat_bar(icon: StringName, caption: String, share: float, value: String, color: Color) -> Control:
+	var bar := StatBar.new()
+	bar.icon = icon
+	bar.caption = caption
+	bar.share = clampf(share, 0.0, 1.0)
+	bar.value = value
+	bar.color = color
+	bar.custom_minimum_size = Vector2(0.0, 30.0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return bar
+
+
+## An icon, a caption with the value, and a bar of the share against the best Hero.
+class StatBar:
+	extends Control
+
+	var icon: StringName
+	var caption := ""
+	var share := 0.0
+	var value := ""
+	var color := Color.WHITE
+
+	func _draw() -> void:
+		var font := get_theme_default_font()
+		var center := Vector2(12.0, size.y * 0.5)
+		_draw_icon(center)
+		var left := 30.0
+		draw_string(font, Vector2(left, 12.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiStyle.TEXT_MUTED, 0.95))
+		if not value.is_empty():
+			draw_string(font, Vector2(left, 12.0), value, HORIZONTAL_ALIGNMENT_RIGHT, size.x - left, 14, color.lightened(0.2))
+		var track := Rect2(left, 17.0, size.x - left, 7.0)
+		draw_rect(track, Color(0.04, 0.03, 0.02, 0.95))
+		if share > 0.0:
+			var fill := Rect2(track.position, Vector2(track.size.x * share, track.size.y))
+			draw_rect(fill, color.darkened(0.2))
+			draw_rect(Rect2(fill.position, Vector2(fill.size.x, 2.0)), Color(color.lightened(0.4), 0.8))
+		draw_rect(track, Color(UiStyle.BRONZE, 0.45), false, 1.0)
+
+	func _draw_icon(c: Vector2) -> void:
+		draw_circle(c, 11.0, Color(0.07, 0.05, 0.04))
+		draw_arc(c, 11.0, 0.0, TAU, 28, Color(color, 0.8), 1.4, true)
+		var ink := color.lightened(0.3)
+		match icon:
+			&"damage":
+				# A sword.
+				draw_line(c + Vector2(-5, 5), c + Vector2(5, -5), ink, 2.2, true)
+				draw_line(c + Vector2(-5, 0), c + Vector2(0, 5), ink, 2.0, true)
+			&"healing":
+				draw_rect(Rect2(c + Vector2(-1.5, -6), Vector2(3, 12)), ink)
+				draw_rect(Rect2(c + Vector2(-6, -1.5), Vector2(12, 3)), ink)
+			&"tanking":
+				var shield := PackedVector2Array([c + Vector2(-5, -6), c + Vector2(5, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
+				draw_colored_polygon(shield, ink)
+			&"crown":
+				var crown := PackedVector2Array([
+					c + Vector2(-6, 4), c + Vector2(-6, -4), c + Vector2(-3, -1), c + Vector2(0, -6),
+					c + Vector2(3, -1), c + Vector2(6, -4), c + Vector2(6, 4),
+				])
+				draw_colored_polygon(crown, ink)
 
 
 func _hero_details(hero: HeroState) -> String:

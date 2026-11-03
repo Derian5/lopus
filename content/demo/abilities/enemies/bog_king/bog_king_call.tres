@@ -15,8 +15,9 @@ max_active_summons = 4
 script = ExtResource("1")
 presentation_icon = ExtResource("2")
 id = &"ability.bog_king_call"
-display_name = "Call of the Mire"
-description = "Raises a [summon]Bog Spawn[/summon], up to {e0.max_active_summons} at once. Bog Spawn burst when they die."
+display_name = "Spawn More Spawnlings"
+description = "Raises a [summon]Bog Spawn[/summon], up to {e0.max_active_summons} at once. Bog Spawn burst when they die.
+[lore]Not enough supply? The bog never checks.[/lore]"
 cooldown_seconds = 6.0
 initial_cooldown_seconds = 3.0
 targeting_policy = 0

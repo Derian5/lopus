@@ -42,8 +42,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.envy_strongest_ally_damage"
-display_name = "Borrowed Might"
-description = "Gains [buff]{e0.bonus_percent}% of the damage[/buff] of the strongest allied Soldier or summon as bonus damage."
+display_name = "Command Aura, Reversed"
+description = "Gains [buff]{e0.bonus_percent}% of the damage[/buff] of the strongest allied Soldier or summon as bonus damage.
+[lore]The troops fight, the hero takes the bonus. Envy calls it leadership.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b8ihwtri18wmf" path="res://content/definitions/job_definition.gd" id="1"]
 [ext_resource type="Script" uid="uid://bnuunit56pw5x" path="res://content/definitions/stat_block.gd" id="2"]
+[ext_resource type="Texture2D" path="res://graphics/ui/jobs/priest.png" id="job_icon"]
 
 [sub_resource type="Resource" id="Modifiers"]
 script = ExtResource("2")
@@ -14,6 +15,7 @@ armor = 1.0
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("job_icon")
 stat_modifiers = SubResource("Modifiers")
 attack_type = &"ranged"
 attack_definition_id = &"attack.basic_ranged"
@@ -23,7 +25,7 @@ available_ability_ids = Array[StringName]([&"ability.priest_professionalism_clea
 restriction_tags = Array[StringName]([&"soldier"])
 capacity_price = 120
 unlock_price = 200
-placeholder_color = Color(0.82, 0.74, 0.42, 1)
+placeholder_color = Color(0.965, 0.933, 0.839, 1)
 id = &"job.priest"
 display_name = "Priest"
 description = "Backline support role focused on healing and protection."

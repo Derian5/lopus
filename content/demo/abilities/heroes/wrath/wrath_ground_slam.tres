@@ -63,8 +63,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.wrath_ground_slam"
-display_name = "Seismic Blow"
-description = "The next basic attack also deals [dmg]{e0.damage_multiplier:pct}% damage[/dmg] to enemies within {e0.radius} of the target."
+display_name = "Earthshock Blow"
+description = "The next basic attack also deals [dmg]{e0.damage_multiplier:pct}% damage[/dmg] to enemies within {e0.radius} of the target.
+[lore]War stomp was taken, so the ground simply apologises.[/lore]"
 cooldown_seconds = 6.0
 targeting_policy = 0
 delivery_method = 0

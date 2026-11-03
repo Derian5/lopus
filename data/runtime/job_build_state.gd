@@ -7,6 +7,9 @@ var active_ability_id: StringName
 var passive_ability_ids: Array[StringName] = []
 var owned_ability_ids: Array[StringName] = []
 var stat_modifiers: Array[RuntimeStatModifier] = []
+## Shared equipped definitions, not one inventory copy per Soldier.
+const MAX_ITEM_SLOTS := 2
+var item_ids: Array[StringName] = []
 
 
 func set_active_ability(ability_id: StringName) -> void:
@@ -66,7 +69,7 @@ func equip_purchased_ability(ability: AbilityDefinition) -> void:
 
 
 func is_valid() -> bool:
-	return passive_ability_ids.size() <= 3 and not passive_ability_ids.has(active_ability_id)
+	return passive_ability_ids.size() <= 3 and not passive_ability_ids.has(active_ability_id) and item_ids.size() <= MAX_ITEM_SLOTS
 
 
 func to_dictionary() -> Dictionary:
@@ -79,6 +82,7 @@ func to_dictionary() -> Dictionary:
 		"passive_ability_ids": StateSerialization.names_to_strings(passive_ability_ids),
 		"owned_ability_ids": StateSerialization.names_to_strings(owned_ability_ids),
 		"stat_modifiers": modifier_data,
+		"item_ids": StateSerialization.names_to_strings(item_ids),
 	}
 
 
@@ -94,6 +98,7 @@ static func from_dictionary(data: Dictionary) -> JobBuildState:
 	state.active_ability_id = StringName(data.get("active_ability_id", ""))
 	state.passive_ability_ids = StateSerialization.strings_to_names(data.get("passive_ability_ids", []))
 	state.owned_ability_ids = StateSerialization.strings_to_names(data.get("owned_ability_ids", []))
+	state.item_ids = StateSerialization.strings_to_names(data.get("item_ids", []))
 	if not String(state.active_ability_id).is_empty() and not state.owned_ability_ids.has(state.active_ability_id):
 		state.owned_ability_ids.append(state.active_ability_id)
 	for ability_id in state.passive_ability_ids:

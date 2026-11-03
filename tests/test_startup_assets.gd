@@ -29,8 +29,8 @@ func _run() -> void:
 		var standing := frames.get_frame_texture(&"move", 0)
 		var chroma := bool(config.get("chroma_key", false))
 		_check(Combatant.feet_cache.has(Combatant.feet_cache_key(standing, chroma)), "Every standing frame has a prepared foot anchor.")
-		if chroma:
-			for animation in frames.get_animation_names():
+		for animation in frames.get_animation_names():
+			if Combatant.animation_uses_chroma(config, animation):
 				for frame in frames.get_frame_count(animation):
 					var texture := frames.get_frame_texture(animation, frame)
 					var key: Variant = texture.resource_path if not texture.resource_path.is_empty() else texture.get_instance_id()

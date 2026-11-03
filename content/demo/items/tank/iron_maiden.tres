@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "armor"
 operation = 0
-value = 40.0
+value = 20.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 800.0
+value = 400.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "hp_regen"
 operation = 0
-value = 10.0
+value = 5.0
 
 [resource]
 script = ExtResource("1")
@@ -28,9 +28,9 @@ icon = ExtResource("2")
 category = 1
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([])
-price = 500
-sell_price = 250
+price = 330
+sell_price = 165
 id = &"item.iron_maiden"
-display_name = "Iron Maiden"
-description = "Protection paid for in blood and bone."
+display_name = "Iron Maiden Cuirass"
+description = "A necromancer's favourite curse, forged into a breastplate. Hit it and feel it."
 tags = Array[StringName]([&"item", &"hero", &"tank"])

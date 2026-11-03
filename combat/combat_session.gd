@@ -28,7 +28,10 @@ signal combatant_selected(combatant: Combatant)
 
 const COMBATANT_SCENE := preload("res://combat/combatant.tscn")
 const PROJECTILE_SCENE := preload("res://combat/projectile.tscn")
-const MAX_BATTLE_DURATION := 120.0
+const ENEMY_ENRAGE_START := 90.0
+const ENEMY_ENRAGE_INTERVAL := 3.0
+const ENEMY_ENRAGE_POWER := 1.1
+const ENEMY_ENRAGE_SPEED := 1.05
 const OVERLAP_RESOLUTION_SPEED := 900.0
 const REINFORCEMENT_EDGE_INSET := 48.0
 const SUMMON_SPAWN_DISTANCE := 58.0
@@ -37,6 +40,11 @@ const TARGET_SWITCH_ADVANTAGE := 32.0
 ## Preloaded rather than used by class name, so headless runs work before the editor scans new classes.
 const VFX := preload("res://combat/vfx/combat_vfx.gd")
 const VFX_DIRECTOR := preload("res://combat/vfx/combat_vfx_director.gd")
+const DISPLACEMENT_VFX := preload("res://combat/vfx/displacement_vfx.gd")
+## How long the leap of a leap slam is drawn; its impact effects wait for the landing.
+const LEAP_VISUAL_TIME := 0.34
+const FLOATING_TEXT := preload("res://combat/vfx/floating_text.gd")
+const ATMOSPHERE := preload("res://combat/vfx/battlefield_atmosphere.gd")
 const ARENA_GEOMETRY := preload("res://combat/arena_geometry.gd")
 
 var combatants: Array[Combatant] = []
@@ -48,6 +56,7 @@ var reinforcement_entry_direction := EncounterDefinition.ReinforcementEntryDirec
 var reinforcements_spawned := false
 var combat_seed := 0
 var elapsed_time := 0.0
+var enemy_enrage_stacks := 0
 var battle_active := false
 var last_winner: StringName
 var last_battle_timed_out := false
@@ -64,6 +73,8 @@ var active_global_taunts: Array[Dictionary] = []
 var active_summon_merges: Dictionary = {}
 var initial_player_army_count := 0
 var critical_hits := 0
+var last_critical_source_id := ""
+var last_critical_time := -1.0
 ## Set by the aura effects when any unit in this battle gets that aura, so the aura
 ## lookups (called for every stat query) can skip scanning all units otherwise.
 var any_soldier_damage_aura := false
@@ -75,12 +86,26 @@ var vfx_director: Node
 var backdrop: VideoStreamPlayer
 var foreground: TextureRect
 var vignette: TextureRect
+## Ground fog, ash, embers and the colour grade (battlefield_atmosphere.gd).
+var atmosphere: Node2D
 var parallax_offset := Vector2.ZERO
 ## Short light flashes of effects (kept apart from the Effects layer).
 var light_layer: Node2D
 ## Blood and scorch marks on the ground; they stay for the whole battle (global z 1,
 ## under the unit shadows, which come later in the tree).
 var decal_layer: Node2D
+## Floating combat numbers (CombatVfxDirector decides which hits show one).
+var floating_text: Node2D
+## Camera feel (presentation only): shake on heavy blows, a short zoom punch when a
+## Hero falls, and hit-stop requests the combat screen answers by briefly slowing time.
+signal hitstop_requested(duration: float)
+var shake_strength := 0.0
+var zoom_punch_amount := 0.0
+var zoom_punch_center := Vector2.ZERO
+var zoom_punch_time := 0.0
+var zoom_punch_duration := 0.6
+var camera_zoom := 1.0
+var last_hitstop_msec := -100000
 
 
 func _ready() -> void:
@@ -96,6 +121,9 @@ func _ready() -> void:
 	decal_layer.z_index = 1
 	add_child(decal_layer)
 	move_child(decal_layer, $Units.get_index())
+	floating_text = FLOATING_TEXT.new()
+	floating_text.name = "FloatingText"
+	add_child(floating_text)
 	vfx_director = VFX_DIRECTOR.new(self)
 	add_child(vfx_director)
 	_setup_scenery()
@@ -104,14 +132,26 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_parallax(delta)
+	_update_camera(delta)
 	if not battle_active:
 		return
 	_update_smoke_zones(delta)
 	_update_global_taunts(delta)
 	_update_summon_merges(delta)
 	elapsed_time += delta
-	if elapsed_time >= MAX_BATTLE_DURATION:
-		_finish_battle(_get_timeout_winner(), true)
+	_update_enemy_enrage()
+
+
+## No duration-based winner: long fights instead increase the enemy army's stats.
+## Uses the simulation clock, including the fixed steps in Balance Lab, never VFX.
+func _update_enemy_enrage() -> void:
+	while battle_active and elapsed_time + 0.000001 >= ENEMY_ENRAGE_START + enemy_enrage_stacks * ENEMY_ENRAGE_INTERVAL:
+		var tick_time := ENEMY_ENRAGE_START + enemy_enrage_stacks * ENEMY_ENRAGE_INTERVAL
+		enemy_enrage_stacks += 1
+		for unit in combatants:
+			if unit.is_alive() and unit.items.home_team() == CombatUnitSnapshot.Team.ENEMY:
+				unit.apply_enemy_enrage(enemy_enrage_stacks, ENEMY_ENRAGE_POWER, ENEMY_ENRAGE_SPEED)
+		record_event(CombatEvent.ENEMIES_EMPOWERED, "", "", &"", &"", float(enemy_enrage_stacks), tick_time)
 
 
 func _physics_process(delta: float) -> void:
@@ -142,6 +182,7 @@ func restart_battle() -> void:
 	events.clear()
 	statistics.reset()
 	elapsed_time = 0.0
+	enemy_enrage_stacks = 0
 	battle_active = true
 	last_winner = &""
 	last_battle_timed_out = false
@@ -462,6 +503,8 @@ func get_item_slow_aura(target: Combatant) -> Dictionary:
 	var result := {"percent": 0.0, "ability_id": &""}
 	if not any_item_slow_aura:
 		return result
+	if target.has_effect_immunity():
+		return result
 	for candidate in combatants:
 		var runtime := candidate.items
 		if runtime.slow_aura_radius <= 0.0 or not candidate.is_alive() or candidate.snapshot.team == target.snapshot.team:
@@ -473,6 +516,17 @@ func get_item_slow_aura(target: Combatant) -> Dictionary:
 
 func record_critical_hit(_source: Combatant) -> void:
 	critical_hits += 1
+	# Presentation: the damage event that follows this roll is shown as a critical hit.
+	last_critical_source_id = _source.snapshot.runtime_id if is_instance_valid(_source) else ""
+	last_critical_time = elapsed_time
+
+
+## True once for the damage event of the critical hit just rolled by this source.
+func consume_critical(source_id: String) -> bool:
+	if source_id.is_empty() or source_id != last_critical_source_id or not is_equal_approx(last_critical_time, elapsed_time):
+		return false
+	last_critical_source_id = ""
+	return true
 
 
 func _is_within_ability_search_radius(source: Combatant, candidate: Combatant, ability: AbilityDefinition) -> bool:
@@ -529,6 +583,8 @@ func get_last_stand_duration(target: Combatant) -> float:
 func get_enemy_attack_speed_aura_multiplier(target: Combatant) -> float:
 	var multiplier := 1.0
 	if not any_attack_speed_aura:
+		return multiplier
+	if target.has_effect_immunity():
 		return multiplier
 	for candidate in combatants:
 		if (
@@ -590,6 +646,7 @@ func apply_despair_sanctuary(
 	var ally := _despair_sanctuary_target(source, health_threshold)
 	if is_instance_valid(ally):
 		ally.apply_despair_sanctuary(source, heal_percent, duration, interval, ability_id, effect_id)
+		play_ability_vfx(ally, ability_id)
 	return ally
 
 
@@ -669,7 +726,7 @@ func apply_despair_vines(
 		var target: Combatant = candidates.pop_at(combat_rng.randi_range(0, candidates.size() - 1))
 		var vines := StatusDefinition.new()
 		vines.id = effect_id
-		vines.display_name = "Grasping Vines"
+		vines.display_name = "Entangling Mireroots"
 		vines.description = "Rooted and takes %.1f armored damage every %.1f seconds." % [damage, interval]
 		vines.default_duration = duration
 		vines.max_stacks = 1
@@ -691,6 +748,8 @@ func get_lust_target_attack_speed_multiplier(attacker: Combatant) -> float:
 		return 1.0
 	var lust := attacker.target
 	if lust.snapshot.team == attacker.snapshot.team or lust.lust_target_slow_percent <= 0.0 or not lust.is_alive():
+		return 1.0
+	if attacker.has_effect_immunity():
 		return 1.0
 	return 1.0 - clampf(lust.lust_target_slow_percent, 0.0, 99.0) / 100.0
 
@@ -723,6 +782,7 @@ func apply_lust_guard(
 	for candidate in combatants:
 		if candidate.snapshot.team != source.snapshot.team and candidate.is_targetable():
 			candidate.set_forced_basic_target(ally, duration, ability_id)
+	play_ability_vfx(ally, ability_id)
 	return ally
 
 
@@ -777,6 +837,7 @@ func recruit_lust_target(source: Combatant, radius: float, hp_threshold: float, 
 	recruited.add_runtime_status("Recruited", "Switched to Lust's team until battle end.", "BUFF", 0.0, ability_id)
 	if statistics.unit_stats.has(recruited.snapshot.runtime_id):
 		statistics.unit_stats[recruited.snapshot.runtime_id].team = source.snapshot.team
+		statistics.unit_stats[recruited.snapshot.runtime_id].current_team = source.snapshot.team
 	for candidate in combatants:
 		if candidate != recruited and candidate.target == recruited:
 			candidate.clear_combat_action()
@@ -826,12 +887,15 @@ func apply_lust_basic_knockback(
 	ability_id: StringName,
 	_effect_id: StringName
 ) -> void:
-	if not is_instance_valid(target) or not target.is_targetable():
+	if not is_instance_valid(target) or not target.is_targetable() or target.has_effect_immunity():
 		return
 	var direction := (target.position - source.position).normalized()
 	if direction.is_zero_approx():
 		direction = Vector2.RIGHT if target.snapshot.runtime_id > source.snapshot.runtime_id else Vector2.LEFT
-	target.position = ARENA_GEOMETRY.move_point(target.position, target.position + direction * distance, get_arena_bounds(), target.body_radius)
+	var shoved_from := target.position
+	target.position = ARENA_GEOMETRY.move_point(target.position, target.position + direction * target.knockback_distance_for(distance), get_arena_bounds(), target.body_radius)
+	if not target.position.is_equal_approx(shoved_from):
+		animate_displacement(target, shoved_from, &"knockback")
 	var stun_template := get_node("/root/ContentRegistry").get_definition(&"status.stun") as StatusDefinition
 	if stun_template != null and stun_duration > 0.0:
 		var stun := stun_template.duplicate() as StatusDefinition
@@ -901,10 +965,21 @@ func teleport_to_farthest_enemy(source: Combatant, ability_id: StringName = &"")
 	source.target = enemy
 
 
+## Presentation only: draws an instant move (leap, knockback, nudge, blink) as a short
+## flight of a copy of the unit (combat/vfx/displacement_vfx.gd). Positions are untouched.
+func animate_displacement(unit: Combatant, from_position: Vector2, kind: StringName, delay := 0.0, tint := Color.WHITE) -> void:
+	if not vfx_enabled or not is_instance_valid(unit) or from_position.distance_squared_to(unit.position) < 4.0:
+		return
+	var node = DISPLACEMENT_VFX.new()
+	if not node.setup(self, unit, from_position, kind, delay, tint):
+		node.free()
+
+
 func spawn_blink_vfx(source: Combatant, previous_feet: Vector2, ability_id: StringName) -> void:
 	if not vfx_enabled or previous_feet.distance_squared_to(source.feet_position()) < 1.0:
 		return
 	var tint := _ability_vfx_color(ability_id) if not ability_id.is_empty() else Color(0.65, 0.5, 0.9)
+	animate_displacement(source, previous_feet - source.feet_offset(), &"blink", 0.0, tint)
 	VFX.spawn_spell($Effects, &"blink", previous_feet, tint, 28.0, 0.35)
 	VFX.spawn_spell($Effects, &"blink", source.feet_position(), tint, 32.0, 0.4)
 	VFX.flash_light(light_layer, source.position, tint, 0.6, 1.0, 0.2)
@@ -976,12 +1051,21 @@ func apply_envy_stat_theft(source: Combatant, steal_percent: float, duration: fl
 		buff.operation = StatModifier.Operation.ADD
 		buff.value = amount
 		ally.add_temporary_modifier(buff, duration, source, ability_id, effect_id)
+	play_ability_vfx(enemy, ability_id)
+	play_ability_vfx(ally, ability_id)
+
+
+## Presentation only: abilities that act on a unit without a status or damage event
+## (CombatVfx.ABILITY_VFX "on": direct) show their signature effect on that unit.
+func play_ability_vfx(unit: Combatant, ability_id: StringName) -> void:
+	if vfx_enabled and is_instance_valid(vfx_director) and is_instance_valid(unit):
+		vfx_director.play_direct(unit, ability_id)
 
 
 func _envy_theft_enemies(source: Combatant) -> Array[Combatant]:
 	var result: Array[Combatant] = []
 	for candidate in combatants:
-		if candidate.snapshot.team != source.snapshot.team and candidate.can_be_targeted_by(source) and not candidate.snapshot.is_boss:
+		if candidate.snapshot.team != source.snapshot.team and candidate.can_be_targeted_by(source) and not candidate.snapshot.is_boss and not candidate.has_effect_immunity():
 			result.append(candidate)
 	result.sort_custom(func(a: Combatant, b: Combatant) -> bool: return a.snapshot.runtime_id < b.snapshot.runtime_id)
 	return result
@@ -1045,6 +1129,7 @@ func has_envy_execute_target(source: Combatant, health_threshold: float) -> bool
 func execute_envy_target(source: Combatant, health_threshold: float, _ability_id: StringName, effect_id: StringName) -> Combatant:
 	var victim := _envy_execute_target(source, health_threshold)
 	if is_instance_valid(victim):
+		play_ability_vfx(victim, _ability_id)
 		victim.force_die(source, effect_id)
 	return victim
 
@@ -1113,20 +1198,35 @@ func perform_leap_slam(
 	var approach_direction := (source.position - impact_position).normalized()
 	if approach_direction.is_zero_approx():
 		approach_direction = Vector2.LEFT if source.snapshot.team == CombatUnitSnapshot.Team.PLAYER else Vector2.RIGHT
+	var leap_from := source.position
 	source.position = impact_position + approach_direction * (source.body_radius + primary_target.body_radius)
 	_clamp_combatant_to_arena(source)
-	spawn_area_vfx(impact_position, radius, _ability_vfx_color(ability_id))
+	var leap_tint := _ability_vfx_color(ability_id)
+	animate_displacement(source, leap_from, &"leap", 0.0, leap_tint)
+	if vfx_enabled:
+		# The impact is drawn when the leaping body lands (presentation only).
+		var landing := create_tween()
+		landing.tween_interval(LEAP_VISUAL_TIME)
+		landing.tween_callback(spawn_area_vfx.bind(impact_position, radius, leap_tint))
+		landing.tween_callback(add_screen_shake.bind(9.0))
+	else:
+		spawn_area_vfx(impact_position, radius, leap_tint)
 	primary_target.take_damage(damage, source, ability_id, effect_id, true)
 	var stun_template := get_node("/root/ContentRegistry").get_definition(&"status.stun") as StatusDefinition
 	for candidate in combatants:
 		if candidate == primary_target or candidate.snapshot.team == source.snapshot.team or not candidate.is_targetable():
+			continue
+		if candidate.has_effect_immunity():
 			continue
 		if candidate.position.distance_to(impact_position) > radius:
 			continue
 		var direction := (candidate.position - impact_position).normalized()
 		if direction.is_zero_approx():
 			direction = Vector2.RIGHT if candidate.snapshot.runtime_id > primary_target.snapshot.runtime_id else Vector2.LEFT
-		candidate.position = ARENA_GEOMETRY.move_point(candidate.position, candidate.position + direction * knockback_distance, get_arena_bounds(), candidate.body_radius)
+		var shoved_from := candidate.position
+		candidate.position = ARENA_GEOMETRY.move_point(candidate.position, candidate.position + direction * candidate.knockback_distance_for(knockback_distance), get_arena_bounds(), candidate.body_radius)
+		if not candidate.position.is_equal_approx(shoved_from):
+			animate_displacement(candidate, shoved_from, &"knockback", LEAP_VISUAL_TIME)
 		if stun_template != null and stun_duration > 0.0:
 			var stun := stun_template.duplicate() as StatusDefinition
 			stun.default_duration = stun_duration
@@ -1271,6 +1371,19 @@ func spawn_projectile(source: Combatant, target: Combatant, damage: float) -> vo
 	projectile.setup(source, target, damage, source.snapshot.placeholder_color.lightened(0.2))
 
 
+## Sound of a melee basic hit: militia ring steel on steel, other heavy hitters thump,
+## spears and blades as usual. Ogres return none: their club sound (and roar) play on
+## the animation frame where the hammer lands (Combatant._on_attack_frame_changed).
+func _melee_hit_sound(source: Combatant, heavy: bool) -> StringName:
+	if source.snapshot.definition_id in VFX.OGRES:
+		return &""
+	if heavy:
+		return &"hit_heavy"
+	if source.snapshot.job_id == &"job.militia":
+		return &"hit_militia"
+	return &"hit_spear" if source.snapshot.job_id in VFX.SPEAR_JOBS else &"hit_blade"
+
+
 ## Melee basic hit: a spark spray turned along the blow. Heroes, bosses and big enemies
 ## hit with the heavy impact; Heroes in the colour of their sin.
 func spawn_hit_vfx(source: Combatant, impact_position: Vector2, direction: Vector2) -> AnimatedSprite2D:
@@ -1284,6 +1397,9 @@ func spawn_hit_vfx(source: Combatant, impact_position: Vector2, direction: Vecto
 	if source.snapshot.team == CombatUnitSnapshot.Team.ENEMY and not heavy:
 		tint = Color(1.0, 0.82, 0.74)
 	var angle := direction.angle() if not direction.is_zero_approx() else 0.0
+	var hit_sound := _melee_hit_sound(source, heavy)
+	if not hit_sound.is_empty():
+		GameSfx.play(hit_sound, 2.0 if source.snapshot.is_boss else 0.0)
 	if not heavy and source.snapshot.job_id in VFX.SPEAR_JOBS:
 		# Spear thrust: a flurry of sparks off the point, lighting the ground around it.
 		var spark_at := impact_position + Vector2(0.0, -16.0)
@@ -1300,6 +1416,7 @@ func spawn_projectile_hit_vfx(projectile_effect: StringName, impact_position: Ve
 	if not vfx_enabled:
 		return
 	var at := impact_position + Vector2(0.0, -16.0)
+	GameSfx.play(&"hit_arrow" if projectile_effect in [&"arrow", &"envy_dart"] else (&"hit_fire" if projectile_effect in [&"fire_arrow", &"ember_bolt"] else &"hit_magic"))
 	if projectile_effect == &"arrow":
 		VFX.spawn($Effects, &"hit_slash", at, 0.28, Color(1.0, 0.86, 0.65), direction.angle(), VFX.IMPACT_Z, true)
 		return
@@ -1418,6 +1535,7 @@ func _spawn_fire_area_vfx(impact_position: Vector2, radius: float) -> void:
 		VFX.spawn($Effects, &"fire_burst", impact_position + offset - Vector2(0.0, 12.0), scale * 0.38, Color.WHITE, 0.0, VFX.IMPACT_Z, true)
 	VFX.flash_light(light_layer, impact_position, VFX.FIRE_LIGHT, 1.5, 1.0 + scale * 1.2, 0.7)
 	add_ground_decal(impact_position, &"scorch", radius * 1.25, 0.05, 0.25)
+	add_screen_shake(4.0)
 
 
 ## Footstep dust, kicked up behind a walking unit (low priority).
@@ -1460,10 +1578,13 @@ func record_event(
 	target_id := "",
 	ability_id: StringName = &"",
 	effect_id: StringName = &"",
-	value := 0.0
+	value := 0.0,
+	at_time := -1.0,
+	source_team_override := -1,
+	target_team_override := -1
 ) -> CombatEvent:
 	var event := CombatEvent.new(
-		elapsed_time,
+		at_time if at_time >= 0.0 else elapsed_time,
 		event_type,
 		source_id,
 		target_id,
@@ -1471,6 +1592,8 @@ func record_event(
 		effect_id,
 		value
 	)
+	event.source_team = source_team_override if source_team_override >= 0 else int(statistics.unit_stats.get(source_id, {}).get("current_team", -1))
+	event.target_team = target_team_override if target_team_override >= 0 else int(statistics.unit_stats.get(target_id, {}).get("current_team", -1))
 	events.append(event)
 	statistics.consume(event)
 	combat_event_emitted.emit(event)
@@ -1510,6 +1633,10 @@ func record_status_applied(
 
 
 func notify_combatant_died(combatant: Combatant, source: Combatant = null) -> void:
+	if not combatant.snapshot.summoner_runtime_id.is_empty():
+		var summoner := get_combatant_by_runtime_id(combatant.snapshot.summoner_runtime_id)
+		if summoner != null:
+			summoner.job_items.on_summon_died(combatant)
 	if combatant.snapshot.unit_kind != CombatUnitSnapshot.UnitKind.SUMMON or combatant.items.lifetime_remaining < 0.0:
 		for candidate in combatants:
 			if not candidate.items.death_summons.is_empty() and candidate.is_alive() and candidate.snapshot.team != combatant.snapshot.team:
@@ -1529,16 +1656,45 @@ func notify_combatant_died(combatant: Combatant, source: Combatant = null) -> vo
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if combatant_at(event.position) != null else Control.CURSOR_ARROW
+		return
 	if not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
-	var nearest: Combatant
-	var nearest_distance := INF
+	_select_combatant(combatant_at(event.position))
+
+
+## Extra pick margin around a unit's drawn body, in screen pixels (stays the same when
+## the camera zooms in or out).
+const PICK_MARGIN_SCREEN := 22.0
+
+
+## The unit under a screen point. Each unit is picked by its whole drawn body (feet to
+## the top of the health bar, about half as wide as tall) plus a margin, not just by its
+## small collision circle. Living units win over corpses; among overlapping hits the one
+## whose body centre is closest (relative to its size) wins, the front one on a tie.
+func combatant_at(screen_point: Vector2) -> Combatant:
+	var point := screen_to_world(screen_point)
+	var margin := PICK_MARGIN_SCREEN / maxf(camera_zoom, 0.01)
+	var best: Combatant
+	var best_score := INF
 	for combatant in combatants:
-		var distance := combatant.position.distance_to(event.position)
-		if distance <= combatant.body_radius + 10.0 and distance < nearest_distance:
-			nearest = combatant
-			nearest_distance = distance
-	_select_combatant(nearest)
+		if not is_instance_valid(combatant) or combatant.temporarily_removed or not combatant.visible:
+			continue
+		var body := combatant.pick_rect()
+		if not body.grow(margin).has_point(point):
+			continue
+		var centre := body.get_center()
+		var score := absf(point.x - centre.x) / maxf(body.size.x, 1.0) + absf(point.y - centre.y) / maxf(body.size.y, 1.0)
+		if not body.has_point(point):
+			score += 1.0
+		if not combatant.is_alive():
+			score += 10.0
+		score -= combatant.position.y * 0.00001
+		if score < best_score:
+			best = combatant
+			best_score = score
+	return best
 
 
 ## Share of the arena height above the walkable ground: the painted battlefield shows
@@ -1644,6 +1800,8 @@ func _spawn_combatant(snapshot: CombatUnitSnapshot, spawn_position: Vector2, bou
 		veterancy_watch[snapshot.runtime_id] = {"xp": snapshot.veterancy_xp, "level": snapshot.veterancy_level}
 	var walk_delay_frames := _initial_walk_delay_frames(snapshot.runtime_id) if initial_battle_spawn else 0
 	combatant.setup(snapshot, self, bounds, walk_delay_frames)
+	if enemy_enrage_stacks > 0 and combatant.items.home_team() == CombatUnitSnapshot.Team.ENEMY:
+		combatant.apply_enemy_enrage(enemy_enrage_stacks, ENEMY_ENRAGE_POWER, ENEMY_ENRAGE_SPEED)
 	_clamp_combatant_to_arena(combatant)
 	combatants.append(combatant)
 	for taunt in active_global_taunts:
@@ -1685,7 +1843,8 @@ func spawn_summon(
 	effect_id: StringName,
 	max_active_summons: int,
 	summoner_contribution_percent: float,
-	at_position := Vector2.INF
+	at_position := Vector2.INF,
+	apply_job_bonus := true
 ) -> Combatant:
 	if definition == null or not can_spawn_summon(source, ability_id, effect_id, max_active_summons):
 		return null
@@ -1707,11 +1866,43 @@ func spawn_summon(
 	snapshot.summoning_effect_id = effect_id
 	snapshot.summoner_contribution_percent = clampf(summoner_contribution_percent, 0.0, 100.0)
 	CombatSnapshotBuilder.apply_veterancy_growth(snapshot.stats, snapshot.veterancy_level, get_node("/root/ContentRegistry"))
+	var double: bool = apply_job_bonus and source.job_items.double_summon and _matching_summon_count(source, ability_id, effect_id) <= max_active_summons - 2
+	var power: float = source.job_items.double_power if double else 1.0
+	if double:
+		source.job_items.double_summon = false
+	source.job_items.enhance_summon_snapshot(snapshot, power)
 	var bounds := get_arena_bounds()
 	var spawn_position := _summon_position(source.position if at_position == Vector2.INF else at_position, summon_serial, bounds)
 	var summon := _spawn_combatant(snapshot, spawn_position, bounds)
 	record_event(CombatEvent.UNIT_SUMMONED, source.snapshot.runtime_id, runtime_id, ability_id, effect_id, 1.0)
+	if double:
+		var second := spawn_summon(source, definition, ability_id, effect_id, max_active_summons, summoner_contribution_percent, at_position, false)
+		if second != null:
+			# Vitality was applied once by the normal spawn path; only add Whistle power.
+			source.job_items.enhance_summon_snapshot(second.snapshot, power, false)
+			second.current_hp *= power
+	source.job_items.refresh_summon_stats()
 	return summon
+
+
+func _matching_summon_count(source: Combatant, ability_id: StringName, effect_id: StringName) -> int:
+	var count := 0
+	for other in combatants:
+		if other.is_alive() and other.snapshot.unit_kind == CombatUnitSnapshot.UnitKind.SUMMON and other.snapshot.summoner_runtime_id == source.snapshot.runtime_id and other.snapshot.summoning_ability_id == ability_id and other.snapshot.summoning_effect_id == effect_id:
+			count += 1
+	return count
+
+
+func has_two_summon_slots(source: Combatant) -> bool:
+	for ability in source.snapshot.abilities:
+		for effect in ability.effects:
+			if effect is SummonEffect and can_spawn_summon(source, ability.id, effect.effect_id, effect.max_active_summons) and _matching_summon_count(source, ability.id, effect.effect_id) <= effect.max_active_summons - 2:
+				return true
+	return false
+
+
+func project_displacement(unit: Combatant, destination: Vector2) -> Vector2:
+	return ARENA_GEOMETRY.move_point(unit.position, destination, get_arena_bounds(), unit.body_radius)
 
 
 func can_merge_owned_summons(source: Combatant, minimum_summons: int) -> bool:
@@ -1786,6 +1977,7 @@ func merge_owned_summons(
 		"effect_id": effect_id,
 	}
 	record_event(CombatEvent.UNIT_SUMMONED, source.snapshot.runtime_id, snapshot.runtime_id, ability_id, effect_id, components.size())
+	source.job_items.refresh_summon_stats()
 	return merged
 
 
@@ -1902,11 +2094,13 @@ func _check_battle_end() -> void:
 func _finish_battle(winner: StringName, timed_out: bool) -> void:
 	if not battle_active:
 		return
+	battle_active = false
+	for combatant in combatants:
+		combatant.job_items.settle_deferred_death()
 	# Zero-HP last-stand units cannot escape their delayed death when combat stops.
 	for combatant in combatants:
 		if combatant.is_alive() and combatant.current_hp <= 0.0:
 			combatant.force_die(null, combatant.last_effect_id)
-	battle_active = false
 	last_winner = winner
 	last_battle_timed_out = timed_out
 	if winner == &"player":
@@ -1923,21 +2117,9 @@ func _finish_battle(winner: StringName, timed_out: bool) -> void:
 	battle_finished.emit(winner, elapsed_time, timed_out)
 
 
-func _get_timeout_winner() -> StringName:
-	var player_health := 0.0
-	var enemy_health := 0.0
-	for combatant in combatants:
-		if not combatant.is_alive():
-			continue
-		if combatant.snapshot.team == CombatUnitSnapshot.Team.PLAYER:
-			player_health += combatant.current_hp
-		else:
-			enemy_health += combatant.current_hp
-	return &"player" if player_health > enemy_health else &"enemy"
-
-
 func _clear_battle() -> void:
 	battle_active = false
+	enemy_enrage_stacks = 0
 	veterancy_watch.clear()
 	smoke_zones.clear()
 	active_global_taunts.clear()
@@ -1952,6 +2134,10 @@ func _clear_battle() -> void:
 	if decal_layer != null:
 		for decal in decal_layer.get_children():
 			decal.free()
+	if floating_text != null:
+		floating_text.clear()
+	shake_strength = 0.0
+	zoom_punch_amount = 0.0
 	for unit in $Units.get_children():
 		unit.free()
 	for projectile in $Projectiles.get_children():
@@ -2049,6 +2235,8 @@ func _setup_scenery() -> void:
 	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	vignette.material = unshaded
 	add_child(vignette)
+	atmosphere = ATMOSPHERE.new()
+	add_child(atmosphere)
 	_layout_scenery()
 	queue_redraw()
 
@@ -2067,6 +2255,8 @@ func _layout_scenery() -> void:
 	if vignette != null:
 		vignette.position = Vector2.ZERO
 		vignette.size = size
+	if atmosphere != null:
+		atmosphere.layout(size)
 
 
 func _cover(layer: Control, content_size: Vector2, offset: Vector2) -> void:
@@ -2075,10 +2265,114 @@ func _cover(layer: Control, content_size: Vector2, offset: Vector2) -> void:
 	var scale := maxf(size.x / content_size.x, size.y / content_size.y) * PARALLAX_OVERSCAN
 	var drawn := content_size * scale
 	layer.size = drawn
-	layer.position = (size - drawn) * 0.5 + offset
+	# The camera transform of the world layers applies to the scenery too.
+	layer.pivot_offset = Vector2.ZERO
+	layer.scale = Vector2.ONE * camera_zoom
+	layer.position = ((size - drawn) * 0.5 + offset) * camera_zoom + camera_pan
 
 
 ## Mouse position over the arena, -1..1 on both axes, eases the layers toward it.
+## Shakes the world (strength in pixels; the strongest request wins, then decays).
+func add_screen_shake(strength: float) -> void:
+	if vfx_enabled:
+		shake_strength = clampf(maxf(shake_strength, strength), 0.0, 14.0)
+
+
+## A short zoom toward a point (a Hero falls): in quickly, back out smoothly.
+func add_zoom_punch(center: Vector2, amount := 0.06, duration := 0.7) -> void:
+	if not vfx_enabled:
+		return
+	zoom_punch_center = center
+	zoom_punch_amount = amount
+	zoom_punch_duration = duration
+	zoom_punch_time = 0.0
+
+
+## Asks the combat screen for a brief freeze on a crushing blow (at most every 0.3 s).
+func request_hitstop(duration := 0.055) -> void:
+	if not vfx_enabled:
+		return
+	var now := Time.get_ticks_msec()
+	if now - last_hitstop_msec < 300:
+		return
+	last_hitstop_msec = now
+	hitstop_requested.emit(duration)
+
+
+## Camera (presentation only): frames the fight (zooms in a little on where the units
+## are, never past the arena edges), leans toward a fallen Hero and shakes. The world
+## layers and the scenery share one transform: screen = world * camera_zoom + camera_pan.
+const FRAMING_MAX_ZOOM := 1.15
+const FRAMING_MARGIN := Vector2(340.0, 300.0)
+const FRAMING_SMOOTHING := 0.9
+var framing_zoom := 1.0
+var framing_focus := Vector2.ZERO
+var camera_pan := Vector2.ZERO
+
+
+func _update_camera(delta: float) -> void:
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	if not vfx_enabled:
+		return
+	var offset := Vector2.ZERO
+	if shake_strength > 0.05:
+		var t := Time.get_ticks_msec() / 1000.0
+		offset = Vector2(sin(t * 71.0) + sin(t * 43.0) * 0.5, cos(t * 59.0) + sin(t * 37.0) * 0.5) * shake_strength * 0.66
+		shake_strength = move_toward(shake_strength, 0.0, delta * maxf(18.0, shake_strength * 9.0))
+	else:
+		shake_strength = 0.0
+	# Framing: the box around the living units plus a margin, zoomed to fit.
+	var target_zoom := 1.0
+	var target_focus := size * 0.5
+	var box := Rect2()
+	var first := true
+	for combatant in combatants:
+		if not combatant.is_alive() or combatant.temporarily_removed:
+			continue
+		var point := combatant.position
+		box = Rect2(point, Vector2.ZERO) if first else box.expand(point)
+		first = false
+	if not first:
+		box = box.grow_individual(FRAMING_MARGIN.x * 0.5, FRAMING_MARGIN.y * 0.7, FRAMING_MARGIN.x * 0.5, FRAMING_MARGIN.y * 0.3)
+		target_zoom = clampf(minf(size.x / maxf(box.size.x, 1.0), size.y / maxf(box.size.y, 1.0)), 1.0, FRAMING_MAX_ZOOM)
+		target_focus = box.get_center()
+	var blend := clampf(delta * FRAMING_SMOOTHING, 0.0, 1.0)
+	if framing_focus == Vector2.ZERO:
+		framing_focus = target_focus
+	framing_zoom = lerpf(framing_zoom, target_zoom, blend)
+	framing_focus = framing_focus.lerp(target_focus, blend)
+	var zoom := framing_zoom
+	var focus := framing_focus
+	if zoom_punch_amount > 0.0:
+		zoom_punch_time += delta
+		var u := zoom_punch_time / maxf(zoom_punch_duration, 0.01)
+		if u >= 1.0:
+			zoom_punch_amount = 0.0
+		else:
+			# Fast in (first 18%), smooth out.
+			var envelope := smoothstep(0.0, 0.18, u) * (1.0 - smoothstep(0.35, 1.0, u))
+			zoom *= 1.0 + zoom_punch_amount * envelope
+			focus = focus.lerp(zoom_punch_center, envelope * 0.45)
+	# Keep the arena covering the whole view: pan within [size * (1 - zoom), 0].
+	var pan := size * 0.5 - focus * zoom
+	pan = pan.clamp(size * (1.0 - zoom), Vector2.ZERO) + offset
+	if pan.is_equal_approx(camera_pan) and is_equal_approx(zoom, camera_zoom):
+		return
+	camera_pan = pan
+	camera_zoom = zoom
+	var world := Transform2D(0.0, Vector2.ONE * zoom, 0.0, pan)
+	for layer in [$Units, $Effects, $Projectiles, light_layer, decal_layer, floating_text]:
+		if layer != null:
+			layer.transform = world
+	_layout_scenery()
+
+
+## Converts a point on the arena control (a mouse click) to world coordinates.
+func screen_to_world(point: Vector2) -> Vector2:
+	return (point - camera_pan) / maxf(camera_zoom, 0.01)
+
+
 func _update_parallax(delta: float) -> void:
 	if foreground == null and backdrop == null:
 		return

@@ -55,8 +55,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.greed_bounty_hunter"
-display_name = "Bounty Hunter"
-description = "Each enemy Greed kills grants [gold]{e0.gold_per_kill} Gold[/gold] after the battle and [buff]+{e0.permanent_damage_per_kill} damage[/buff] permanently."
+display_name = "Bounty Collected"
+description = "Each enemy Greed kills grants [gold]{e0.gold_per_kill} Gold[/gold] after the battle and [buff]+{e0.permanent_damage_per_kill} damage[/buff] permanently.
+[lore]Goblins invented the bounty option. Greed patented it.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

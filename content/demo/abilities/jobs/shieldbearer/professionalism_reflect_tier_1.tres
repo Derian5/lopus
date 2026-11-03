@@ -14,8 +14,9 @@ script = ExtResource("1")
 price = 150
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.shieldbearer_professionalism_reflect_tier_1"
-display_name = "Spiked Shields I"
-description = "[dmg]Reflects {e0.reflect_percent}%[/dmg] of the HP damage taken from basic attacks back to the attacker."
+display_name = "Retribution Spikes I"
+description = "[dmg]Reflects {e0.reflect_percent}%[/dmg] of the HP damage taken from basic attacks back to the attacker.
+[lore]Hit the wall, and the wall hits back.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Reflect")])

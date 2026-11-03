@@ -14,8 +14,9 @@ veterancy_bonus_percent_per_level = 25.0
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.priest_heal"
-display_name = "Heal"
-description = "[heal]Heals {e0.amount}[/heal] to the ally with the lowest HP within {search}, moving within {cast} first. [heal]+{e0.veterancy_bonus_percent_per_level}% healing[/heal] per Veterancy level."
+display_name = "Holy Light"
+description = "[heal]Heals {e0.amount}[/heal] to the ally with the lowest HP within {search}, moving within {cast} first. [heal]+{e0.veterancy_bonus_percent_per_level}% healing[/heal] per Veterancy level.
+[lore]The Light provides, in small, carefully rationed amounts.[/lore]"
 cooldown_seconds = 3.0
 targeting_policy = 6
 delivery_method = 0

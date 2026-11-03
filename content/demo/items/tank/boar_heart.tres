@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 1100.0
+value = 550.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "hp_regen"
 operation = 0
-value = 20.0
+value = 10.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "armor"
 operation = 0
-value = 10.0
+value = 5.0
 
 [resource]
 script = ExtResource("1")
@@ -28,9 +28,9 @@ icon = ExtResource("2")
 category = 1
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([])
-price = 425
-sell_price = 212
+price = 280
+sell_price = 140
 id = &"item.boar_heart"
-display_name = "Boar's Heart"
-description = "Protection paid for in blood and bone."
+display_name = "Heart of the Old Boar"
+description = "Still beating. Colony hunters swear a shadowbeast's is bigger; nobody has checked."
 tags = Array[StringName]([&"item", &"hero", &"tank"])

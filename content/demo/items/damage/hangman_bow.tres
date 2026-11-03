@@ -8,13 +8,13 @@
 script = ExtResource("3")
 stat = "attack_speed"
 operation = 2
-value = 55.0
+value = 27.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "damage"
 operation = 0
-value = 40.0
+value = 20.0
 
 [resource]
 script = ExtResource("1")
@@ -22,9 +22,9 @@ icon = ExtResource("2")
 category = 0
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1")])
 ability_ids = Array[StringName]([&"ability.item_hangman_bow"])
-price = 400
-sell_price = 200
+price = 260
+sell_price = 130
 id = &"item.hangman_bow"
-display_name = "Hangman's Bow"
-description = "A weapon of the wasteland's executioners."
+display_name = "Knee-Seeker Hangman's Bow"
+description = "Every third arrow ties a knot. Several guards retired from adventuring because of it."
 tags = Array[StringName]([&"item", &"hero", &"damage"])

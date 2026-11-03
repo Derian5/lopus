@@ -8,13 +8,13 @@
 script = ExtResource("3")
 stat = "attack_speed"
 operation = 2
-value = 60.0
+value = 30.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "damage"
 operation = 0
-value = 45.0
+value = 22.0
 
 [resource]
 script = ExtResource("1")
@@ -22,9 +22,9 @@ icon = ExtResource("2")
 category = 0
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1")])
 ability_ids = Array[StringName]([])
-price = 325
-sell_price = 162
+price = 210
+sell_price = 105
 id = &"item.censer_of_decay"
-display_name = "Censer of Decay"
-description = "A weapon of the wasteland's executioners."
+display_name = "Censer of Tainted Grain"
+description = "Burns grain from a cursed harvest. Purge the town? The town already purged itself."
 tags = Array[StringName]([&"item", &"hero", &"damage"])

@@ -6,7 +6,8 @@
 [sub_resource type="Resource" id="Stats"]
 script = ExtResource("2")
 max_hp = 950.0
-damage = 19.0
+damage = 28.5
+attack_speed = 0.7
 movement_speed = 95.0
 attack_range = 44.0
 armor = 24.0
@@ -14,9 +15,9 @@ armor = 24.0
 [resource]
 script = ExtResource("1")
 base_stats = SubResource("Stats")
-ability_ids = Array[StringName]([&"ability.ogre_skull_crack"])
+ability_ids = Array[StringName]([&"ability.ogre_skull_crack", &"ability.ogre_bloodrage"])
 placeholder_color = Color(0.62, 0.36, 0.22, 1)
 id = &"enemy.raider"
 display_name = "Ogre Brute"
-description = "A thick-skinned wasteland ogre that cracks skulls and stuns whoever stands in front of it."
+description = "A thick-skinned wasteland ogre that cracks skulls and enters an unstoppable bloodrage when wounded."
 tags = Array[StringName]([&"enemy", &"melee", &"ogre", &"brute"])

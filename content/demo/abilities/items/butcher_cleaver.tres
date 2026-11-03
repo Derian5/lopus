@@ -34,8 +34,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_butcher_cleaver"
-display_name = "Butcher's Cut"
-description = "Basic attacks cause [dmg]bleeding for {e0.status.periodic_effects.0.amount} damage per second[/dmg] for {e0.status.default_duration}s, stacking up to {e0.status.max_stacks} times."
+display_name = "Fresh Meat"
+description = "Basic attacks cause [dmg]bleeding for {e0.status.periodic_effects.0.amount} damage per second[/dmg] for {e0.status.default_duration}s, stacking up to {e0.status.max_stacks} times.
+[lore]Fresh wounds, freshly opened.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

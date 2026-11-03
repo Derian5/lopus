@@ -2,6 +2,10 @@ extends PanelContainer
 
 
 signal continue_requested
+signal unit_reward_requested(runtime_id: String)
+
+const UNIT_REWARDS := preload("res://data/runtime/unit_reward_service.gd")
+const REWARD_BUTTON_WIDTH := RewardSealButton.WIDTH
 
 const TAB_EXPERIENCE := 0
 ## Experience sources in bar order, matching the colors of the statistics tabs.
@@ -17,6 +21,11 @@ const TAB_LOSSES := 4
 
 var selected_tab := TAB_EXPERIENCE
 var current_result: CombatResult
+var mvp_row: HBoxContainer
+## The unit whose reward was just requested (its seal shines once when granted).
+var _just_rewarded := ""
+var run_state: RunState
+var _animate_rows := true
 
 @onready var tab_buttons: Array[Button] = [
 	%ExperienceTab,
@@ -32,8 +41,12 @@ func _ready() -> void:
 		tab_buttons[index].pressed.connect(_select_tab.bind(index))
 
 
-func show_result(result: CombatResult) -> void:
+func show_result(result: CombatResult, new_run_state: RunState = null) -> void:
 	current_result = result
+	run_state = new_run_state
+	_sync_reward_summary()
+	%RewardHint.text = _reward_hint()
+	%RewardHint.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 	var timeout_text := " / TIME LIMIT" if result.timed_out else ""
 	%ResultTitle.text = ("VICTORY" if result.winner == &"player" else "DEFEAT") + timeout_text
 	var victory := result.winner == &"player"
@@ -51,11 +64,51 @@ func show_result(result: CombatResult) -> void:
 	for data: Dictionary in _player_statistics():
 		if best.is_empty() or float(data.get("damage_dealt", 0.0)) > float(best.get("damage_dealt", 0.0)):
 			best = data
-	if not best.is_empty() and float(best.get("damage_dealt", 0.0)) > 0.0:
-		meta += "      MVP  %s" % String(best.get("display_name", ""))
 	%MetaLabel.text = meta
+	_show_mvp(best if not best.is_empty() and float(best.get("damage_dealt", 0.0)) > 0.0 else {})
 	_select_tab(TAB_EXPERIENCE)
 	visible = true
+
+
+func refresh_rewards(new_run_state: RunState, message := "") -> void:
+	run_state = new_run_state
+	_sync_reward_summary()
+	_animate_rows = false
+	_select_tab(selected_tab)
+	_animate_rows = true
+	set_reward_feedback(message, false)
+
+
+func set_reward_feedback(message: String, is_error := true) -> void:
+	%RewardHint.text = message
+	%RewardHint.add_theme_color_override("font_color", UiStyle.RED.lightened(0.25) if is_error else UiStyle.GREEN.lightened(0.15))
+
+
+func _reward_hint() -> String:
+	var registry := get_node_or_null("/root/ContentRegistry")
+	var progression := registry.get_definition(UNIT_REWARDS.PROGRESSION_ID, false) as ProgressionDefinition if registry != null else null
+	var cost := progression.unit_reward_cost if progression != null else 0
+	return "Soldiers only: pay %d Gold to double battle XP. Once per Soldier." % cost
+
+
+func _has_reward_context() -> bool:
+	return run_state != null and current_result != null and String(run_state.last_battle_rewards.get("result_id", "")) == current_result.result_id and run_state.applied_combat_result_ids.has(current_result.result_id)
+
+
+func _sync_reward_summary() -> void:
+	var available := _has_reward_context()
+	%RewardToolbar.visible = available
+	%RewardHeader.visible = available
+	if available:
+		%CompanyGold.text = "%d" % run_state.gold
+		var units: Dictionary = run_state.last_battle_rewards.get("units", {})
+		for change: Dictionary in current_result.application_summary.get("contribution_changes", []):
+			var entry: Dictionary = units.get(String(change.get("runtime_id", "")), {})
+			if bool(entry.get("rewarded", false)):
+				change["reward_xp"] = int(entry.xp)
+				change["xp"] = int(entry.xp) * 2
+				change["new_level"] = int(entry.get("new_level", change.get("new_level", 0)))
+	%XpLabel.text = "TOTAL XP EARNED  %d" % _total_earned_xp(current_result)
 
 
 func hide_summary() -> void:
@@ -118,7 +171,20 @@ func _show_experience() -> void:
 	var max_xp := 0
 	for change: Dictionary in changes:
 		max_xp = maxi(max_xp, int(change.get("xp", 0)))
+	# The living first, the fallen grouped under their own heading.
+	var living: Array = []
+	var fallen: Array = []
 	for change: Dictionary in changes:
+		(fallen if bool(change.get("lost", false)) or bool(change.get("died", false)) else living).append(change)
+	var ordered: Array = living.duplicate()
+	if not fallen.is_empty():
+		ordered.append({"fallen_heading": fallen.size()})
+		ordered.append_array(fallen)
+	var row_index := 0
+	for change: Dictionary in ordered:
+		if change.has("fallen_heading"):
+			%Rows.add_child(_fallen_heading(int(change.fallen_heading)))
+			continue
 		var lost := bool(change.get("lost", false))
 		var xp := int(change.get("xp", 0))
 		var detail := "HERO XP" if int(change.get("unit_kind", -1)) == CombatUnitSnapshot.UnitKind.HERO else "VETERANCY XP"
@@ -145,6 +211,167 @@ func _show_experience() -> void:
 			var contribution: Dictionary = change.get("contribution", {})
 			row.segments = _xp_segments(contribution)
 			row.tooltip_text = _xp_tooltip(contribution, int(change.get("bonus_xp", 0)))
+			_add_progress_bar(row, change, detail)
+			if int(change.get("reward_xp", 0)) > 0:
+				row.tooltip_text += "\nReward +%d XP (battle XP doubled)" % int(change.reward_xp)
+			_animate_row(row, row_index, leveled)
+		row_index += 1
+
+
+## The XP bars fill in one after another; a level-up flashes when its bar is full.
+func _animate_row(row: PostBattleRow, index: int, leveled: bool) -> void:
+	if not _animate_rows or not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	row.reveal = 0.0
+	var bar := row.get_meta("progress_bar") as XpProgressBar if row.has_meta("progress_bar") else null
+	if bar != null:
+		bar.reveal = 0.0
+	var tween := row.create_tween()
+	tween.set_ignore_time_scale(true)
+	tween.tween_interval(0.12 + index * 0.06)
+	tween.tween_property(row, "reveal", 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if bar != null:
+		tween.parallel().tween_property(bar, "reveal", 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if leveled:
+		tween.tween_callback(GameSfx.play.bind(&"level_up"))
+		tween.tween_property(row, "flash", 1.0, 0.06)
+		tween.tween_property(row, "flash", 0.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## The level bar of an XP row: replaces the plain progression text, and the row's own
+## contribution bar goes (XP is not compared between units here). Hovering the row's
+## reward tag previews the bonus XP on the bar.
+func _add_progress_bar(row: PostBattleRow, change: Dictionary, caption: String) -> void:
+	var runtime_id := String(change.get("runtime_id", ""))
+	var unit = _run_unit(runtime_id)
+	var registry := get_node_or_null("/root/ContentRegistry")
+	var progression := registry.get_definition(UNIT_REWARDS.PROGRESSION_ID, false) as ProgressionDefinition if registry != null else null
+	if unit == null or progression == null:
+		return
+	var is_hero: bool = unit is HeroState
+	var xp_now: int = unit.xp if is_hero else unit.veterancy_xp
+	var columns := row.get_child(0) as HBoxContainer
+	var label := columns.get_node_or_null("Detail") as Label if columns != null else null
+	if label == null:
+		return
+	var bar := XpProgressBar.new()
+	bar.name = "ProgressBar"
+	bar.setup(is_hero, xp_now, int(change.get("xp", 0)), progression.hero_level_xp_thresholds if is_hero else progression.veterancy_xp_thresholds,
+		caption.get_slice(" / ", 0))
+	columns.add_child(bar)
+	columns.move_child(bar, label.get_index())
+	label.queue_free()
+	columns.remove_child(label)
+	row.fraction = 0.0
+	row.set_meta("progress_bar", bar)
+	var tag := columns.get_node_or_null("RewardButton") as RewardSealButton
+	if tag != null and tag.affordable:
+		var bonus := tag.bonus_xp
+		tag.mouse_entered.connect(bar.show_preview.bind(bonus))
+		tag.mouse_exited.connect(bar.show_preview.bind(0))
+
+
+func _run_unit(runtime_id: String):
+	if run_state == null:
+		return null
+	for hero in run_state.heroes:
+		if hero.unique_id == runtime_id:
+			return hero
+	for soldier in run_state.soldiers:
+		if soldier.unique_id == runtime_id:
+			return soldier
+	return null
+
+
+func _fallen_heading(count: int) -> Control:
+	var label := Label.new()
+	label.text = "FALLEN  /  %d" % count
+	label.theme_type_variation = &"EyebrowLabel"
+	label.custom_minimum_size.y = 30.0
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", Color(0.82, 0.4, 0.34))
+	return label
+
+
+## Most valuable unit of the battle: its figure on a gold disc, name and numbers.
+func _show_mvp(data: Dictionary) -> void:
+	var holder := mvp_row
+	if holder == null:
+		holder = HBoxContainer.new()
+		holder.name = "MvpRow"
+		holder.alignment = BoxContainer.ALIGNMENT_CENTER
+		holder.add_theme_constant_override("separation", 14)
+		$Margin/VBox/BattleMeta.add_sibling(holder)
+		mvp_row = holder
+	for child in holder.get_children():
+		child.free()
+	holder.visible = not data.is_empty()
+	if data.is_empty():
+		return
+	var art := MvpFigure.new()
+	art.custom_minimum_size = Vector2(84.0, 92.0)
+	holder.add_child(art)
+	art.setup(UnitPortrait.animation_id_for(StringName(data.get("definition_id", "")), StringName(data.get("job_id", ""))))
+	var text := VBoxContainer.new()
+	text.add_theme_constant_override("separation", -2)
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	holder.add_child(text)
+	var eyebrow := Label.new()
+	eyebrow.text = "MOST VALUABLE"
+	eyebrow.theme_type_variation = &"EyebrowLabel"
+	eyebrow.add_theme_font_size_override("font_size", 13)
+	eyebrow.add_theme_color_override("font_color", UiStyle.GOLD_DIM)
+	text.add_child(eyebrow)
+	var name_label := Label.new()
+	name_label.text = String(data.get("display_name", ""))
+	name_label.theme_type_variation = &"HeaderLabel"
+	name_label.add_theme_font_size_override("font_size", 24)
+	name_label.add_theme_color_override("font_color", UiStyle.GOLD)
+	text.add_child(name_label)
+	var numbers := Label.new()
+	var parts: Array[String] = ["%d damage" % roundi(float(data.get("damage_dealt", 0.0)))]
+	if int(data.get("kills", 0)) > 0:
+		parts.append("%d kill%s" % [int(data.kills), "" if int(data.kills) == 1 else "s"])
+	if float(data.get("effective_healing", 0.0)) >= 1.0:
+		parts.append("%d healing" % roundi(float(data.effective_healing)))
+	numbers.text = "  /  ".join(parts)
+	numbers.add_theme_font_size_override("font_size", 15)
+	numbers.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	text.add_child(numbers)
+
+
+class MvpFigure:
+	extends Control
+
+	var portrait: UnitPortrait
+	var time := 0.0
+
+	func setup(animation_id: StringName) -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		portrait = UnitPortrait.new()
+		add_child(portrait)
+		portrait.setup(animation_id)
+		resized.connect(_layout)
+		_layout()
+
+	func _layout() -> void:
+		portrait.size = Vector2(size.x, size.y - 4.0)
+		portrait.position = Vector2.ZERO
+
+	func _process(delta: float) -> void:
+		time += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var center := Vector2(size.x * 0.5, size.y * 0.55)
+		var pulse := 0.5 + 0.5 * sin(time * 2.2)
+		for ring in 6:
+			draw_circle(center, 44.0 - ring * 6.0, Color(UiStyle.GOLD, 0.04 + 0.02 * pulse))
+		draw_arc(center, 40.0, 0.0, TAU, 48, Color(UiStyle.GOLD, 0.7), 1.5, true)
+		draw_set_transform(Vector2(size.x * 0.5, size.y - 4.0), 0.0, Vector2(1.0, 0.25))
+		draw_circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.45))
+		draw_set_transform(Vector2.ZERO)
 
 
 ## Splits the XP bar by source, proportional to the XP each source granted.
@@ -174,7 +401,7 @@ static func _xp_tooltip(contribution: Dictionary, bonus_xp: int) -> String:
 	return text
 
 
-## Small color key shown next to the title on the Experience tab.
+## Color key of the level bars, shown next to the title on the Experience tab.
 func _xp_legend() -> HBoxContainer:
 	var existing := %TabSummary.get_parent().get_node_or_null("XpLegend") as HBoxContainer
 	if existing != null:
@@ -183,7 +410,12 @@ func _xp_legend() -> HBoxContainer:
 	legend.name = "XpLegend"
 	legend.alignment = BoxContainer.ALIGNMENT_END
 	legend.add_theme_constant_override("separation", 14)
-	for source: Dictionary in XP_SOURCES:
+	var keys := [
+		{"label": "BEFORE", "color": Color(0.5, 0.4, 0.24)},
+		{"label": "EARNED", "color": UiStyle.GOLD.darkened(0.1)},
+		{"label": "WITH REWARD", "color": Color(0.55, 0.95, 0.6, 0.7)},
+	]
+	for source: Dictionary in keys:
 		var item := HBoxContainer.new()
 		item.add_theme_constant_override("separation", 6)
 		var swatch := ColorRect.new()
@@ -250,6 +482,46 @@ func _show_metric(metric: StringName, title: String, total_label: String, color:
 			index == 0 and value > 0.0,
 			index
 		)
+		_attach_sources(%Rows.get_child(-1) as PostBattleRow, data, metric, title, color)
+
+
+## Hovering a unit on the damage / tanking / healing tabs lists where the number came
+## from: basic attacks, each ability, summons.
+const SOURCE_METRICS := {&"damage_dealt": "damage_sources", &"damage_tanked": "tanked_sources", &"effective_healing": "healing_sources"}
+
+
+func _attach_sources(row: PostBattleRow, data: Dictionary, metric: StringName, title: String, color: Color) -> void:
+	if row == null:
+		return
+	var sources: Dictionary = data.get(SOURCE_METRICS.get(metric, ""), {})
+	if sources.is_empty():
+		return
+	var entries: Array = []
+	for key in sources:
+		if float(sources[key]) >= 0.05:
+			entries.append({"label": _source_label(String(key), metric == &"damage_tanked"), "value": float(sources[key])})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.value) > float(b.value))
+	row.source_breakdown = entries
+	row.source_title = "%s  ·  %s" % [String(data.get("display_name", "")).to_upper(), title]
+	row.source_color = color
+	var lines: Array[String] = []
+	for entry: Dictionary in entries:
+		lines.append("%s: %.0f" % [entry.label, entry.value])
+	row.tooltip_text = "\n".join(lines)
+
+
+func _source_label(key: String, taken := false) -> String:
+	if key == "attack.basic":
+		return "Enemy basic attacks" if taken else "Basic attacks"
+	if key == "other" or key.is_empty():
+		return "Other effects"
+	if key.begins_with("summon:"):
+		return "Summoned %s" % key.trim_prefix("summon:")
+	var registry := get_node_or_null("/root/ContentRegistry")
+	var definition = registry.get_definition(StringName(key), false) if registry != null else null
+	if definition != null and "display_name" in definition and not String(definition.display_name).is_empty():
+		return String(definition.display_name)
+	return key.get_slice(".", key.get_slice_count(".") - 1).capitalize()
 
 
 func _player_statistics() -> Array[Dictionary]:
@@ -373,9 +645,44 @@ func _add_row(
 	value_label.add_theme_font_size_override("font_size", 17)
 	columns.add_child(value_label)
 	var detail_label := _row_label(detail, 2, HORIZONTAL_ALIGNMENT_LEFT, Color(0.66, 0.6, 0.52))
+	detail_label.name = "Detail"
 	detail_label.add_theme_font_size_override("font_size", 15)
 	columns.add_child(detail_label)
+	if _has_reward_context() and not String(data.get("runtime_id", "")).is_empty():
+		if int(data.get("unit_kind", -1)) == CombatUnitSnapshot.UnitKind.SOLDIER:
+			_add_reward_button(columns, String(data.runtime_id))
+		else:
+			var spacer := Control.new()
+			spacer.name = "RewardSpacer"
+			spacer.custom_minimum_size.x = RewardSealButton.WIDTH
+			spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			columns.add_child(spacer)
+		# Keep every row's columns and contribution bar aligned, including Heroes.
+		panel.reserved_right = RewardSealButton.WIDTH + 22.0
+	panel.set_meta("runtime_id", String(data.get("runtime_id", "")))
 	%Rows.add_child(panel)
+
+
+func _add_reward_button(columns: HBoxContainer, runtime_id: String) -> void:
+	var state := UNIT_REWARDS.status(run_state, current_result.result_id, runtime_id, get_node("/root/ContentRegistry"))
+	var button := RewardSealButton.new()
+	button.name = "RewardButton"
+	button.set_meta("runtime_id", runtime_id)
+	button.setup(state)
+	button.tooltip_text = "Reward this Soldier: spend %d Gold to grant +%d XP, doubling their battle XP. Once per battle." % [state.cost, state.bonus_xp] if state.ok else String(state.error)
+	button.pressed.connect(func() -> void:
+		button.disabled = true
+		# Rebuilding rows must happen outside the originating button's GUI event.
+		call_deferred("_request_unit_reward", runtime_id)
+	)
+	columns.add_child(button)
+	if bool(state.rewarded) and runtime_id == _just_rewarded:
+		button.play_shine()
+
+
+func _request_unit_reward(runtime_id: String) -> void:
+	_just_rewarded = runtime_id
+	unit_reward_requested.emit(runtime_id)
 
 
 func _row_label(text: String, stretch_ratio: float, alignment: HorizontalAlignment, color: Color) -> Label:

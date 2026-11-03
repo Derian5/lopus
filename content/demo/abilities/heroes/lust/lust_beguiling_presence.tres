@@ -56,6 +56,7 @@ presentation_style = &"charm"
 allowed_hero_ids = Array[StringName]([&"hero.glass_arcanist"])
 hero_levels = Array[ExtResource("2")]([SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4")])
 id = &"ability.lust_beguiling_presence"
-display_name = "Beguiling Presence"
-description = "Enemies attacking Lust attack [debuff]{e0.slow_percent}% slower[/debuff]."
+display_name = "Paragon Charm"
+description = "Enemies attacking Lust attack [debuff]{e0.slow_percent}% slower[/debuff].
+[lore]Enemies hesitate, as if picking an option on a dialogue wheel.[/lore]"
 tags = Array[StringName]([&"ability", &"passive", &"lust", &"slow"])

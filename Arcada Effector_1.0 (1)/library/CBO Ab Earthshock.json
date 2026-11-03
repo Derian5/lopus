@@ -1,0 +1,430 @@
+{
+ "app": "arcadia-effects",
+ "v": 2,
+ "doc": {
+  "v": 2,
+  "id": "fx_cbo_ab_earthshock",
+  "name": "CBO Ab Earthshock",
+  "comp": {
+   "w": 512,
+   "h": 320,
+   "dur": 0.8,
+   "fps": 60
+  },
+  "cam": {
+   "comp": 37
+  },
+  "exp": {
+   "cols": 4,
+   "rows": 3,
+   "frames": 12,
+   "cellW": 288,
+   "cellH": 180,
+   "t0": 0.0,
+   "t1": 0.75,
+   "mode": "rgba",
+   "thr": 0,
+   "ss": 2
+  },
+  "layers": [
+   {
+    "id": "lr_es_cracks",
+    "name": "Cracks",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "add",
+    "em": {
+     "shape": "point",
+     "dir": "omni",
+     "speed": 700,
+     "bursts": [
+      {
+       "t": 0,
+       "n": 9
+      }
+     ],
+     "seed": 40
+    },
+    "pt": {
+     "life": 0.28,
+     "sprite": {
+      "kind": "shape",
+      "id": "streak",
+      "p": {}
+     },
+     "size": 30,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 0.8
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 1
+       },
+       {
+        "t": 0.7,
+        "v": 0.9
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         255,
+         240,
+         220
+        ]
+       },
+       {
+        "t": 0.333,
+        "c": [
+         255,
+         140,
+         90
+        ]
+       },
+       {
+        "t": 0.667,
+        "c": [
+         220,
+         40,
+         30
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         110,
+         10,
+         10
+        ]
+       }
+      ]
+     },
+     "alignVel": true,
+     "stretch": 2.5,
+     "drag": 3,
+     "zigzag": 700,
+     "glow": 0.8,
+     "squash": 1,
+     "render": "trail",
+     "trailCore": 0.7
+    },
+    "glowL": 1.2,
+    "glowLR": 20
+   },
+   {
+    "id": "lr_es_rocks",
+    "name": "Sparks",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "add",
+    "em": {
+     "x": 0,
+     "y": 0,
+     "shape": "point",
+     "sx": 60,
+     "dir": "dir",
+     "angle": -90,
+     "spread": 80,
+     "speed": 460,
+     "speedRnd": 0.5,
+     "bursts": [
+      {
+       "t": 0,
+       "n": 16
+      }
+     ],
+     "seed": 41
+    },
+    "pt": {
+     "life": 0.55,
+     "lifeRnd": 0.4,
+     "sprite": {
+      "kind": "shape",
+      "id": "shard",
+      "p": {}
+     },
+     "size": 18,
+     "sizeRnd": 0.5,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 1
+       },
+       {
+        "t": 0.4,
+        "v": 0.7
+       },
+       {
+        "t": 1,
+        "v": 0.1
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 1
+       },
+       {
+        "t": 0.6,
+        "v": 0.8
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         180,
+         150,
+         120
+        ]
+       },
+       {
+        "t": 0.5,
+        "c": [
+         110,
+         90,
+         70
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         60,
+         50,
+         40
+        ]
+       }
+      ]
+     },
+     "alignVel": false,
+     "stretch": 0,
+     "gravY": 1200,
+     "drag": 0.5,
+     "glow": 0,
+     "spin": 180
+    },
+    "end": 0.05
+   },
+   {
+    "id": "lr_es_ring",
+    "name": "Ring",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "add",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0.9,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.16000000000000003,
+       "v": 0.63,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.4,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "ring",
+      "p": {
+       "th": 0.07
+      }
+     },
+     "size": 380,
+     "x": 0,
+     "y": 0,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0.1,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.4,
+        "v": 1.15,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 1.0,
+     "rot": 0,
+     "color": [
+      255,
+      120,
+      70
+     ],
+     "glow": 0.6,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 1
+    },
+    "end": 0.42000000000000004
+   },
+   {
+    "id": "lr_es_dust",
+    "name": "Puff",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "normal",
+    "em": {
+     "y": 0,
+     "shape": "circle",
+     "sx": 40,
+     "sy": 20.0,
+     "dir": "out",
+     "speed": 360,
+     "speedRnd": 0.5,
+     "bursts": [
+      {
+       "t": 0,
+       "n": 20
+      }
+     ],
+     "seed": 42
+    },
+    "pt": {
+     "life": 0.7,
+     "lifeRnd": 0.3,
+     "sprite": {
+      "kind": "shape",
+      "id": "smoke",
+      "p": {}
+     },
+     "size": 70,
+     "sizeRnd": 0.4,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0.5
+       },
+       {
+        "t": 1,
+        "v": 1.4
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0.8
+       },
+       {
+        "t": 0.5,
+        "v": 0.48
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         205,
+         190,
+         135
+        ]
+       },
+       {
+        "t": 0.333,
+        "c": [
+         160,
+         150,
+         100
+        ]
+       },
+       {
+        "t": 0.667,
+        "c": [
+         115,
+         110,
+         70
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         70,
+         70,
+         45
+        ]
+       }
+      ]
+     },
+     "drag": 3.6,
+     "gravY": -30,
+     "spin": 50,
+     "squash": 1
+    },
+    "end": 0.05
+   }
+  ]
+ },
+ "tex": {}
+}

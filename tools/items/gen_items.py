@@ -147,48 +147,48 @@ A["lust_veil"] = dict(name="Temptation", kind="active", cooldown=10.0, targeting
 # --- items ----------------------------------------------------------------------------
 # (category, slug, name, price, stats, ability keys, hero)
 ITEMS = [
-    ("damage", "butcher_cleaver", "Butcher's Cleaver", 325, {"dmg": 45, "as%": 25}, ["butcher_cleaver"]),
-    ("damage", "spinner_needle", "Spinner's Needle", 325, {"as%": 60, "dmg": 25}, ["spinner_needle"]),
-    ("damage", "hangman_bow", "Hangman's Bow", 400, {"as%": 55, "dmg": 40}, ["hangman_bow"]),
-    ("damage", "executioner_gloves", "Executioner's Gloves", 500, {"dmg": 80, "crit": 25, "critx": 2.5}, ["executioner_gloves"]),
-    ("damage", "gravedigger_fang", "Gravedigger's Fang", 250, {"dmg": 60, "ls": 25}, []),
-    ("damage", "traitor_stiletto", "Traitor's Stiletto", 275, {"dmg": 45, "crit": 40, "critx": 2.0, "as%": 25}, []),
-    ("damage", "devourer_ring", "Devourer's Ring", 375, {"dmg": 70, "ls": 28, "as%": 25}, []),
-    ("damage", "censer_of_decay", "Censer of Decay", 325, {"as%": 60, "dmg": 45}, []),
-    ("damage", "cathedral_hammer", "Cathedral Mason's Hammer", 475, {"dmg": 110, "armor": 25, "hp": 400}, []),
-    ("tank", "ash_shroud", "Ash Shroud", 325, {"hp": 450, "armor": 12}, ["ash_shroud"]),
-    ("tank", "martyr_ribs", "Martyr's Ribs", 375, {"hp": 700, "regen": 8}, ["martyr_ribs"]),
-    ("tank", "shadow_monk_cloak", "Shadow Monk's Cloak", 325, {"dodge": 45, "ms%": 30, "hp": 250}, ["shadow_monk_cloak"]),
-    ("tank", "thorn_crown", "Crown of Thorns", 450, {"armor": 25, "hp": 700, "dmg": 35}, ["thorn_crown"]),
-    ("tank", "bone_bell", "Bone Bell", 200, {"hp": 500, "armor": 12, "regen": 6}, []),
-    ("tank", "plague_hound_hide", "Plague Hound Hide", 250, {"hp": 500, "armor": 20, "regen": 10}, []),
-    ("tank", "spiked_cuirassier", "Spiked Cuirassier", 375, {"armor": 35, "hp": 500, "dmg": 40}, []),
-    ("tank", "iron_maiden", "Iron Maiden", 500, {"armor": 40, "hp": 800, "regen": 10}, []),
-    ("tank", "boar_heart", "Boar's Heart", 425, {"hp": 1100, "regen": 20, "armor": 10}, []),
-    ("support", "lamp_of_penance", "Lamp of Penance", 275, {"hp": 250, "cdr": 35}, ["lamp_of_penance"]),
-    ("support", "beads_of_diligence", "Beads of Diligence", 250, {"cdr": 45, "dmg": 25, "hp": 250}, ["beads_of_diligence"]),
-    ("support", "canon_shackles", "Canon's Shackles", 350, {"dmg": 35, "cdr": 25}, ["canon_shackles"]),
-    ("support", "vial_of_tears", "Vial of Mother's Tears", 325, {"hp": 600, "regen": 15, "cdr": 25}, ["vial_of_tears"]),
-    ("support", "seal_of_oblivion", "Seal of Oblivion", 400, {"hp": 600, "cdr": 45, "regen": 15}, []),
-    ("support", "book_of_damned_names", "Book of Damned Names", 425, {"hp": 600, "cdr": 50, "dmg": 40}, []),
-    ("support", "crimson_mass_chalice", "Chalice of the Crimson Mass", 375, {"cdr": 60, "hp": 650, "ls": 25, "regen": 10}, []),
-    ("support", "plague_doctor_mask", "Plague Doctor's Mask", 450, {"hp": 900, "cdr": 55, "armor": 15, "regen": 20}, []),
-    ("support", "black_bile_flask", "Flask of Black Bile", 200, {"hp": 500, "regen": 20, "cdr": 35}, []),
-    ("command", "horn_of_besieged", "Horn of the Besieged", 350, {"hp": 350, "ms%": 25, "as%": 25}, ["horn_of_besieged"]),
-    ("command", "banner_of_fallen", "Banner of Fallen Companies", 475, {"hp": 400, "armor": 12, "dmg": 40}, ["banner_of_fallen"]),
-    ("command", "necromagister_skull", "Necromagister's Skull", 500, {"hp": 350, "dmg": 50, "cdr": 25}, ["necromagister_skull"]),
-    ("command", "bell_of_last_night", "Bell of the Last Night", 750, {"hp": 900, "armor": 30, "dmg": 50}, ["bell_of_last_night"]),
-    ("command", "rusted_talisman", "Rusted Talisman of Sorrow", 175, {"hp": 350, "armor": 10, "as%": 25}, []),
-    ("command", "recruiter_signet", "Recruiter's Signet", 325, {"dmg": 50, "hp": 450, "armor": 12}, []),
-    ("command", "executor_seal", "Executor's Seal", 350, {"hp": 450, "cdr": 35, "dmg": 40}, []),
-    ("command", "bone_shepherd_staff", "Bone Shepherd's Staff", 475, {"hp": 700, "cdr": 45, "dmg": 60}, []),
-    ("unique", "pride_crown", "Crown of Unbroken Majesty", 750, {"hp": 700, "dmg": 80, "armor": 15}, ["pride_crown"], "pride"),
-    ("unique", "envy_mask", "Mask of Stolen Joy", 700, {"hp": 450, "as%": 60, "dodge": 25}, ["envy_mask"], "envy"),
-    ("unique", "wrath_axe", "Crimson Axe of Fury", 725, {"dmg": 90, "ls": 25, "as%": 25}, ["wrath_axe"], "wrath"),
-    ("unique", "despair_chains", "Chains of Eternal Slumber", 700, {"hp": 900, "armor": 25, "cdr": 35}, ["despair_chains_aura", "despair_chains_sleep"], "despair"),
-    ("unique", "greed_idol", "Marauder's Golden Idol", 800, {"dmg": 70, "hp": 700, "armor": 15}, ["greed_idol"], "greed"),
-    ("unique", "gluttony_maw", "Insatiable Maw", 725, {"hp": 1200, "ls": 25, "regen": 15}, ["gluttony_maw"], "gluttony"),
-    ("unique", "lust_veil", "Scarlet Veil of Temptation", 700, {"as%": 70, "dodge": 40, "ms%": 25}, ["lust_veil"], "lust"),
+    ("damage", "butcher_cleaver", "Butcher's Cleaver", 210, {"dmg": 22, "as%": 12}, ["butcher_cleaver"]),
+    ("damage", "spinner_needle", "Spinner's Needle", 210, {"as%": 30, "dmg": 12}, ["spinner_needle"]),
+    ("damage", "hangman_bow", "Hangman's Bow", 260, {"as%": 27, "dmg": 20}, ["hangman_bow"]),
+    ("damage", "executioner_gloves", "Executioner's Gloves", 330, {"dmg": 40, "crit": 12, "critx": 1}, ["executioner_gloves"]),
+    ("damage", "gravedigger_fang", "Gravedigger's Fang", 160, {"dmg": 30, "ls": 12}, []),
+    ("damage", "traitor_stiletto", "Traitor's Stiletto", 180, {"dmg": 22, "crit": 20, "critx": 1, "as%": 12}, []),
+    ("damage", "devourer_ring", "Devourer's Ring", 250, {"dmg": 35, "ls": 14, "as%": 12}, []),
+    ("damage", "censer_of_decay", "Censer of Decay", 210, {"as%": 30, "dmg": 22}, []),
+    ("damage", "cathedral_hammer", "Cathedral Mason's Hammer", 310, {"dmg": 55, "armor": 12, "hp": 200}, []),
+    ("tank", "ash_shroud", "Ash Shroud", 210, {"hp": 225, "armor": 6}, ["ash_shroud"]),
+    ("tank", "martyr_ribs", "Martyr's Ribs", 250, {"hp": 350, "regen": 4}, ["martyr_ribs"]),
+    ("tank", "shadow_monk_cloak", "Shadow Monk's Cloak", 210, {"dodge": 22, "ms%": 15, "hp": 125}, ["shadow_monk_cloak"]),
+    ("tank", "thorn_crown", "Crown of Thorns", 300, {"armor": 12, "hp": 350, "dmg": 17}, ["thorn_crown"]),
+    ("tank", "bone_bell", "Bone Bell", 130, {"hp": 250, "armor": 6, "regen": 3}, []),
+    ("tank", "plague_hound_hide", "Plague Hound Hide", 160, {"hp": 250, "armor": 10, "regen": 5}, []),
+    ("tank", "spiked_cuirassier", "Spiked Cuirassier", 250, {"armor": 17, "hp": 250, "dmg": 20}, []),
+    ("tank", "iron_maiden", "Iron Maiden", 330, {"armor": 20, "hp": 400, "regen": 5}, []),
+    ("tank", "boar_heart", "Boar's Heart", 280, {"hp": 550, "regen": 10, "armor": 5}, []),
+    ("support", "lamp_of_penance", "Lamp of Penance", 180, {"hp": 125, "cdr": 17}, ["lamp_of_penance"]),
+    ("support", "beads_of_diligence", "Beads of Diligence", 160, {"cdr": 22, "dmg": 12, "hp": 125}, ["beads_of_diligence"]),
+    ("support", "canon_shackles", "Canon's Shackles", 230, {"dmg": 17, "cdr": 12}, ["canon_shackles"]),
+    ("support", "vial_of_tears", "Vial of Mother's Tears", 210, {"hp": 300, "regen": 7, "cdr": 12}, ["vial_of_tears"]),
+    ("support", "seal_of_oblivion", "Seal of Oblivion", 260, {"hp": 300, "cdr": 22, "regen": 7}, []),
+    ("support", "book_of_damned_names", "Book of Damned Names", 280, {"hp": 300, "cdr": 25, "dmg": 20}, []),
+    ("support", "crimson_mass_chalice", "Chalice of the Crimson Mass", 250, {"cdr": 30, "hp": 325, "ls": 12, "regen": 5}, []),
+    ("support", "plague_doctor_mask", "Plague Doctor's Mask", 300, {"hp": 450, "cdr": 27, "armor": 7, "regen": 10}, []),
+    ("support", "black_bile_flask", "Flask of Black Bile", 130, {"hp": 250, "regen": 10, "cdr": 17}, []),
+    ("command", "horn_of_besieged", "Horn of the Besieged", 230, {"hp": 175, "ms%": 12, "as%": 12}, ["horn_of_besieged"]),
+    ("command", "banner_of_fallen", "Banner of Fallen Companies", 310, {"hp": 200, "armor": 6, "dmg": 20}, ["banner_of_fallen"]),
+    ("command", "necromagister_skull", "Necromagister's Skull", 330, {"hp": 175, "dmg": 25, "cdr": 12}, ["necromagister_skull"]),
+    ("command", "bell_of_last_night", "Bell of the Last Night", 500, {"hp": 450, "armor": 15, "dmg": 25}, ["bell_of_last_night"]),
+    ("command", "rusted_talisman", "Rusted Talisman of Sorrow", 110, {"hp": 175, "armor": 5, "as%": 12}, []),
+    ("command", "recruiter_signet", "Recruiter's Signet", 210, {"dmg": 25, "hp": 225, "armor": 6}, []),
+    ("command", "executor_seal", "Executor's Seal", 230, {"hp": 225, "cdr": 17, "dmg": 20}, []),
+    ("command", "bone_shepherd_staff", "Bone Shepherd's Staff", 310, {"hp": 350, "cdr": 22, "dmg": 30}, []),
+    ("unique", "pride_crown", "Crown of Unbroken Majesty", 500, {"hp": 350, "dmg": 40, "armor": 7}, ["pride_crown"], "pride"),
+    ("unique", "envy_mask", "Mask of Stolen Joy", 460, {"hp": 225, "as%": 30, "dodge": 12}, ["envy_mask"], "envy"),
+    ("unique", "wrath_axe", "Crimson Axe of Fury", 480, {"dmg": 45, "ls": 12, "as%": 12}, ["wrath_axe"], "wrath"),
+    ("unique", "despair_chains", "Chains of Eternal Slumber", 460, {"hp": 450, "armor": 12, "cdr": 17}, ["despair_chains_aura", "despair_chains_sleep"], "despair"),
+    ("unique", "greed_idol", "Marauder's Golden Idol", 530, {"dmg": 35, "hp": 350, "armor": 7}, ["greed_idol"], "greed"),
+    ("unique", "gluttony_maw", "Insatiable Maw", 480, {"hp": 600, "ls": 12, "regen": 7}, ["gluttony_maw"], "gluttony"),
+    ("unique", "lust_veil", "Scarlet Veil of Temptation", 460, {"as%": 35, "dodge": 20, "ms%": 12}, ["lust_veil"], "lust"),
 ]
 
 ABILITY_ITEM_SLUGS = {key: entry[1] for entry in ITEMS for key in entry[5]}
@@ -416,5 +416,12 @@ def main():
     print("Wrote %d items and %d item abilities." % (len(ITEMS), len(used)))
 
 
+def apply_flavor():
+    """Item/ability display names and flavour come from tools/items/flavor_text.json."""
+    import runpy
+    runpy.run_path(os.path.join(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")), "tools", "items", "apply_flavor.py"), run_name="__main__")
+
+
 if __name__ == "__main__":
     main()
+    apply_flavor()

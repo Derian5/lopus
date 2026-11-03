@@ -42,8 +42,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.envy_post_combat_xp"
-display_name = "Lessons in Longing"
-description = "After a battle Envy fought in, every participating Hero and surviving Soldier gains [xp]+{e0.bonus_percent}% experience[/xp]."
+display_name = "Tome of Spiteful Experience"
+description = "After a battle Envy fought in, every participating Hero and surviving Soldier gains [xp]+{e0.bonus_percent}% experience[/xp].
+[lore]Envy watched everyone level up. Now everyone levels up out of spite.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 350.0
+value = 175.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "movement_speed"
 operation = 2
-value = 25.0
+value = 12.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "attack_speed"
 operation = 2
-value = 25.0
+value = 12.0
 
 [resource]
 script = ExtResource("1")
@@ -28,9 +28,9 @@ icon = ExtResource("2")
 category = 3
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([&"ability.item_horn_of_besieged"])
-price = 350
-sell_price = 175
+price = 230
+sell_price = 115
 id = &"item.horn_of_besieged"
-display_name = "Horn of the Besieged"
-description = "A token that makes the whole army fight harder."
+display_name = "Horn of the Last Keep"
+description = "Blown when the gate breaks. Somewhere a steward is shouting that the stockpile is empty."
 tags = Array[StringName]([&"item", &"hero", &"command"])

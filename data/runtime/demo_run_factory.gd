@@ -37,12 +37,8 @@ static func create_starting_run(seed := 1, selected_hero_ids: Array[StringName] 
 		soldier.unique_id = "soldier-%02d" % index
 		SoldierNameGenerator.assign_name(soldier, "Militia", run.run_seed, run.soldiers)
 		run.soldiers.append(soldier)
-	var generated := MarketGenerator.generate_offers(run, _registry(), run.market_rng, run.market.next_offer_serial)
-	if generated.ok:
-		for offer in generated.offers:
-			run.market.offers.append(offer)
-		run.market.next_offer_serial = generated.next_offer_serial
-	else:
+	var generated := MarketService.begin_visit(run, _registry())
+	if not generated.ok:
 		push_error(generated.error)
 	run.available_encounter_ids = [FIRST_ENCOUNTER_ID]
 	var encounter_result := EncounterService.select_encounter(run, FIRST_ENCOUNTER_ID)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b8ihwtri18wmf" path="res://content/definitions/job_definition.gd" id="1"]
 [ext_resource type="Script" uid="uid://bnuunit56pw5x" path="res://content/definitions/stat_block.gd" id="2"]
+[ext_resource type="Texture2D" path="res://graphics/ui/jobs/summoner.png" id="job_icon"]
 
 [sub_resource type="Resource" id="Modifiers"]
 script = ExtResource("2")
@@ -13,6 +14,7 @@ attack_range = 320.0
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("job_icon")
 stat_modifiers = SubResource("Modifiers")
 attack_type = &"ranged"
 attack_definition_id = &"attack.basic_ranged"
@@ -22,7 +24,7 @@ available_ability_ids = Array[StringName]([&"ability.summoner_professionalism_me
 restriction_tags = Array[StringName]([&"soldier"])
 capacity_price = 130
 unlock_price = 220
-placeholder_color = Color(0.44, 0.62, 0.38, 1)
+placeholder_color = Color(0.251, 0.808, 0.722, 1)
 id = &"job.summoner"
 display_name = "Summoner"
 description = "A backline profession with an innate ability that calls temporary fighters."

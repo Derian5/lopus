@@ -27,14 +27,32 @@ extends Control
 	set(value):
 		horizon = value
 		queue_redraw()
+## Shows the blurred, darkened battlefield video with embers (BattlefieldBackdrop)
+## under the vignette instead of the slate gradient and the arcane circle.
+@export var battlefield := false:
+	set(value):
+		battlefield = value
+		queue_redraw()
+
+var battlefield_view: Control
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
+	if battlefield and not Engine.is_editor_hint():
+		battlefield_view = BattlefieldBackdrop.new()
+		battlefield_view.name = "BattlefieldView"
+		battlefield_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+		# Drawn behind this node's own vignette.
+		battlefield_view.show_behind_parent = true
+		add_child(battlefield_view)
 
 
 func _draw() -> void:
+	if battlefield:
+		_draw_vignette(1.3)
+		return
 	var bands := 24
 	for index in bands:
 		var t := float(index) / float(bands - 1)
@@ -73,9 +91,12 @@ func _draw() -> void:
 		_draw_node(Vector2(size.x * 0.02, y), line)
 		_draw_node(Vector2(size.x * 0.98, y), line)
 
-	# Vignette.
+	_draw_vignette(1.0)
+
+
+func _draw_vignette(strength: float) -> void:
 	for step in 8:
-		var shade := Color(0, 0, 0, 0.05 + step * 0.012)
+		var shade := Color(0, 0, 0, (0.05 + step * 0.012) * strength)
 		var inset := step * size.y * 0.018
 		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, inset)), shade)
 		draw_rect(Rect2(Vector2(0.0, size.y - inset), Vector2(size.x, inset)), shade)

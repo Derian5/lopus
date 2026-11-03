@@ -28,6 +28,7 @@ static func describe(data: Dictionary, registry: Node) -> Dictionary:
 		if job != null:
 			info.glyph = job.display_name.left(1).to_upper()
 			info.color = job.placeholder_color
+			info.icon = job.icon
 			return info
 	var definition = registry.get_definition(definition_id, false)
 	if definition is EnemyDefinition:
@@ -51,6 +52,11 @@ static func draw_badge(canvas: CanvasItem, rect: Rect2, info: Dictionary, dead: 
 		return
 	canvas.draw_circle(center, radius, Color(0.07, 0.05, 0.035, 0.95))
 	canvas.draw_arc(center, radius - 1.0, 0.0, TAU, 32, color, 2.0, true)
+	var icon = info.get("icon")
+	if icon is Texture2D:
+		var icon_size := Vector2.ONE * radius * 1.35
+		canvas.draw_texture_rect(icon, Rect2(center - icon_size * 0.5, icon_size), false)
+		return
 	var size := int(radius * 1.1)
 	canvas.draw_string(font, center + Vector2(-radius, size * 0.36), String(info.glyph), HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, size, color.lightened(0.45))
 

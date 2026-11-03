@@ -1,0 +1,574 @@
+{
+  "version": 1,
+  "source": "Game_Balance_Designer.xlsx",
+  "clarifications": [
+    "Русский основной текст важнее оставшейся строки Параметры.",
+    "Последний рывок: до конца боя, без призывов, не складывается сам с собой.",
+    "Бессмертие: достигавший 0 HP погибает в конце эффекта, даже после лечения.",
+    "Рог: КД 12 с; щиты Рога и Кадила до поглощения; броня Цепи 3 с; взрыв Щита — 160 px.",
+    "Стоимость продажи новых Job-предметов следует существующему правилу 50% цены покупки."
+  ],
+  "items": [
+    {
+      "concept_id": "concept.archer.clay_tipped_quiver",
+      "id": "item.job_archer_clay_tipped_quiver",
+      "ability_id": "ability.item_job_archer_clay_tipped_quiver",
+      "job_id": "job.archer",
+      "slug": "clay_tipped_quiver",
+      "name": "Колчан глиняных наконечников",
+      "price": 460,
+      "stats": {
+        "damage": 10.0,
+        "attack_speed_percent": 10.0
+      },
+      "ability_name": "Рассыпной наконечник",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "basic_splash",
+      "parameters": {
+        "radius": 60,
+        "percent": 35
+      },
+      "description_template": "Стрелы наносят основной цели обычный урон, а остальным врагам вокруг неё — [dmg]{e0.parameters.percent}% урона атаки[/dmg]. Осколки не запускают эффекты обычных атак.",
+      "designer_prose": "Рассыпной наконечник — Пассивная\nРадиус: 60 px\nЕсли возле цели есть другие враги, стрела наносит основной цели обычный урон, остальным в радиусе 60 px — по 35% урона атаки. Осколки не запускают эффекты обычных атак.\nПараметры: Основная цель: урон атаки: 100 %; Вторичные цели: урон атаки: 35 %; Радиус: 60 px.",
+      "icon": "res://graphics/ui/item_icons/job_items/archer/clay_tipped_quiver.png"
+    },
+    {
+      "concept_id": "concept.archer.grave_watchers_lens",
+      "id": "item.job_archer_grave_watchers_lens",
+      "ability_id": "ability.item_job_archer_grave_watchers_lens",
+      "job_id": "job.archer",
+      "slug": "grave_watchers_lens",
+      "name": "Линза могильного сторожа",
+      "price": 420,
+      "stats": {
+        "crit_chance": 20.0
+      },
+      "ability_name": "Найти щель",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "basic_penetration",
+      "parameters": {
+        "percent": 50
+      },
+      "description_template": "Обычные атаки [dmg]игнорируют {e0.parameters.percent}% брони цели[/dmg].",
+      "designer_prose": "Найти щель — Пассивная\nОбычная атака по цели игнорирует 50% её брони.\nПараметры: armor ignored percent: 50 %.",
+      "icon": "res://graphics/ui/item_icons/job_items/archer/grave_watchers_lens.png"
+    },
+    {
+      "concept_id": "concept.archer.marsh_tracker_bandolier",
+      "id": "item.job_archer_marsh_tracker_bandolier",
+      "ability_id": "ability.item_job_archer_marsh_tracker_bandolier",
+      "job_id": "job.archer",
+      "slug": "marsh_tracker_bandolier",
+      "name": "Перевязь болотного следопыта",
+      "price": 400,
+      "stats": {
+        "max_hp_percent": 20.0,
+        "lifesteal": 15.0
+      },
+      "ability_name": "Запутывающий выстрел",
+      "kind": "active",
+      "cooldown": 18,
+      "mechanic": "root_retreat",
+      "parameters": {
+        "radius": 90,
+        "root_duration": 0.6,
+        "retreat_distance": 50
+      },
+      "description_template": "Когда враг подходит близко, [cc]обездвиживает его на {e0.parameters.root_duration}s[/cc] и [buff]отступает на {e0.parameters.retreat_distance} px[/buff] в безопасном направлении.",
+      "designer_prose": "Запутывающий выстрел — Активная\nКД: 18 с (личный) · Дальность / поиск цели: 90 px\nКогда враг подходит ближе 90 px, лучник обездвиживает его на 0,6 с и отступает на 50 px в безопасном направлении. Личный КД 18 с.\nПараметры: trigger distance px: 90 px; root duration s: 0.6 доля; retreat distance px: 50 px.",
+      "icon": "res://graphics/ui/item_icons/job_items/archer/marsh_tracker_bandolier.png"
+    },
+    {
+      "concept_id": "concept.archer.raven_bone_arrows",
+      "id": "item.job_archer_raven_bone_arrows",
+      "ability_id": "ability.item_job_archer_raven_bone_arrows",
+      "job_id": "job.archer",
+      "slug": "raven_bone_arrows",
+      "name": "Стрелы из вороньей кости",
+      "price": 380,
+      "stats": {
+        "damage": 6.0,
+        "attack_range": 60.0
+      },
+      "ability_name": "Добить выживших",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "execute_bonus",
+      "parameters": {
+        "threshold": 0.3,
+        "percent": 30
+      },
+      "description_template": "Обычные атаки наносят [dmg]на {e0.parameters.percent}% больше урона[/dmg] противникам ниже {e0.parameters.threshold:pct}% HP.",
+      "designer_prose": "Добить выживших — Пассивная\nОбычные атаки наносят на 30% больше урона противникам с менее чем 30% HP.\nПараметры: target health threshold percent: 30 %; basic attack bonus percent: 30 %.",
+      "icon": "res://graphics/ui/item_icons/job_items/archer/raven_bone_arrows.png"
+    },
+    {
+      "concept_id": "concept.militia.harvest_hook_spear",
+      "id": "item.job_militia_harvest_hook_spear",
+      "ability_id": "ability.item_job_militia_harvest_hook_spear",
+      "job_id": "job.militia",
+      "slug": "harvest_hook_spear",
+      "name": "Копьё с жатвенным крюком",
+      "price": 300,
+      "stats": {
+        "attack_speed_percent": 18.0
+      },
+      "ability_name": "Стоять",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "nth_hit_stun",
+      "parameters": {
+        "hits": 4,
+        "stun": 1
+      },
+      "description_template": "Каждая {e0.parameters.hits}-я обычная атака [cc]оглушает на {e0.parameters.stun}s[/cc]. Счётчик индивидуальный.",
+      "designer_prose": "Стоять — Пассивная\nКаждая четвёртая обычная атака владельца станит цель на 1с. Счётчик атак индивидуальный; замедления не складываются, только обновляются.\nПараметры: Требуется ударов: 4; stun duration s: 1.5 доля.",
+      "icon": "res://graphics/ui/item_icons/job_items/militia/harvest_hook_spear.png"
+    },
+    {
+      "concept_id": "concept.militia.field_kettle",
+      "id": "item.job_militia_field_kettle",
+      "ability_id": "ability.item_job_militia_field_kettle",
+      "job_id": "job.militia",
+      "slug": "field_kettle",
+      "name": "Полевой котелок",
+      "price": 340,
+      "stats": {
+        "damage": 6.0
+      },
+      "ability_name": "Последний рывок",
+      "kind": "active",
+      "cooldown": 22,
+      "mechanic": "last_rush",
+      "parameters": {
+        "threshold": 0.35,
+        "base_percent": 12,
+        "per_death_percent": 7
+      },
+      "description_template": "Ниже {e0.parameters.threshold:pct}% HP получает [buff]+{e0.parameters.base_percent}% урона и ещё +{e0.parameters.per_death_percent}% за каждого погибшего союзного героя или солдата[/buff] до конца боя. Повторное применение обновляет величину, не складывая усиление. Призывы не учитываются.",
+      "designer_prose": "Последний рывок — Активная\nКД: 22 с (личный)\nПри падении здоровья ниже 35% владелец получает +12% к атаке и +7% за каждого погибшего союзника. Личный КД 22 с.",
+      "icon": "res://graphics/ui/item_icons/job_items/militia/field_kettle.png"
+    },
+    {
+      "concept_id": "concept.militia.village_elders_horn",
+      "id": "item.job_militia_village_elders_horn",
+      "ability_id": "ability.item_job_militia_village_elders_horn",
+      "job_id": "job.militia",
+      "slug": "village_elders_horn",
+      "name": "Рог сельского старосты",
+      "price": 360,
+      "stats": {
+        "max_hp": 80.0
+      },
+      "ability_name": "Стоять вместе!",
+      "kind": "active",
+      "cooldown": 12,
+      "mechanic": "ally_shield",
+      "parameters": {
+        "radius": 150,
+        "per_ally_percent": 10
+      },
+      "description_template": "Получает [shield]щит {e0.parameters.per_ally_percent}% своего максимального HP за каждого другого союзного ополченца[/shield]. Щит действует до поглощения; повторное применение не складывает одноимённые щиты.",
+      "designer_prose": "Стоять вместе! — Активная\nКД: 10 с (личный)\nПолучает 10% щита от макс ХП за каждого союзного ополченца в радиусе 150px Перезарядка 12 секунд.",
+      "icon": "res://graphics/ui/item_icons/job_items/militia/village_elders_horn.png"
+    },
+    {
+      "concept_id": "concept.militia.village_watch_gambeson",
+      "id": "item.job_militia_village_watch_gambeson",
+      "ability_id": "ability.item_job_militia_village_watch_gambeson",
+      "job_id": "job.militia",
+      "slug": "village_watch_gambeson",
+      "name": "Стёганка деревенского дозорного",
+      "price": 320,
+      "stats": {
+        "armor": 15.0,
+        "hp_regen": 3.0
+      },
+      "ability_name": "Чужое плечо",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "nearby_basic_reduction",
+      "parameters": {
+        "radius": 140,
+        "per_ally_percent": 8
+      },
+      "description_template": "Получает [shield]на {e0.parameters.per_ally_percent}% меньше урона обычных атак за каждого другого союзного ополченца рядом[/shield]. Урон способностей не уменьшается.",
+      "designer_prose": "Чужое плечо — Пассивная\nПока в радиусе 140 px есть другой ополченец, владелец получает на 8% меньше урона от обычных атак. Число соседей увеличивает бонус. Урон способностей не уменьшается.\nПараметры: ally radius px: 140 px; basic attack damage reduction percent: 8 %; required other militia: 1.",
+      "icon": "res://graphics/ui/item_icons/job_items/militia/village_watch_gambeson.png"
+    },
+    {
+      "concept_id": "concept.priest.iron_oath_gospel",
+      "id": "item.job_priest_iron_oath_gospel",
+      "ability_id": "ability.item_job_priest_iron_oath_gospel",
+      "job_id": "job.priest",
+      "slug": "iron_oath_gospel",
+      "name": "Евангелие железного обета",
+      "price": 480,
+      "stats": {
+        "max_hp": 50.0,
+        "cooldown_reduction": 12.0
+      },
+      "ability_name": "Разделённое благословение",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "heal_echo",
+      "parameters": {
+        "radius": 160,
+        "percent": 50
+      },
+      "description_template": "Каждое эффективное лечение дополнительно [heal]исцеляет другого раненого союзника на {e0.parameters.percent}% восстановленного HP[/heal]. Дополнительное исцеление не запускает новую цепочку.",
+      "designer_prose": "Разделённое благословение — Пассивная\nКаждое лечение, дополнительно исцеляет другого раненого союзника в радиусе 160 px от основной цели на 50% величины этого лечения. Счётчик индивидуальный.\nПараметры: effective heals required: 4; secondary radius px: 160 px; secondary healing percent: 35 %.",
+      "icon": "res://graphics/ui/item_icons/job_items/priest/iron_oath_gospel.png"
+    },
+    {
+      "concept_id": "concept.priest.quiet_prayer_censer",
+      "id": "item.job_priest_quiet_prayer_censer",
+      "ability_id": "ability.item_job_priest_quiet_prayer_censer",
+      "job_id": "job.priest",
+      "slug": "quiet_prayer_censer",
+      "name": "Кадило тихой молитвы",
+      "price": 440,
+      "stats": {
+        "max_hp": 130.0
+      },
+      "ability_name": "Молитва не пропадает",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "overheal_shield",
+      "parameters": {
+        "percent": 100
+      },
+      "description_template": "[shield]{e0.parameters.percent}% избыточного лечения превращается в щит[/shield]. Щит без ограничения величины, складывается от разных жрецов и действует до поглощения.",
+      "designer_prose": "Молитва не пропадает — Пассивная\n100% избыточного лечения превращается в щит. Щит от этого предмета неограничен и складывается от нескольких жрецов.\nПараметры: overheal to shield percent: 15 %; shield duration s: 4 доля; shield cap target max hp percent: 6 %.",
+      "icon": "res://graphics/ui/item_icons/job_items/priest/quiet_prayer_censer.png"
+    },
+    {
+      "concept_id": "concept.priest.last_confession_seal",
+      "id": "item.job_priest_last_confession_seal",
+      "ability_id": "ability.item_job_priest_last_confession_seal",
+      "job_id": "job.priest",
+      "slug": "last_confession_seal",
+      "name": "Печать последней исповеди",
+      "price": 520,
+      "stats": {
+        "armor": 5.0,
+        "cooldown_reduction": 16.0
+      },
+      "ability_name": "Ещё не твой час",
+      "kind": "active",
+      "cooldown": 24,
+      "mechanic": "deferred_death",
+      "parameters": {
+        "radius": 280,
+        "threshold": 0.25,
+        "duration": 10
+      },
+      "description_template": "Союзник ниже {e0.parameters.threshold:pct}% HP получает [buff]бессмертие на {e0.parameters.duration}s[/buff]. Достигнув 0 HP, продолжает сражаться, но по окончании эффекта погибает, даже если был вылечен. Если 0 HP не достигал — выживает.",
+      "designer_prose": "Ещё не твой час — Активная\nКД: 24 с (личный) · Радиус: 280 px\nСоюзник в радиусе 280 px с менее чем 25% HP получает эффект бессмертия на 10 секунд. При достижении 0% здоровья он всё равно продолжает сражаться, а после умирает. Личный КД 24 с.\nПараметры: Радиус: 280 px; target health threshold percent: 25 %; shield flat: 45; shield target max hp percent: 4 %; shield duration s: 3 доля.",
+      "icon": "res://graphics/ui/item_icons/job_items/priest/last_confession_seal.png"
+    },
+    {
+      "concept_id": "concept.priest.consecrated_oil_flask",
+      "id": "item.job_priest_consecrated_oil_flask",
+      "ability_id": "ability.item_job_priest_consecrated_oil_flask",
+      "job_id": "job.priest",
+      "slug": "consecrated_oil_flask",
+      "name": "Фляга освящённого масла",
+      "price": 400,
+      "stats": {
+        "damage": 8.0
+      },
+      "ability_name": "Переквалификация",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "healing_damage",
+      "parameters": {
+        "percent": 50
+      },
+      "description_template": "[dmg]{e0.parameters.percent}% эффективного лечения наносится уроном ближайшему к исцелённому союзнику врагу[/dmg]. Этот урон не запускает вампиризм.",
+      "designer_prose": "Переквалификация — Пассивная\n50% лечения наносит урон ближайшему к исцелившимуся врагу. ",
+      "icon": "res://graphics/ui/item_icons/job_items/priest/consecrated_oil_flask.png"
+    },
+    {
+      "concept_id": "concept.shieldbearer.rooted_greaves",
+      "id": "item.job_shieldbearer_rooted_greaves",
+      "ability_id": "ability.item_job_shieldbearer_rooted_greaves",
+      "job_id": "job.shieldbearer",
+      "slug": "rooted_greaves",
+      "name": "Наголенники вросшего в землю",
+      "price": 420,
+      "stats": {
+        "armor": 8.0,
+        "max_hp": 80.0
+      },
+      "ability_name": "Не сдвинуть",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "knockback_resistance",
+      "parameters": {
+        "percent": 80
+      },
+      "description_template": "[buff]Отбрасывание владельца уменьшается на {e0.parameters.percent}%[/buff].",
+      "designer_prose": "Не сдвинуть — Пассивная\nОтбрасывание владельца уменьшается на 80%.",
+      "icon": "res://graphics/ui/item_icons/job_items/shieldbearer/rooted_greaves.png"
+    },
+    {
+      "concept_id": "concept.shieldbearer.funeral_watch_lantern",
+      "id": "item.job_shieldbearer_funeral_watch_lantern",
+      "ability_id": "ability.item_job_shieldbearer_funeral_watch_lantern",
+      "job_id": "job.shieldbearer",
+      "slug": "funeral_watch_lantern",
+      "name": "Фонарь погребальной стражи",
+      "price": 500,
+      "stats": {
+        "max_hp": 150.0,
+        "hp_regen": 5.0
+      },
+      "ability_name": "Под мой щит",
+      "kind": "active",
+      "cooldown": 5,
+      "mechanic": "armor_blessing",
+      "parameters": {
+        "armor": 10,
+        "duration": 15
+      },
+      "description_template": "Увеличивает [buff]броню союзного щитоносца на {e0.parameters.armor} на {e0.parameters.duration}s[/buff]. Число стаков не ограничено; каждый стак имеет собственную длительность.",
+      "designer_prose": "Под мой щит — Активная\nУвеличивает броню союзного щитоносца на 10. Длительность 15 секунд. Перезарядка 5 секунд. Количество стаков не ограничено",
+      "icon": "res://graphics/ui/item_icons/job_items/shieldbearer/funeral_watch_lantern.png"
+    },
+    {
+      "concept_id": "concept.shieldbearer.last_redoubt_chain",
+      "id": "item.job_shieldbearer_last_redoubt_chain",
+      "ability_id": "ability.item_job_shieldbearer_last_redoubt_chain",
+      "job_id": "job.shieldbearer",
+      "slug": "last_redoubt_chain",
+      "name": "Цепь последнего редута",
+      "price": 480,
+      "stats": {
+        "armor": 10.0
+      },
+      "ability_name": "Смотри на меня",
+      "kind": "active",
+      "cooldown": 18,
+      "mechanic": "taunt_armor",
+      "parameters": {
+        "radius": 130,
+        "duration": 3,
+        "armor": 50
+      },
+      "description_template": "[cc]Провоцирует одного врага, атакующего другого союзника, на {e0.parameters.duration}s[/cc] и получает [buff]+{e0.parameters.armor} брони на это время[/buff]. Уже начатые удары врага не перенаправляются.",
+      "designer_prose": "Смотри на меня — Активная\nКД: 18 с (личный) · Радиус: 130 px\nВладелец провоцирует одного врага в радиусе 130 px, который атакует другого союзника, на 3 с и увеличивает свою броню на 50. Уже начатый удар врага завершается по прежней цели. Личный КД 18 с.\nПараметры: Радиус: 130 px; Максимум целей: 1; taunt duration s: 1.5 доля.",
+      "icon": "res://graphics/ui/item_icons/job_items/shieldbearer/last_redoubt_chain.png"
+    },
+    {
+      "concept_id": "concept.shieldbearer.city_gate_shield",
+      "id": "item.job_shieldbearer_city_gate_shield",
+      "ability_id": "ability.item_job_shieldbearer_city_gate_shield",
+      "job_id": "job.shieldbearer",
+      "slug": "city_gate_shield",
+      "name": "Щит городских ворот",
+      "price": 440,
+      "stats": {
+        "damage": 7.0
+      },
+      "ability_name": "Принять натиск",
+      "kind": "passive",
+      "cooldown": 8,
+      "mechanic": "recent_damage_burst",
+      "parameters": {
+        "radius": 160,
+        "window": 8,
+        "percent": 30
+      },
+      "description_template": "Раз в {cd}s наносит окружающим врагам [dmg]{e0.parameters.percent}% фактически потерянного HP за последние {e0.parameters.window}s[/dmg]. Поглощённый щитами урон не учитывается.",
+      "designer_prose": "Принять натиск — Пассивная\nКД: 8 с (личный)\nРаз в 8 секунд наносит всем окружающим врагам 30% от нанесённого ему урона за последние 8 секунд\nПараметры: basic attack damage reduction percent: 20 %.",
+      "icon": "res://graphics/ui/item_icons/job_items/shieldbearer/city_gate_shield.png"
+    },
+    {
+      "concept_id": "concept.summoner.closed_circle_chalk",
+      "id": "item.job_summoner_closed_circle_chalk",
+      "ability_id": "ability.item_job_summoner_closed_circle_chalk",
+      "job_id": "job.summoner",
+      "slug": "closed_circle_chalk",
+      "name": "Мел замкнутого круга",
+      "price": 460,
+      "stats": {
+        "max_hp": 60.0,
+        "cooldown_reduction": 8.0
+      },
+      "ability_name": "Прочный сосуд",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "summon_vitality",
+      "parameters": {
+        "percent": 20
+      },
+      "description_template": "Собственные призывы получают [buff]+{e0.parameters.percent}% максимального HP[/buff]. При слиянии бонус сохраняется один раз, а не применяется заново к уже усиленной сумме.",
+      "designer_prose": "Прочный сосуд — Пассивная\nСобственные призывы владельца получают +20% максимального HP. После слияния итоговое существо получает бонус один раз; он не суммируется за участников.\nПараметры: summon max hp bonus percent: 8 %; merge bonus applications: 1.",
+      "icon": "res://graphics/ui/item_icons/job_items/summoner/closed_circle_chalk.png"
+    },
+    {
+      "concept_id": "concept.summoner.hungry_pact_ring",
+      "id": "item.job_summoner_hungry_pact_ring",
+      "ability_id": "ability.item_job_summoner_hungry_pact_ring",
+      "job_id": "job.summoner",
+      "slug": "hungry_pact_ring",
+      "name": "Перстень голодного договора",
+      "price": 420,
+      "stats": {
+        "armor": 4.0,
+        "max_hp": 80.0
+      },
+      "ability_name": "Вернуть залог",
+      "kind": "passive",
+      "cooldown": 3,
+      "mechanic": "summon_death_heal",
+      "parameters": {
+        "percent": 16
+      },
+      "description_template": "Гибель собственного призванного существа [heal]восстанавливает {e0.parameters.percent}% максимального HP владельца[/heal]. Слияние, разделение и окончание срока призыва не запускают лечение.",
+      "designer_prose": "Вернуть залог — Пассивная\nКД: 3 с (личный)\nГибель собственного призванного существа восстанавливает владельцу 16% его максимального HP. Личный КД лечения 3 с. Слияние и окончание срока призыва не запускают эффект.\nПараметры: heal source max hp percent: 3 %.",
+      "icon": "res://graphics/ui/item_icons/job_items/summoner/hungry_pact_ring.png"
+    },
+    {
+      "concept_id": "concept.summoner.marrow_whistle",
+      "id": "item.job_summoner_marrow_whistle",
+      "ability_id": "ability.item_job_summoner_marrow_whistle",
+      "job_id": "job.summoner",
+      "slug": "marrow_whistle",
+      "name": "Свисток из костного мозга",
+      "price": 540,
+      "stats": {
+        "max_hp": 50.0,
+        "cooldown_reduction": 8.0
+      },
+      "ability_name": "Двойной зов",
+      "kind": "active",
+      "cooldown": 16,
+      "mechanic": "double_summon",
+      "parameters": {
+        "count": 2,
+        "power_percent": 130
+      },
+      "description_template": "Следующий призыв создаёт [summon]{e0.parameters.count} существ, каждое со {e0.parameters.power_percent}% обычного HP и урона[/summon]. Требуются два свободных места. Слияние использует фактические усиленные характеристики.",
+      "designer_prose": "Двойной зов — Активная\nКД: 16 с (личный)\nСледующий призыв владельца создаёт двух существ вместо одного, каждое с 130% обычного HP и урона. Нужны два свободных места в его лимите. При слиянии учитываются фактические характеристики усиленных существ. Личный КД 16 с.\nПараметры: summons created: 2; summon hp percent: 60 %; summon damage percent: 60 %; required free slots: 2.",
+      "icon": "res://graphics/ui/item_icons/job_items/summoner/marrow_whistle.png"
+    },
+    {
+      "concept_id": "concept.summoner.otherworldly_beast_bridle",
+      "id": "item.job_summoner_otherworldly_beast_bridle",
+      "ability_id": "ability.item_job_summoner_otherworldly_beast_bridle",
+      "job_id": "job.summoner",
+      "slug": "otherworldly_beast_bridle",
+      "name": "Узда потустороннего зверя",
+      "price": 520,
+      "stats": {
+        "attack_speed_percent": 20.0
+      },
+      "ability_name": "Исполнить договор",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "summon_siphon",
+      "parameters": {
+        "percent": 15
+      },
+      "description_template": "Получает [buff]{e0.parameters.percent}% максимального HP и урона каждого собственного живого призыва[/buff]. Временно поглощённые слиянием существа отдельно не учитываются.",
+      "designer_prose": "Исполнить договор — Пассивная\nПолучает 15% ХП и урона от каждого собственного призванного существа",
+      "icon": "res://graphics/ui/item_icons/job_items/summoner/otherworldly_beast_bridle.png"
+    },
+    {
+      "concept_id": "concept.warrior.executioners_serrated_cleaver",
+      "id": "item.job_warrior_executioners_serrated_cleaver",
+      "ability_id": "ability.item_job_warrior_executioners_serrated_cleaver",
+      "job_id": "job.warrior",
+      "slug": "executioners_serrated_cleaver",
+      "name": "Зубчатый тесак палача",
+      "price": 420,
+      "stats": {
+        "attack_speed_percent": 15.0
+      },
+      "ability_name": "Рваная рана",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "bleed_on_hit",
+      "parameters": {
+        "damage": 4,
+        "duration": 4
+      },
+      "description_template": "Каждая обычная атака накладывает [dmg]кровотечение: {e0.parameters.damage} урона/с на {e0.parameters.duration}s[/dmg]. Число стаков не ограничено; каждый стак истекает отдельно.",
+      "designer_prose": "Рваная рана — Пассивная\nКаждая обычная атака накладывает кровотечение: 4 урона/с на 4 с. На цели может быть неограниченное количество стаков.",
+      "icon": "res://graphics/ui/item_icons/job_items/warrior/executioners_serrated_cleaver.png"
+    },
+    {
+      "concept_id": "concept.warrior.judicial_duel_gauntlet",
+      "id": "item.job_warrior_judicial_duel_gauntlet",
+      "ability_id": "ability.item_job_warrior_judicial_duel_gauntlet",
+      "job_id": "job.warrior",
+      "slug": "judicial_duel_gauntlet",
+      "name": "Перчатка судебного поединка",
+      "price": 400,
+      "stats": {
+        "crit_chance": 20.0
+      },
+      "ability_name": "Первый выпад",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "first_target_strike",
+      "parameters": {
+        "percent": 250
+      },
+      "description_template": "Первая успешная обычная атака по каждому новому противнику наносит [dmg]{e0.parameters.percent}% обычного урона[/dmg]. Критический множитель применяется поверх этого усиления.",
+      "designer_prose": "Первый выпад — Пассивная\nПервая обычная атака по новому противнику наносит 250% обычного урона. При крите урон перемножается\nПараметры: attack damage percent: 125 %.",
+      "icon": "res://graphics/ui/item_icons/job_items/warrior/judicial_duel_gauntlet.png"
+    },
+    {
+      "concept_id": "concept.warrior.penitents_harness",
+      "id": "item.job_warrior_penitents_harness",
+      "ability_id": "ability.item_job_warrior_penitents_harness",
+      "job_id": "job.warrior",
+      "slug": "penitents_harness",
+      "name": "Портупея штрафника",
+      "price": 440,
+      "stats": {
+        "damage": 10.0
+      },
+      "ability_name": "Нечего терять",
+      "kind": "active",
+      "cooldown": 24,
+      "mechanic": "low_hp_fury",
+      "parameters": {
+        "threshold": 0.4,
+        "speed_percent": 25,
+        "crit_percent": 25,
+        "duration": 5
+      },
+      "description_template": "Ниже {e0.parameters.threshold:pct}% HP получает [buff]+{e0.parameters.speed_percent}% скорости атаки и +{e0.parameters.crit_percent}% шанса крита на {e0.parameters.duration}s[/buff].",
+      "designer_prose": "Нечего терять — Активная\nКД: 24 с (личный)\nПри падении здоровья ниже 40% владелец получает +25% скорости атаки на 5 с и +25% шанса крита. Только личное усиление. Личный КД 24 с.\nПараметры: Порог HP: 40 %; Бонус скорости атаки: 25 %; Длительность: 5 доля.",
+      "icon": "res://graphics/ui/item_icons/job_items/warrior/penitents_harness.png"
+    },
+    {
+      "concept_id": "concept.warrior.grave_regiment_axe",
+      "id": "item.job_warrior_grave_regiment_axe",
+      "ability_id": "ability.item_job_warrior_grave_regiment_axe",
+      "job_id": "job.warrior",
+      "slug": "grave_regiment_axe",
+      "name": "Секира могильного полка",
+      "price": 480,
+      "stats": {
+        "max_hp": 250.0
+      },
+      "ability_name": "Переквалификация",
+      "kind": "passive",
+      "cooldown": 0,
+      "mechanic": "damage_to_armor",
+      "parameters": {
+        "percent": 50
+      },
+      "description_template": "Получает [buff]броню в размере {e0.parameters.percent}% своего текущего урона атаки[/buff].",
+      "designer_prose": "Переквалификация — Пассивная\nДобавляет к броне 50% значений урона",
+      "icon": "res://graphics/ui/item_icons/job_items/warrior/grave_regiment_axe.png"
+    }
+  ]
+}

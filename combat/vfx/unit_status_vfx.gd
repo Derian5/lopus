@@ -2,12 +2,15 @@ extends Node2D
 
 const VFX := preload("res://combat/vfx/combat_vfx.gd")
 const SHAPES := preload("res://combat/vfx/spell_shape_vfx.gd")
+const ROOT_BIND := preload("res://combat/vfx/root_bind_vfx.gd")
 var unit  # Combatant; kept untyped to avoid a circular script dependency.
 var active_styles := {}
 var visual_time := 0.0
 var scan_remaining := 0.0
 var fire_strength := 0.0
 var burn_light: PointLight2D
+var status_glow_light: PointLight2D
+var status_glow := Color(0, 0, 0, 0)
 var burn_sprite: AnimatedSprite2D
 var bleed_sprite: AnimatedSprite2D
 var bleed_strength := 0.0
@@ -19,6 +22,15 @@ var burn_smoke: AnimatedSprite2D
 const HURT_THRESHOLD := 0.4
 var hurt_strength := 0.0
 var drip_timer := 0.0
+## Root ("nature" style): roots coiling around the legs. root_front draws above the unit
+## sprite, root_back (global z 1, with the ground shadows) the earth patch and the
+## parts of the roots that pass behind the legs.
+var root_front: Node2D
+var root_back: Node2D
+var root_strength := 0.0
+var root_age := 0.0
+const ROOT_GROW_TIME := 0.32
+const ROOT_RETREAT_TIME := 0.28
 
 func _ready() -> void:
 	# Decorrelate neighbouring IDs: raw string hashes for enemy-00/enemy-01
@@ -55,24 +67,42 @@ func _process(delta: float) -> void:
 		fire_strength = 0.0
 		bleed_strength = 0.0
 		hurt_strength = 0.0
+		root_strength = 0.0
+		_update_root(0.0)
+		status_glow = Color(0, 0, 0, 0)
+		_release_status_glow_light()
 		visible = false
 		_write_condition()
 		_release_light()
 		_update_status_sprites()
 		return
 	visual_time += delta
+	status_glow = unit.status_glow_color()
 	scan_remaining -= delta
 	if scan_remaining <= 0.0:
 		refresh()
 	fire_strength = move_toward(fire_strength, 1.0 if active_styles.has(&"fire") else 0.0, delta * 6.0)
 	bleed_strength = move_toward(bleed_strength, 1.0 if active_styles.has(&"bleed") else 0.0, delta * 7.0)
+	var rooted := active_styles.has(&"nature")
+	if rooted and root_strength <= 0.0:
+		root_age = 0.0
+	root_strength = move_toward(root_strength, 1.0 if rooted else 0.0, delta / (ROOT_GROW_TIME if rooted else ROOT_RETREAT_TIME))
 	var health := float(unit.current_hp) / maxf(unit.get_effective_stat(&"max_hp"), 1.0)
 	hurt_strength = move_toward(hurt_strength, clampf((HURT_THRESHOLD - health) / HURT_THRESHOLD, 0.0, 1.0), delta * 2.0)
 	_write_condition()
 	_update_drips(delta)
-	visible = not active_styles.is_empty() or fire_strength > 0.0 or bleed_strength > 0.0
+	visible = not active_styles.is_empty() or fire_strength > 0.0 or bleed_strength > 0.0 or status_glow.a > 0.0 or root_strength > 0.0
 	position = unit.feet_offset()
 	_update_status_sprites()
+	_update_root(delta)
+	if status_glow.a > 0.0:
+		if not is_instance_valid(status_glow_light):
+			status_glow_light = VFX.make_status_light(self, status_glow, _height() / 180.0)
+		if is_instance_valid(status_glow_light):
+			status_glow_light.color = Color(status_glow, 1.0)
+			status_glow_light.energy = status_glow.a * (0.55 + sin(visual_time * 5.0) * 0.1)
+	else:
+		_release_status_glow_light()
 	if fire_strength > 0.0:
 		var height := _height()
 		if not is_instance_valid(burn_light):
@@ -90,6 +120,11 @@ func _release_light() -> void:
 	if is_instance_valid(burn_light):
 		burn_light.queue_free()
 		burn_light = null
+
+func _release_status_glow_light() -> void:
+	if is_instance_valid(status_glow_light):
+		status_glow_light.queue_free()
+		status_glow_light = null
 
 func _new_status_sprite(effect_id: StringName) -> AnimatedSprite2D:
 	var sprite := AnimatedSprite2D.new()
@@ -122,6 +157,34 @@ func _update_drips(delta: float) -> void:
 	if bleed_strength > 0.0:
 		drip_timer = minf(drip_timer, 0.18 + fposmod(visual_time * 3.7, 0.14))
 	unit.session.spawn_blood_drip(unit)
+
+
+func _update_root(delta: float) -> void:
+	if root_strength <= 0.0:
+		for node in [root_front, root_back]:
+			if is_instance_valid(node):
+				node.visible = false
+		return
+	if not is_instance_valid(root_front):
+		var seed_value := int(String(unit.snapshot.runtime_id).hash()) & 0xffff
+		root_front = ROOT_BIND.new()
+		root_front.name = "RootFront"
+		root_back = ROOT_BIND.new()
+		root_back.name = "RootBack"
+		root_back.front = false
+		root_back.z_as_relative = false
+		root_back.z_index = 1
+		for node in [root_back, root_front]:
+			node.seed_value = seed_value
+			add_child(node)
+	root_age += delta
+	for node in [root_front, root_back]:
+		node.visible = true
+		node.strength = root_strength
+		node.age = root_age
+		node.time = visual_time
+		node.height = _height()
+		node.queue_redraw()
 
 
 func _update_status_sprites() -> void:
@@ -179,16 +242,28 @@ func _draw() -> void:
 	var h := _height()
 	var scale := h / 128.0
 	var w := clampf(h * 0.17, 12.0, 38.0)
+	if status_glow.a > 0.0:
+		for index in 3:
+			SHAPES.ellipse(self, Vector2.ZERO, w * (1.5 + index * 0.2), Color(status_glow, status_glow.a * (0.22 - index * 0.05)), 2.0 * scale)
 	if active_styles.has(&"poison") or active_styles.has(&"shadow"):
 		var color := Color(0.4, 0.85, 0.2, 0.5) if active_styles.has(&"poison") else Color(0.5, 0.42, 0.95, 0.45)
 		for index in 5:
 			var rise := fposmod(visual_time * 15.0 + index * 23, h * 0.65)
 			draw_circle(Vector2(sin(index * 2.2 + visual_time) * w, -rise), 1.8 * scale, Color(color, color.a * (1 - rise / h)))
-	if active_styles.has(&"nature"):
-		for index in 6:
-			var x := lerpf(-w * 1.1, w * 1.1, index / 5.0)
-			var root := PackedVector2Array([Vector2(x * 1.3, 3), Vector2(x, -h * 0.09), Vector2(x + sin(index + visual_time) * 3, -h * 0.21)])
-			draw_polyline(root, Color(0.35, 0.7, 0.28, 0.65), 1.7 * scale, true)
+	if root_strength > 0.0:
+		# Additive accents over the roots (root_bind_vfx.gd): a faint living-green rim on
+		# the ground that tightens with a pulse and spores drifting up out of the bark.
+		var pulse := 0.5 + 0.5 * sin(visual_time * 3.2)
+		var ring := w * lerpf(2.3, 1.75, root_strength)
+		SHAPES.ellipse(self, Vector2.ZERO, ring, Color(0.45, 0.85, 0.3, root_strength * (0.16 + 0.1 * pulse)), 1.6 * scale)
+		SHAPES.ellipse(self, Vector2.ZERO, ring * 0.82, Color(0.65, 0.95, 0.4, root_strength * 0.08), 1.0 * scale)
+		for index in 5:
+			var rise := fposmod(visual_time * 13.0 + index * 19.0, h * 0.55)
+			var life := rise / (h * 0.55)
+			var at := Vector2(sin(index * 2.4 + visual_time * 0.9) * w * (1.1 - life * 0.5), -rise - 2.0)
+			var glow_alpha := root_strength * 0.4 * sin(life * PI)
+			draw_circle(at, 2.6 * scale, Color(0.55, 0.8, 0.3, glow_alpha * 0.3))
+			draw_circle(at, 0.9 * scale, Color(0.85, 1.0, 0.6, glow_alpha))
 	if active_styles.has(&"ward"):
 		var outline := PackedVector2Array()
 		for index in 41:

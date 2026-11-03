@@ -28,12 +28,18 @@ var encounter_committed := false
 var execution_snapshots: Array[ExecutionSnapshot] = []
 var pending_execution_contributions: Dictionary = {}
 var tutorial_flags: Dictionary = {}
+## Run totals shown on the run outcome screen (CombatResultApplicator records them).
+var run_statistics: Dictionary = {}
+## Detailed player journal; optional in older saves. No profile IO occurs in services.
+var analytics: Dictionary = {}
 var run_rng := RngStreamState.new()
 var market_rng := RngStreamState.new()
 var combat_rng := RngStreamState.new()
 var event_rng := RngStreamState.new()
 var hero_ability_reward_rng := RngStreamState.new()
 var applied_combat_result_ids: Array[String] = []
+## Latest applied battle's original XP grants and once-per-unit paid rewards.
+var last_battle_rewards: Dictionary = {}
 var triggered_event_ids: Array[StringName] = []
 var pending_event := PendingRunEventState.new()
 var pending_hero_ability_reward := PendingHeroAbilityReward.new()
@@ -88,12 +94,15 @@ func to_dictionary() -> Dictionary:
 		"execution_snapshots": execution_data,
 		"pending_execution_contributions": pending_execution_contributions.duplicate(true),
 		"tutorial_flags": tutorial_flags.duplicate(true),
+		"run_statistics": run_statistics.duplicate(true),
+		"analytics": analytics.duplicate(true),
 		"run_rng": run_rng.to_dictionary(),
 		"market_rng": market_rng.to_dictionary(),
 		"combat_rng": combat_rng.to_dictionary(),
 		"event_rng": event_rng.to_dictionary(),
 		"hero_ability_reward_rng": hero_ability_reward_rng.to_dictionary(),
 		"applied_combat_result_ids": applied_combat_result_ids.duplicate(),
+		"last_battle_rewards": last_battle_rewards.duplicate(true),
 		"triggered_event_ids": StateSerialization.names_to_strings(triggered_event_ids),
 		"pending_event": pending_event.to_dictionary(),
 		"pending_hero_ability_reward": pending_hero_ability_reward.to_dictionary(),
@@ -127,7 +136,8 @@ static func from_dictionary(data: Dictionary) -> RunState:
 	for job_id in Dictionary(data.get("job_capacities", {})):
 		state.job_capacities[String(job_id)] = int(data.job_capacities[job_id])
 	state.unlocked_job_ids = StateSerialization.strings_to_names(data.get("unlocked_job_ids", []))
-	state.inventory = InventoryState.from_dictionary(data.get("inventory", {}))
+	state.inventory = InventoryState.from_dictionary(data.get("inventory", {}), not Array(data.get("applied_combat_result_ids", [])).is_empty())
+	state.inventory.bind_locked_equipment(state.heroes)
 	state.market = MarketState.from_dictionary(data.get("market", {}))
 	state.available_encounter_ids = StateSerialization.strings_to_names(data.get("available_encounter_ids", []))
 	state.selected_encounter_id = StringName(data.get("selected_encounter_id", ""))
@@ -139,6 +149,10 @@ static func from_dictionary(data: Dictionary) -> RunState:
 	state.pending_execution_contributions = Dictionary(data.get("pending_execution_contributions", {})).duplicate(true)
 
 	state.tutorial_flags = Dictionary(data.get("tutorial_flags", {})).duplicate(true)
+	var statistics = data.get("run_statistics", {})
+	state.run_statistics = Dictionary(statistics).duplicate(true) if statistics is Dictionary else {}
+	var journal: Variant = data.get("analytics", {})
+	state.analytics = journal.duplicate(true) if journal is Dictionary else {}
 	state.run_rng = RngStreamState.from_dictionary(data.get("run_rng", {}))
 	state.market_rng = RngStreamState.from_dictionary(data.get("market_rng", {}))
 	state.combat_rng = RngStreamState.from_dictionary(data.get("combat_rng", {}))
@@ -146,6 +160,8 @@ static func from_dictionary(data: Dictionary) -> RunState:
 	state.hero_ability_reward_rng = RngStreamState.from_dictionary(data.get("hero_ability_reward_rng", {}))
 	for result_id in data.get("applied_combat_result_ids", []):
 		state.applied_combat_result_ids.append(String(result_id))
+	var battle_rewards: Variant = data.get("last_battle_rewards", {})
+	state.last_battle_rewards = battle_rewards.duplicate(true) if battle_rewards is Dictionary else {}
 	state.triggered_event_ids = StateSerialization.strings_to_names(data.get("triggered_event_ids", []))
 	state.pending_event = PendingRunEventState.from_dictionary(data.get("pending_event", {}))
 	state.pending_hero_ability_reward = PendingHeroAbilityReward.from_dictionary(data.get("pending_hero_ability_reward", {}))

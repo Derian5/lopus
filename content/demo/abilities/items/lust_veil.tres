@@ -14,8 +14,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_lust_veil"
-display_name = "Temptation"
-description = "[cc]Charms the enemy with the most HP[/cc] for {e0.duration}s: it attacks its own allies. Bosses are immune."
+display_name = "Silken Axii"
+description = "[cc]Charms the enemy with the most HP[/cc] for {e0.duration}s: it attacks its own allies. Bosses are immune.
+[lore]Weapons down, wrong side, no questions.[/lore]"
 kind = 0
 cooldown_seconds = 10.0
 targeting_policy = 9

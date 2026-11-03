@@ -4,16 +4,19 @@
 
 [resource]
 script = ExtResource("1")
+reinforcement_enemy_ids = Array[StringName]([&"enemy.ogre_bonebreaker", &"enemy.raider"])
+reinforcement_alive_threshold = 2
+reinforcement_entry_direction = 1
 enemy_ids = Array[StringName]([&"enemy.ogre_bonebreaker", &"enemy.ogre_bonebreaker", &"enemy.raider", &"enemy.raider", &"enemy.raider", &"enemy.raider"])
 gold_reward = 170
 enemy_power = 1.55
 min_encounter_index = 4
 max_encounter_index = 7
 difficulty_hint = "Moderate"
-key_properties = Array[String](["Leaps into your back line", "Stuns on landing"])
+key_properties = Array[String](["Crushing area attacks", "Returns damage to attackers"])
 is_unknown = false
 is_boss = false
 id = &"encounter.bonebreakers"
 display_name = "Bonebreakers"
-description = "Ogre champions that leap straight into your archers."
+description = "Ogre champions that crush clustered foes and return damage to attackers."
 tags = Array[StringName]([&"encounter", &"act1"])

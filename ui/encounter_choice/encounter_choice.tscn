@@ -22,6 +22,7 @@ grow_vertical = 2
 script = ExtResource("10_backdrop")
 mouse_filter = 2
 horizon = -1.0
+battlefield = true
 
 [node name="PageMargin" type="MarginContainer" parent="."]
 layout_mode = 1

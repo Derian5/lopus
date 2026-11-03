@@ -55,8 +55,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.pride_melee_teleport"
-display_name = "Keep Your Distance"
-description = "After taking melee damage, teleports {e0.distance} away from the attacker. Once every {e0.cooldown_seconds}s."
+display_name = "Disdainful Blink"
+description = "After taking melee damage, teleports {e0.distance} away from the attacker. Once every {e0.cooldown_seconds}s.
+[lore]Touch me and I blink. Like a warden, only ruder.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/job_item_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+effect_id = &"effect.item_job_summoner_marrow_whistle"
+mechanic = &"double_summon"
+parameters = {
+"count": 2,
+"power_percent": 130
+}
+
+[resource]
+script = ExtResource("1")
+id = &"ability.item_job_summoner_marrow_whistle"
+display_name = "Raise Dead"
+description = "The next summon creates [summon]{e0.parameters.count} creatures, each with {e0.parameters.power_percent}% of normal HP and damage[/summon]. Requires two free summon slots. Merging uses their actual boosted stats.
+[lore]Two servants for the price of one corpse.[/lore]"
+kind = 0
+cooldown_seconds = 16.0
+targeting_policy = 0
+delivery_method = 0
+priority = 220
+area_radius = 0.0
+available_to_heroes = false
+effects = Array[AbilityEffect]([SubResource("Effect")])
+tags = Array[StringName]([&"ability", &"item", &"job_item", &"active"])
+presentation_style = &"ward"

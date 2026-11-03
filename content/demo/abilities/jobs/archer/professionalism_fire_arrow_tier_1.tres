@@ -39,8 +39,9 @@ script = ExtResource("1")
 price = 150
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.archer_professionalism_fire_arrow_tier_1"
-display_name = "Fire Arrow I"
-description = "The next basic attack fires a flaming arrow: [dmg]{e0.amount} damage[/dmg] to enemies within {area} of the impact, who then [dmg]burn for {e1.status.periodic_effects.0.amount} damage per second[/dmg] for {e1.status.default_duration}s."
+display_name = "Searing Arrows I"
+description = "The next basic attack fires a flaming arrow: [dmg]{e0.amount} damage[/dmg] to enemies within {area} of the impact, who then [dmg]burn for {e1.status.periodic_effects.0.amount} damage per second[/dmg] for {e1.status.default_duration}s.
+[lore]Autocast on, as every night elf archer knows.[/lore]"
 activation_mode = 1
 cooldown_seconds = 5.0
 targeting_policy = 1

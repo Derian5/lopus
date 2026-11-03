@@ -46,8 +46,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.gluttony_siphon"
-display_name = "Consume"
-description = "Strikes the closest enemy for [dmg]{e0.damage} damage[/dmg] and [heal]heals for the damage dealt[/heal]."
+display_name = "Devour"
+description = "Strikes the closest enemy for [dmg]{e0.damage} damage[/dmg] and [heal]heals for the damage dealt[/heal].
+[lore]Kodo technique: swallow first, digest later.[/lore]"
 cooldown_seconds = 6.0
 targeting_policy = 1
 delivery_method = 1

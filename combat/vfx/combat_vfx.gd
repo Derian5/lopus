@@ -44,11 +44,91 @@ const ATLASES := {
 	&"fire_burst": {"size": Vector2i(192, 192), "cols": 4, "frames": 12, "fps": 15.79},
 	&"blood_spurt": {"size": Vector2i(192, 144), "cols": 4, "frames": 12, "fps": 20.69},
 	&"blood_burst": {"size": Vector2i(192, 144), "cols": 4, "frames": 12, "fps": 20.69},
+	# Ability signature effects (Arcaidia: gen_cbo_abilities.py, "CBO Ab *").
+	&"ab_bone_crush": {"size": Vector2i(192, 192), "cols": 4, "frames": 12, "fps": 23.08},
+	&"ab_bone_leap": {"size": Vector2i(288, 180), "cols": 4, "frames": 12, "fps": 13.95},
+	&"ab_burdened_guard": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 13.95},
+	&"ab_cataclysm": {"size": Vector2i(288, 180), "cols": 4, "frames": 16, "fps": 16.84},
+	&"ab_cleansing_flame": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 13.95},
+	&"ab_convergence": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 13.95},
+	&"ab_dagger_nova": {"size": Vector2i(288, 180), "cols": 4, "frames": 12, "fps": 21.82},
+	&"ab_dark_tribute": {"size": Vector2i(192, 240), "cols": 4, "frames": 16, "fps": 16.67},
+	&"ab_dart_volley": {"size": Vector2i(192, 192), "cols": 4, "frames": 8, "fps": 17.78},
+	&"ab_deep_slumber": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 12.63},
+	&"ab_devour": {"size": Vector2i(192, 192), "cols": 4, "frames": 12, "fps": 24.0},
+	&"ab_dispel": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 15.79},
+	&"ab_earthshock": {"size": Vector2i(288, 180), "cols": 4, "frames": 12, "fps": 16.0},
+	&"ab_envenomed_spit": {"size": Vector2i(192, 192), "cols": 4, "frames": 12, "fps": 23.08},
+	&"ab_execute": {"size": Vector2i(192, 192), "cols": 4, "frames": 12, "fps": 24.0},
+	&"ab_frenzy": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 13.95},
+	&"ab_grasping_vines": {"size": Vector2i(288, 180), "cols": 4, "frames": 12, "fps": 14.12},
+	&"ab_grease": {"size": Vector2i(288, 180), "cols": 4, "frames": 12, "fps": 15.38},
+	&"ab_guardian_desire": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 13.95},
+	&"ab_healing_ward": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 15.79},
+	&"ab_holy_light": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 15.79},
+	&"ab_illusion": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 15.79},
+	&"ab_irresistible": {"size": Vector2i(192, 240), "cols": 4, "frames": 16, "fps": 16.33},
+	&"ab_mire_clap": {"size": Vector2i(288, 180), "cols": 4, "frames": 12, "fps": 16.0},
+	&"ab_mire_rise": {"size": Vector2i(288, 180), "cols": 4, "frames": 12, "fps": 13.95},
+	&"ab_pit_brawler": {"size": Vector2i(288, 180), "cols": 4, "frames": 12, "fps": 15.79},
+	&"ab_shadowstep": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 21.43},
+	&"ab_skull_crack": {"size": Vector2i(192, 192), "cols": 4, "frames": 12, "fps": 15.79},
+	&"ab_smoke_bomb": {"size": Vector2i(288, 180), "cols": 4, "frames": 16, "fps": 15.24},
+	&"ab_spawn_larva": {"size": Vector2i(288, 180), "cols": 4, "frames": 12, "fps": 15.79},
+	&"ab_stat_theft": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 15.79},
+	&"ab_still_sanctuary": {"size": Vector2i(192, 240), "cols": 4, "frames": 16, "fps": 14.81},
+	&"ab_troll_rage": {"size": Vector2i(192, 240), "cols": 4, "frames": 12, "fps": 15.79},
 }
+## One signature effect per active ability (Arcaidia "CBO Ab *", gen_cbo_abilities.py).
+## on: cast (ABILITY_USED), hit (first damage of the ability on a target), status (a status
+## the ability applies) or direct (CombatSession.play_ability_vfx from the ability code). at: source or target. kind: body (192x240 cells, the feet 75 px below
+## the cell centre, scaled to the unit), ground (288x180 isometric, centred on the feet) or
+## hit (192x192, centred on the body). CombatVfxDirector plays it instead of the generic
+## style shape.
+const ABILITY_VFX := {
+	&"ability.bog_king_call": {"fx": &"ab_mire_rise", "on": &"cast", "at": &"source", "kind": &"ground"},
+	&"ability.bog_king_slam": {"fx": &"ab_mire_clap", "on": &"hit", "at": &"target", "kind": &"ground"},
+	&"ability.despair_burdened_guard": {"fx": &"ab_burdened_guard", "on": &"cast", "at": &"target", "kind": &"body"},
+	&"ability.despair_deep_slumber": {"fx": &"ab_deep_slumber", "on": &"status", "at": &"target", "kind": &"body"},
+	&"ability.despair_grasping_vines": {"fx": &"ab_grasping_vines", "on": &"status", "at": &"target", "kind": &"ground"},
+	&"ability.despair_still_sanctuary": {"fx": &"ab_still_sanctuary", "on": &"direct", "at": &"target", "kind": &"body"},
+	&"ability.enemy_summon": {"fx": &"ab_spawn_larva", "on": &"cast", "at": &"source", "kind": &"ground"},
+	&"ability.envy_dart_volley": {"fx": &"ab_dart_volley", "on": &"status", "at": &"target", "kind": &"hit"},
+	&"ability.envy_execute": {"fx": &"ab_execute", "on": &"direct", "at": &"target", "kind": &"hit"},
+	&"ability.envy_illusion": {"fx": &"ab_illusion", "on": &"cast", "at": &"source", "kind": &"body"},
+	&"ability.envy_stat_theft": {"fx": &"ab_stat_theft", "on": &"direct", "at": &"target", "kind": &"body"},
+	&"ability.gluttony_grease": {"fx": &"ab_grease", "on": &"cast", "at": &"target", "kind": &"ground"},
+	&"ability.gluttony_siphon": {"fx": &"ab_devour", "on": &"hit", "at": &"target", "kind": &"hit"},
+	&"ability.greed_dagger_nova": {"fx": &"ab_dagger_nova", "on": &"cast", "at": &"source", "kind": &"ground"},
+	&"ability.greed_shadowstep": {"fx": &"ab_shadowstep", "on": &"cast", "at": &"source", "kind": &"body"},
+	&"ability.greed_smoke_bomb": {"fx": &"ab_smoke_bomb", "on": &"cast", "at": &"source", "kind": &"ground"},
+	&"ability.lust_guardian_desire": {"fx": &"ab_guardian_desire", "on": &"direct", "at": &"target", "kind": &"body"},
+	&"ability.lust_recruit": {"fx": &"ab_irresistible", "on": &"cast", "at": &"target", "kind": &"body"},
+	&"ability.ogre_bone_crush": {"fx": &"ab_bone_crush", "on": &"hit", "at": &"target", "kind": &"hit"},
+	&"ability.ogre_bone_leap": {"fx": &"ab_bone_leap", "on": &"hit", "at": &"target", "kind": &"ground", "delay": 0.34},
+	&"ability.ogre_skull_crack": {"fx": &"ab_skull_crack", "on": &"hit", "at": &"target", "kind": &"hit"},
+	&"ability.pride_cleanse": {"fx": &"ab_dispel", "on": &"cast", "at": &"target", "kind": &"body"},
+	&"ability.pride_sacrifice": {"fx": &"ab_dark_tribute", "on": &"cast", "at": &"target", "kind": &"body"},
+	&"ability.priest_heal": {"fx": &"ab_holy_light", "on": &"cast", "at": &"target", "kind": &"body"},
+	&"ability.priest_professionalism_cleansing_flame_tier_1": {"fx": &"ab_cleansing_flame", "on": &"cast", "at": &"target", "kind": &"body"},
+	&"ability.priest_professionalism_cleansing_flame_tier_2": {"fx": &"ab_cleansing_flame", "on": &"cast", "at": &"target", "kind": &"body"},
+	&"ability.summoner_job_summon": {"fx": &"ab_pit_brawler", "on": &"cast", "at": &"source", "kind": &"ground"},
+	&"ability.summoner_professionalism_merge_tier_1": {"fx": &"ab_convergence", "on": &"cast", "at": &"source", "kind": &"body"},
+	&"ability.summoner_professionalism_merge_tier_2": {"fx": &"ab_convergence", "on": &"cast", "at": &"source", "kind": &"body"},
+	&"ability.troll_berserk": {"fx": &"ab_troll_rage", "on": &"cast", "at": &"source", "kind": &"body"},
+	&"ability.troll_priest_heal": {"fx": &"ab_healing_ward", "on": &"cast", "at": &"target", "kind": &"body"},
+	&"ability.troll_priest_poison": {"fx": &"ab_envenomed_spit", "on": &"status", "at": &"target", "kind": &"hit"},
+	&"ability.wrath_frenzy": {"fx": &"ab_frenzy", "on": &"cast", "at": &"source", "kind": &"body"},
+	&"ability.wrath_ground_slam": {"fx": &"ab_earthshock", "on": &"hit", "at": &"target", "kind": &"ground"},
+	&"ability.wrath_leap_slam": {"fx": &"ab_cataclysm", "on": &"hit", "at": &"target", "kind": &"ground", "delay": 0.34},
+}
+const ABILITY_VFX_BODY_FEET := 75.0
+
+
 ## Projectile atlases loop; everything else plays once and frees itself.
 ## Drawn additively (light, fire, magic). Smoke, dust and the solid parts of the arrow,
 ## gloom orb and hex orb use normal blending.
-const ADDITIVE := [&"fire_arrow_glow", &"burn_loop", &"fire_burst", &"witch_orb", &"veterancy_blessing", &"spear_sparks", &"hit_slash", &"hit_heavy", &"magic_burst", &"slam_ring", &"cast_sigil", &"heal_sparkle", &"death_soul", &"summon_portal", &"holy_bolt", &"spirit_wisp", &"arcane_lance", &"magic_orb"]
+const ADDITIVE := [&"fire_arrow_glow", &"burn_loop", &"fire_burst", &"witch_orb", &"veterancy_blessing", &"spear_sparks", &"hit_slash", &"hit_heavy", &"magic_burst", &"slam_ring", &"cast_sigil", &"heal_sparkle", &"death_soul", &"summon_portal", &"holy_bolt", &"spirit_wisp", &"arcane_lance", &"magic_orb", &"ab_bone_crush", &"ab_burdened_guard", &"ab_cataclysm", &"ab_cleansing_flame", &"ab_convergence", &"ab_dagger_nova", &"ab_dark_tribute", &"ab_dart_volley", &"ab_deep_slumber", &"ab_devour", &"ab_dispel", &"ab_envenomed_spit", &"ab_execute", &"ab_frenzy", &"ab_guardian_desire", &"ab_healing_ward", &"ab_holy_light", &"ab_illusion", &"ab_irresistible", &"ab_pit_brawler", &"ab_skull_crack", &"ab_stat_theft", &"ab_still_sanctuary", &"ab_troll_rage"]
 const LOOPING := [&"burn_loop", &"burn_smoke", &"bleeding_drips", &"arcane_lance", &"arrow", &"fire_arrow", &"fire_arrow_glow", &"witch_orb", &"ember_bolt", &"gloom_orb", &"hex_orb", &"holy_bolt", &"magic_orb", &"spirit_wisp", &"venom_bolt"]
 const NORMAL_UNSHADED := [&"bleeding_drips"]
 
@@ -106,6 +186,8 @@ const MAX_FLASH_LIGHTS := 24
 ## Spear wielders strike with a flurry of sparks instead of the blade arc.
 const SPEAR_JOBS := [&"job.militia", &"job.shieldbearer"]
 ## Big enemies hit with the heavy impact.
+## Ogres: their melee hits use the club sound (hit_club).
+const OGRES := [&"enemy.raider", &"enemy.ogre_bonebreaker", &"enemy.iron_warden"]
 const HEAVY_HITTERS := [&"enemy.raider", &"enemy.ogre_bonebreaker", &"enemy.troll_berserker", &"enemy.iron_warden", &"enemy.summoned_amalgam"]
 const IMPACT_Z := 30
 const GROUND_Z := 1

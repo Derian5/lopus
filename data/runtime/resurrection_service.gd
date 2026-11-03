@@ -3,6 +3,7 @@ extends RefCounted
 
 
 const PROGRESSION_ID := &"progression.demo"
+const ANALYTICS := preload("res://data/runtime/run_analytics.gd")
 
 
 static func resurrect(run_state: RunState, hero_id: String, registry: Node) -> Dictionary:
@@ -24,6 +25,7 @@ static func resurrect(run_state: RunState, hero_id: String, registry: Node) -> D
 		return {"ok": false, "error": "Hero content is missing."}
 
 	run_state.gold -= cost
+	ANALYTICS.spend(run_state, "resurrection", cost)
 	hero.life_state = HeroState.ALIVE
 	hero.current_hp = snapshot.stats.max_hp
 	return {"ok": true, "cost": cost, "hero": hero}

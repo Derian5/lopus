@@ -4,6 +4,9 @@
 
 [resource]
 script = ExtResource("1")
+reinforcement_enemy_ids = Array[StringName]([&"enemy.raider", &"enemy.raider"])
+reinforcement_alive_threshold = 2
+reinforcement_entry_direction = 1
 enemy_ids = Array[StringName]([&"enemy.iron_warden", &"enemy.raider", &"enemy.raider", &"enemy.raider", &"enemy.summoner", &"enemy.summoner"])
 enemy_power = 1.5
 gold_reward = 260

@@ -6,12 +6,8 @@ signal continue_requested
 signal quit_requested
 
 const DESIGN_SIZE := Vector2(1920.0, 1080.0)
+const SETTINGS_SCENE := preload("res://ui/settings/audio_settings_panel.tscn")
 const BACKGROUND_ATLAS := preload("res://graphics/ui/atlas_ui.png")
-const BACKGROUND_REGIONS := [
-	Rect2(20, 535, 147, 165), Rect2(174, 535, 147, 165), Rect2(327, 535, 146, 165),
-	Rect2(481, 535, 139, 165), Rect2(628, 535, 148, 165), Rect2(782, 535, 148, 165),
-	Rect2(936, 535, 147, 165),
-]
 const BADGE_REGIONS := [
 	Rect2(18, 432, 77, 92), Rect2(99, 432, 77, 92), Rect2(180, 432, 77, 92),
 	Rect2(261, 432, 77, 92), Rect2(342, 432, 77, 92), Rect2(425, 432, 77, 92),
@@ -19,6 +15,7 @@ const BADGE_REGIONS := [
 ]
 
 var save_exists := false
+var settings_panel: Control
 
 
 func _ready() -> void:
@@ -37,6 +34,8 @@ func setup(save_probe: Dictionary) -> void:
 	%ContinueButton.disabled = not bool(save_probe.get("ok", false))
 	# Only problems are worth a line of text; a loadable save speaks through the Continue button.
 	%StatusLabel.text = String(save_probe.get("status_override", ""))
+	if bool(save_probe.get("ok", false)) and bool(save_probe.get("recovered", false)):
+		%StatusLabel.text = String(save_probe.get("status_override", save_probe.message))
 	if not bool(save_probe.get("ok", false)) and save_exists:
 		%StatusLabel.text = "%s\nStart a New Game to replace this save." % save_probe.get("status_override", save_probe.get("message", "Save cannot be loaded."))
 	if not %ContinueButton.disabled:
@@ -55,26 +54,40 @@ func _on_quit_button_pressed() -> void:
 	quit_requested.emit()
 
 
+func _on_settings_button_pressed() -> void:
+	if is_instance_valid(settings_panel):
+		return
+	settings_panel = SETTINGS_SCENE.instantiate()
+	settings_panel.closed.connect(_on_settings_closed)
+	add_child(settings_panel)
+
+
+func _on_settings_closed() -> void:
+	settings_panel = null
+	%SettingsButton.grab_focus()
+
+
+## The seven Sins hang as banners across the hall; the middle ones are partly hidden
+## behind the menu panel, their emblems above it.
+const SIN_COLORS := [
+	Color(0.86, 0.62, 0.16), Color(0.5, 0.24, 0.9), Color(0.82, 0.12, 0.12),
+	Color(0.18, 0.72, 0.24), Color(0.16, 0.46, 0.88), Color(0.92, 0.46, 0.12),
+	Color(0.9, 0.22, 0.5),
+]
+const BANNER_SPACING := 262.0
+const BANNER_LENGTHS := [800.0, 720.0, 600.0, 560.0, 600.0, 720.0, 800.0]
+
+
 func _build_atlas_backdrop() -> void:
-	for index in BACKGROUND_REGIONS.size():
-		var banner := TextureRect.new()
-		banner.position = Vector2(105.0 + index * 250.0, 138.0)
-		banner.size = Vector2(210.0, 790.0)
-		banner.texture = _atlas_texture(BACKGROUND_REGIONS[index])
-		banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		banner.modulate = Color(0.72, 0.78, 0.9, 0.07)
-		banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for index in BADGE_REGIONS.size():
+		var banner := SinBanner.new()
+		banner.name = "SinBanner%d" % index
+		banner.position = Vector2(960.0 + (index - 3) * BANNER_SPACING, 14.0)
+		banner.cloth_color = SIN_COLORS[index]
+		banner.cloth_length = BANNER_LENGTHS[index]
+		banner.emblem = _atlas_texture(BADGE_REGIONS[index])
+		banner.phase = index * 1.37
 		%BannerLayer.add_child(banner)
-		var badge := TextureRect.new()
-		badge.position = Vector2(425.0 + index * 150.0, 82.0)
-		badge.size = Vector2(78.0, 94.0)
-		badge.texture = _atlas_texture(BADGE_REGIONS[index])
-		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		badge.modulate = Color(0.9, 0.92, 1.0, 0.82)
-		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		%SigilLayer.add_child(badge)
 
 
 func _apply_design_scale() -> void:

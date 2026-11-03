@@ -8,13 +8,13 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 700.0
+value = 350.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "hp_regen"
 operation = 0
-value = 8.0
+value = 4.0
 
 [resource]
 script = ExtResource("1")
@@ -22,9 +22,9 @@ icon = ExtResource("2")
 category = 1
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1")])
 ability_ids = Array[StringName]([&"ability.item_martyr_ribs"])
-price = 375
-sell_price = 187
+price = 250
+sell_price = 125
 id = &"item.martyr_ribs"
-display_name = "Martyr's Ribs"
-description = "Protection paid for in blood and bone."
+display_name = "Testudo Ribcage"
+description = "Rome called it a formation. The martyr called it Tuesday."
 tags = Array[StringName]([&"item", &"hero", &"tank"])

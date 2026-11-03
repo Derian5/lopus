@@ -52,8 +52,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.envy_stat_theft"
-display_name = "Covetous Exchange"
-description = "Steals [debuff]{e0.steal_percent}% of a random enemy's Max HP, damage, attack speed and armor[/debuff] for {e0.duration}s and [buff]gives it to a random ally[/buff] other than Envy. Bosses are immune."
+display_name = "Covetous Swap"
+description = "Steals [debuff]{e0.steal_percent}% of a random enemy's Max HP, damage, attack speed and armor[/debuff] for {e0.duration}s and [buff]gives it to a random ally[/buff] other than Envy. Bosses are immune.
+[lore]Life Tap meets a pickpocket. A fair trade, by Envy's maths.[/lore]"
 cooldown_seconds = 3.0
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="StatusDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/status_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="Armor"]
+script = ExtResource("2")
+stat = "armor"
+operation = 0
+value = 10
+
+[resource]
+script = ExtResource("1")
+id = &"status.job_item_armor_blessing"
+display_name = "Under My Shield"
+description = "Job equipment effect."
+default_duration = 15
+polarity = 1
+max_stacks = 0
+stack_policy = 1
+independent_stack_durations = true
+stat_modifiers = Array[ExtResource("2")]([SubResource("Armor")])
+presentation_style = &"ward"

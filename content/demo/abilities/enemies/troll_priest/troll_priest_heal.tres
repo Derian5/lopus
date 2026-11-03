@@ -13,8 +13,9 @@ amount = 50.0
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.troll_priest_heal"
-display_name = "Trollish Restoration"
-description = "[heal]Heals {e0.amount}[/heal] to the ally with the lowest HP %."
+display_name = "Healing Ward Chant"
+description = "[heal]Heals {e0.amount}[/heal] to the ally with the lowest HP %.
+[lore]A witch doctor's healing ward, minus the ward. Hit the troll, not the totem.[/lore]"
 cooldown_seconds = 3.0
 targeting_policy = 2
 delivery_method = 0

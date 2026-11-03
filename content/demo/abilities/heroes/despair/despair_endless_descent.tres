@@ -72,8 +72,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.despair_endless_descent"
-display_name = "Endless Descent"
-description = "Every second, gains [buff]+{e0.max_hp_percent_per_second}% Max HP, damage, armor and move speed[/buff] and [buff]+{e0.attack_speed_percent_per_second}% attack speed[/buff] until the battle ends, each up to +{e0.maximum_bonus_percent}%."
+display_name = "Descent Without a Bottom"
+description = "Every second, gains [buff]+{e0.max_hp_percent_per_second}% Max HP, damage, armor and move speed[/buff] and [buff]+{e0.attack_speed_percent_per_second}% attack speed[/buff] until the battle ends, each up to +{e0.maximum_bonus_percent}%.
+[lore]The old cathedral had only sixteen levels. Despair keeps digging.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

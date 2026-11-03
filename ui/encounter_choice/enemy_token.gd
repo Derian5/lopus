@@ -50,12 +50,13 @@ func _tooltip() -> String:
 	if concealed or enemy == null:
 		return "Unknown enemy"
 	var lines: Array[String] = ["%s%s" % [enemy.display_name, "  x%d" % count if count > 1 else ""], enemy.description]
-	var registry := get_node_or_null("/root/ContentRegistry")
+	var registry := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("ContentRegistry")
 	if registry != null:
 		for ability_id in enemy.ability_ids:
 			var ability := registry.get_definition(ability_id, false) as AbilityDefinition
 			if ability != null:
-				lines.append("%s: %s" % [ability.display_name, AbilityText.plain(ability)])
+				var stats := AbilityText.stat_line(ability, 0, 0, false)
+				lines.append("%s%s: %s" % [ability.display_name, " (" + stats + ")" if not stats.is_empty() else "", AbilityText.plain(ability)])
 	return "\n".join(lines)
 
 

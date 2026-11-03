@@ -30,8 +30,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_thorn_crown"
-display_name = "Crown of Thorns"
-description = "Every {e0.damage_threshold} damage taken bursts outward: [dmg]{e0.damage} damage[/dmg] to enemies within {e0.radius}, [cc]fear for {e0.status.default_duration}s[/cc] and [heal]heals {e0.heal_percent}% Max HP[/heal]."
+display_name = "Thorns Aura"
+description = "Every {e0.damage_threshold} damage taken bursts outward: [dmg]{e0.damage} damage[/dmg] to enemies within {e0.radius}, [cc]fear for {e0.status.default_duration}s[/cc] and [heal]heals {e0.heal_percent}% Max HP[/heal].
+[lore]Hit it hard enough and it hits everyone.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

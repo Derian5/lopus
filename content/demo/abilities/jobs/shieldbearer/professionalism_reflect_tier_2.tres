@@ -15,8 +15,9 @@ price = 250
 upgrades_ability_id = &"ability.shieldbearer_professionalism_reflect_tier_1"
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.shieldbearer_professionalism_reflect_tier_2"
-display_name = "Spiked Shields II"
-description = "[dmg]Reflects {e0.reflect_percent}%[/dmg] of the HP damage taken from basic attacks back to the attacker."
+display_name = "Retribution Spikes II"
+description = "[dmg]Reflects {e0.reflect_percent}%[/dmg] of the HP damage taken from basic attacks back to the attacker.
+[lore]Hit the wall, and the wall hits back harder. Paladin maths.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Reflect")])

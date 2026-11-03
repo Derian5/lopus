@@ -22,6 +22,8 @@ DevMode="*res://autoload/dev_mode.gd"
 ContentRegistry="*res://autoload/content_registry.gd"
 StartupAssets="*res://autoload/startup_assets.gd"
 UiPolish="*res://autoload/ui_polish.gd"
+AudioSettings="*res://autoload/audio_settings.gd"
+Sfx="*res://autoload/sfx.gd"
 
 [display]
 

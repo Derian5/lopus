@@ -14,6 +14,8 @@ const REINFORCEMENTS_SPAWNED := &"reinforcements_spawned"
 const UNIT_SUMMONED := &"unit_summoned"
 ## A Soldier reached the next Veterancy rank during the battle (value = new rank).
 const VETERANCY_GAINED := &"veterancy_gained"
+## The enemy army gained another late-battle escalation stage (value = stage).
+const ENEMIES_EMPOWERED := &"enemies_empowered"
 
 var timestamp := 0.0
 var event_type: StringName
@@ -22,6 +24,10 @@ var target_id := ""
 var ability_id: StringName
 var effect_id: StringName
 var value := 0.0
+## Actual sides at the time of the event; -1 keeps legacy synthetic events valid.
+## Unit statistics retain home-team identity across temporary charm.
+var source_team := -1
+var target_team := -1
 
 
 func _init(

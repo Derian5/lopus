@@ -56,8 +56,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.envy_dart_volley"
-display_name = "Jealous Barbs"
-description = "Throws darts at up to {e0.max_targets} random enemies. Each dart [dmg]poisons for {e0.damage} damage per second[/dmg] and [cc]slows movement by {e0.movement_slow_percent}%[/cc] until the battle ends. Does not stack."
+display_name = "Fan of Jealous Barbs"
+description = "Throws darts at up to {e0.max_targets} random enemies. Each dart [dmg]poisons for {e0.damage} damage per second[/dmg] and [cc]slows movement by {e0.movement_slow_percent}%[/cc] until the battle ends. Does not stack.
+[lore]A warden's fan of knives, but every knife carries a grudge.[/lore]"
 cooldown_seconds = 10.0
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

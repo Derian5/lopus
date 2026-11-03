@@ -14,6 +14,11 @@ var collapsed := false
 var _expanded_layout := {}
 var _accent := Color(0.48, 0.76, 1.0)
 var _title := ""
+## The panels sit over the battlefield: faded (text included) while the pointer is
+## elsewhere, fully visible under it. The collapsed state of each side carries over
+## to the next battle.
+const IDLE_ALPHA := 0.55
+static var remembered_collapsed := {}
 
 
 func _ready() -> void:
@@ -23,6 +28,13 @@ func _ready() -> void:
 	%CollapseButton.toggled.connect(set_collapsed)
 	%CollapseButton.set_meta("disable_auto_motion", true)
 	_update_tabs()
+	modulate.a = IDLE_ALPHA
+
+
+func _process(delta: float) -> void:
+	# Headless (tests) has no pointer: stay idle.
+	var hovered := DisplayServer.get_name() != "headless" and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())
+	modulate.a = move_toward(modulate.a, 1.0 if hovered else IDLE_ALPHA, delta * 5.0)
 
 
 func setup(title: String, team_id: int) -> void:
@@ -35,6 +47,8 @@ func setup(title: String, team_id: int) -> void:
 	var ornament := get_node_or_null("Ornament") as OrnateFrame
 	if ornament != null:
 		ornament.accent_color = accent
+	if bool(remembered_collapsed.get(team, false)):
+		call_deferred("set_collapsed", true)
 
 
 func set_statistics(value: CombatStatistics) -> void:
@@ -54,6 +68,7 @@ func set_collapsed(value: bool) -> void:
 		}
 		custom_minimum_size.x = size.x
 	collapsed = value
+	remembered_collapsed[team] = value
 	%Tabs.visible = not collapsed
 	%Scroll.visible = not collapsed
 	%CollapseButton.set_pressed_no_signal(collapsed)

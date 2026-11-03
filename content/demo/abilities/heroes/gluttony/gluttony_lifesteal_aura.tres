@@ -47,8 +47,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.gluttony_lifesteal_aura"
-display_name = "Shared Feast"
-description = "Gluttony and allies within {e0.radius} [heal]heal for {e0.lifesteal_percent}% of the damage[/heal] their basic attacks deal."
+display_name = "Banquet Aura"
+description = "Gluttony and allies within {e0.radius} [heal]heal for {e0.lifesteal_percent}% of the damage[/heal] their basic attacks deal.
+[lore]A vampiric aura with table manners: everyone gets a plate.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

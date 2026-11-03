@@ -56,6 +56,7 @@ presentation_style = &"ward"
 allowed_hero_ids = Array[StringName]([&"hero.glass_arcanist"])
 hero_levels = Array[ExtResource("2")]([SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4")])
 id = &"ability.lust_fallen_devotion"
-display_name = "Fallen Devotion"
-description = "Each other ally that dies this battle grants Lust [buff]+{e0.percent_per_death}% Max HP, damage and armor[/buff]."
+display_name = "Approval of the Fallen"
+description = "Each other ally that dies this battle grants Lust [buff]+{e0.percent_per_death}% Max HP, damage and armor[/buff].
+[lore]Every lost companion is approval she will never get back. She makes them pay for it.[/lore]"
 tags = Array[StringName]([&"ability", &"passive", &"lust", &"scaling"])

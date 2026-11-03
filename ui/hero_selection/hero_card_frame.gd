@@ -1,12 +1,13 @@
 extends Control
 
 
-## Decorative frame of a Hero Selection card.
-## Both states use the gothic bronze frame. Selected cards add a pulsing
-## identity-colored aura, lit gems in the corners and a bronze crown on the top
-## edge whose gem count equals the Hero's roster position.
+## Decorative frame of a Hero Selection card: a single frame in the Hero's colour
+## (see _draw_frame). Selected cards light it, add a soft glow, lit gems on the cut
+## corners and a crown on the top edge whose gem count equals the roster position.
 
-const CUT := 26.0
+const CUT := 24.0
+## The frame hugs the clipped artwork (ChamferClip inset 25, cut 22).
+const FRAME_INSET := 23.0
 const CORNER_GEM_SIZE := 34.0
 const CROWN_GEM_SIZE := 40.0
 const CROWN_GEM_SPACING := 44.0
@@ -24,7 +25,6 @@ var flash := 0.0:
 
 var _time := 0.0
 var _flash_tween: Tween
-var _bronze_box: StyleBoxTexture
 
 
 func _ready() -> void:
@@ -71,64 +71,67 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var outer_rect := Rect2(Vector2(5, 5), size - Vector2(10, 10))
+	var outer_rect := Rect2(Vector2.ONE * FRAME_INSET, size - Vector2.ONE * FRAME_INSET * 2.0)
 	if selected:
 		_draw_selected(outer_rect)
 	else:
 		_draw_idle(outer_rect)
 
 
-func _bronze() -> StyleBoxTexture:
-	if _bronze_box == null:
-		_bronze_box = OrnateFrame.bronze_box(false)
-	return _bronze_box
+## One frame in the Hero's colour: a dark bevel, the coloured band with a light top
+## edge, small diamonds on the cut corners. Idle cards show it dimmed; selected cards
+## light it, add a soft glow outside, lit gems and the crown.
+func _draw_frame(rect: Rect2, strength: float, pulse: float) -> void:
+	var band := accent_color.lerp(Color(0.1, 0.08, 0.07), 0.55 - 0.55 * strength)
+	var light := accent_color.lightened(0.35 + 0.25 * pulse * strength)
+	# Bevel shadow under the band.
+	draw_polyline(_chamfer(rect.grow(1.5), CUT + 1.0), Color(0, 0, 0, 0.75), 5.0, true)
+	# The band itself and its lit inner edge.
+	draw_polyline(_chamfer(rect, CUT), band, 3.5, true)
+	draw_polyline(_chamfer(rect.grow(-2.5), CUT - 1.0), Color(light, 0.35 + 0.45 * strength), 1.0, true)
+	for corner in _cut_midpoints(rect):
+		var radius := 5.0 + 2.0 * strength
+		var diamond := PackedVector2Array([
+			corner + Vector2(0, -radius), corner + Vector2(radius, 0), corner + Vector2(0, radius), corner + Vector2(-radius, 0),
+		])
+		draw_colored_polygon(diamond, Color(0.04, 0.03, 0.03))
+		diamond.append(diamond[0])
+		draw_polyline(diamond, Color(light, 0.5 + 0.5 * strength), 1.5, true)
 
 
 func _draw_idle(outer_rect: Rect2) -> void:
-	var box := _bronze()
-	box.modulate_color = Color(1.0, 0.96, 0.9) if active else Color(0.72, 0.68, 0.62)
-	draw_style_box(box, outer_rect)
-	var line := accent_color
-	line.a = 0.35 if active else 0.18
-	draw_polyline(_chamfer(outer_rect.grow(-12.0), CUT - 8.0), line, 1.5, true)
-	if dim_gem != null:
-		for corner in _corner_points(outer_rect):
-			_draw_gem(dim_gem, corner, CORNER_GEM_SIZE * 0.66, Color(0.8, 0.78, 0.74, 0.75 if active else 0.5))
+	_draw_frame(outer_rect, 0.55 if active else 0.25, 0.0)
 
 
 func _draw_selected(outer_rect: Rect2) -> void:
 	var pulse := 0.5 + 0.5 * sin(_time * 2.4)
 	var glow := accent_color.lightened(0.15)
-
-	# Identity-colored aura outside the bronze frame.
-	for step in 4:
+	# Soft glow outside the frame, in the Hero's colour.
+	for step in 6:
 		var halo := glow
-		halo.a = (0.26 - step * 0.06) * (0.6 + 0.4 * pulse) + flash * 0.16
-		draw_polyline(_chamfer(outer_rect.grow(step * 3.0), CUT + step * 2.0), halo, 5.0, true)
-	# Inner tint creeping from the edges.
-	for step in 5:
-		var tint := glow
-		tint.a = (0.1 - step * 0.018) * (0.75 + 0.25 * pulse) + flash * 0.05
-		draw_polyline(_chamfer(outer_rect.grow(-14.0 - step * 7.0), maxf(CUT - 10.0 - step * 3.0, 4.0)), tint, 8.0, true)
-
-	var box := _bronze()
-	box.modulate_color = Color(1.0, 1.0, 1.0).lerp(Color(1.3, 1.15, 0.92), 0.4 + 0.3 * pulse + flash * 0.3)
-	draw_style_box(box, outer_rect)
-	var line := accent_color.lightened(0.3)
-	line.a = 0.75
-	draw_polyline(_chamfer(outer_rect.grow(-12.0), CUT - 8.0), line, 2.0, true)
-
+		halo.a = (0.16 - step * 0.025) * (0.6 + 0.4 * pulse) + flash * 0.12
+		draw_polyline(_chamfer(outer_rect.grow(3.0 + step * 2.5), CUT + step * 1.5), halo, 3.0, true)
+	_draw_frame(outer_rect, 1.0, pulse)
 	_draw_crown(Vector2(size.x * 0.5, outer_rect.position.y), pulse)
-
 	if lit_gem != null:
 		var gem_tint := Color(1, 1, 1, 1).lerp(Color(1.35, 1.35, 1.35), pulse * 0.4 + flash * 0.6)
-		for corner in _corner_points(outer_rect):
-			_draw_gem(lit_gem, corner, CORNER_GEM_SIZE, gem_tint)
-
+		for corner in _cut_midpoints(outer_rect):
+			_draw_gem(lit_gem, corner, CORNER_GEM_SIZE * 0.8, gem_tint)
 	if flash > 0.0:
 		var flash_color := accent_color.lightened(0.6)
 		flash_color.a = flash * 0.2
 		draw_colored_polygon(_chamfer(outer_rect, CUT, false), flash_color)
+
+
+## Middle of each cut corner edge.
+func _cut_midpoints(rect: Rect2) -> Array[Vector2]:
+	var half := CUT * 0.5
+	return [
+		rect.position + Vector2(half, half),
+		Vector2(rect.end.x - half, rect.position.y + half),
+		rect.end - Vector2(half, half),
+		Vector2(rect.position.x + half, rect.end.y - half),
+	]
 
 
 func _draw_crown(center: Vector2, pulse: float) -> void:
@@ -136,7 +139,8 @@ func _draw_crown(center: Vector2, pulse: float) -> void:
 	var width := (count - 1) * CROWN_GEM_SPACING
 	var crest := OrnateFrame.CREST_TEXTURE
 	var crest_size := Vector2(width + 170.0, (width + 170.0) * crest.get_height() / crest.get_width())
-	draw_texture_rect(crest, Rect2(center - crest_size * 0.5, crest_size), false, Color(1.15, 1.05, 0.9))
+	# The crest in the Hero's colour, so the frame reads as one piece.
+	draw_texture_rect(crest, Rect2(center - crest_size * 0.5, crest_size), false, Color(0.75, 0.75, 0.75).lerp(accent_color.lightened(0.45), 0.7))
 	if lit_gem == null:
 		return
 	var tint := Color(1, 1, 1, 1).lerp(Color(1.4, 1.4, 1.4, 1), pulse * 0.35 + flash * 0.65)

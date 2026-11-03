@@ -4,6 +4,7 @@ extends RefCounted
 
 const OFFER_COUNT := 2
 const UINT32_RANGE := 4294967296.0
+const ANALYTICS := preload("res://data/runtime/run_analytics.gd")
 
 
 static func prepare_reward(run_state: RunState, registry: Node) -> Dictionary:
@@ -54,7 +55,8 @@ static func choose(run_state: RunState, offer_id: String, registry: Node) -> Dic
 	var ability := registry.get_definition(selected.ability_id, false) as AbilityDefinition
 	if hero == null or hero.life_state == HeroState.EXECUTED or ability == null or not ability.is_allowed_for_hero(hero.definition_id):
 		return _failure("The selected Hero or ability is no longer eligible.")
-	if hero.owned_ability_ids.has(ability.id):
+	var was_upgrade := hero.owned_ability_ids.has(ability.id)
+	if was_upgrade:
 		if not hero.upgrade_ability(ability.id):
 			return _failure("That ability is already at maximum level.")
 	else:
@@ -62,6 +64,7 @@ static func choose(run_state: RunState, offer_id: String, registry: Node) -> Dic
 			return _failure("That Hero has no free ability slot.")
 		if not hero.unlock_ability(ability.id) or not hero.equip_ability(ability.id):
 			return _failure("The new ability could not be equipped.")
+	ANALYTICS.hero_choice(staged, staged.pending_hero_ability_reward.offers, String(ability.id), was_upgrade, hero.ability_level(ability.id))
 	staged.pending_hero_ability_reward.offers.clear()
 	staged.pending_hero_ability_reward.hero_level_up_queue.pop_front()
 	var next_result := prepare_reward(staged, registry)

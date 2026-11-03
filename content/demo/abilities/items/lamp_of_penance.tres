@@ -14,8 +14,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_lamp_of_penance"
-display_name = "Light of Penance"
-description = "[heal]Heals {e0.amount} HP[/heal] to the ally with the lowest HP within {search}."
+display_name = "Keeper's Light"
+description = "[heal]Heals {e0.amount} HP[/heal] to the ally with the lowest HP within {search}.
+[lore]A small circle of light for the most wounded.[/lore]"
 kind = 0
 cooldown_seconds = 10.0
 targeting_policy = 2

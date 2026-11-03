@@ -63,6 +63,7 @@ func _test_emission_points() -> void:
 		sprite.animation = &"attack"
 		sprite.frame = frame
 		sprite.flip_h = false
+		sprite.scale = Vector2.ONE * source.unit_sprite_base_scale * float(source.unit_sprite_animation_scales.get(&"attack", 1.0))
 		source._update_unit_sprite_offset()
 		var texture := sprite.sprite_frames.get_frame_texture(&"attack", frame)
 		var drawn_tip: Vector2 = source.position + sprite.position + (Vector2(config.projectile_tip) - texture.get_size() * 0.5) * sprite.scale

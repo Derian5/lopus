@@ -17,8 +17,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_banner_of_fallen"
-display_name = "Banner of the Fallen"
-description = "Aura {e0.radius}: allied Soldiers [buff]deal +{e0.soldier_percent}% damage[/buff], veterans (Veterancy {e0.veteran_min_level}+) [buff]+{e0.veteran_percent}%[/buff]."
+display_name = "Rally Point Aura"
+description = "Aura {e0.radius}: allied Soldiers [buff]deal +{e0.soldier_percent}% damage[/buff], veterans (Veterancy {e0.veteran_min_level}+) [buff]+{e0.veteran_percent}%[/buff].
+[lore]Veterans fight harder near the flag. Rally points matter.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

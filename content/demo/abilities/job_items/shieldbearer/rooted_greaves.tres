@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/job_item_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+effect_id = &"effect.item_job_shieldbearer_rooted_greaves"
+mechanic = &"knockback_resistance"
+parameters = {
+"percent": 80
+}
+
+[resource]
+script = ExtResource("1")
+id = &"ability.item_job_shieldbearer_rooted_greaves"
+display_name = "Unrelenting Footing"
+description = "[buff]Reduces knockback suffered by the wearer by {e0.parameters.percent}%[/buff].
+[lore]Fus, ro... nope.[/lore]"
+kind = 1
+cooldown_seconds = 0.0
+targeting_policy = 0
+delivery_method = 0
+priority = 180
+area_radius = 0.0
+available_to_heroes = false
+effects = Array[AbilityEffect]([SubResource("Effect")])
+tags = Array[StringName]([&"ability", &"item", &"job_item", &"passive"])
+presentation_style = &"ward"

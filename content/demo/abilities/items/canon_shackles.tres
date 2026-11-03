@@ -26,8 +26,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_canon_shackles"
-display_name = "Canon's Shackles"
-description = "[cc]Roots the enemy with the highest damage[/cc] for {e0.status.default_duration}s."
+display_name = "Shackles of War"
+description = "[cc]Roots the enemy with the highest damage[/cc] for {e0.status.default_duration}s.
+[lore]Their best fighter goes nowhere.[/lore]"
 kind = 0
 cooldown_seconds = 14.0
 targeting_policy = 8

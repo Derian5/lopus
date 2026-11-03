@@ -2,25 +2,27 @@
 
 [ext_resource type="Script" uid="uid://b8ihwtri18wmf" path="res://content/definitions/job_definition.gd" id="1"]
 [ext_resource type="Script" uid="uid://bnuunit56pw5x" path="res://content/definitions/stat_block.gd" id="2"]
+[ext_resource type="Texture2D" path="res://graphics/ui/jobs/warrior.png" id="job_icon"]
 
 [sub_resource type="Resource" id="Modifiers"]
 script = ExtResource("2")
 max_hp = 320.0
-damage = 13.0
-attack_speed = 0.5
+damage = 21.0
+attack_speed = 0.7
 movement_speed = 0.0
 attack_range = 0.0
 armor = 50.0
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("job_icon")
 stat_modifiers = SubResource("Modifiers")
 attack_definition_id = &"attack.basic_melee"
 available_ability_ids = Array[StringName]([&"ability.warrior_professionalism_bloodthirst_tier_1", &"ability.warrior_professionalism_bloodthirst_tier_2"])
 restriction_tags = Array[StringName]([&"soldier"])
 capacity_price = 90
 unlock_price = 160
-placeholder_color = Color(0.78, 0.3, 0.22, 1)
+placeholder_color = Color(0.769, 0.808, 0.847, 1)
 id = &"job.warrior"
 display_name = "Warrior"
 description = "Durable frontline fighter. Trained Warriors drain life and shred enemy armor."

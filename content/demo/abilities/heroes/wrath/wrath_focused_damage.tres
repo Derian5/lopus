@@ -55,8 +55,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.wrath_focused_damage"
-display_name = "Fixation"
-description = "Each basic attack marks the target for {e0.stack_duration}s. Every mark adds [dmg]+{e0.damage_per_stack} damage[/dmg] to Wrath's attacks against it."
+display_name = "Grudge Swipes"
+description = "Each basic attack marks the target for {e0.stack_duration}s. Every mark adds [dmg]+{e0.damage_per_stack} damage[/dmg] to Wrath's attacks against it.
+[lore]Each hit remembers the last one. Fury swipes with a longer memory.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

@@ -45,8 +45,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.lust_guardian_desire"
-display_name = "Guardian Desire"
-description = "When an enemy comes within {e0.activation_radius}, the ally with the highest Max HP within {e0.ally_radius} gains [shield]+{e0.armor_bonus} armor[/shield] for {e0.duration}s and [cc]taunts every enemy[/cc] to attack it."
+display_name = "Inner Fire of Desire"
+description = "When an enemy comes within {e0.activation_radius}, the ally with the highest Max HP within {e0.ally_radius} gains [shield]+{e0.armor_bonus} armor[/shield] for {e0.duration}s and [cc]taunts every enemy[/cc] to attack it.
+[lore]A priest's inner fire, lit by jealousy.[/lore]"
 cooldown_seconds = 10.0
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

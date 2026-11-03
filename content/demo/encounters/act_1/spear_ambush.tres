@@ -4,13 +4,16 @@
 
 [resource]
 script = ExtResource("1")
+reinforcement_enemy_ids = Array[StringName]([&"enemy.raider", &"enemy.raider"])
+reinforcement_alive_threshold = 2
+reinforcement_entry_direction = 1
 enemy_ids = Array[StringName]([&"enemy.raider", &"enemy.raider", &"enemy.raider", &"enemy.raider", &"enemy.ogre_bonebreaker"])
 gold_reward = 125
 enemy_power = 1.73
 min_encounter_index = 1
 max_encounter_index = 3
 difficulty_hint = "Low"
-key_properties = Array[String](["A Bonebreaker leaps into your back line", "Brutes hold the front"])
+key_properties = Array[String](["A Bonebreaker crushes clustered foes and returns damage", "Brutes hold the front"])
 is_unknown = false
 is_boss = false
 id = &"encounter.spear_ambush"

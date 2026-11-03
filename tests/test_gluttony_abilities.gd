@@ -104,7 +104,7 @@ func _test_lifesteal_aura() -> void:
 	root.add_child(panel)
 	ranged_unit.position = Vector2(320, 300)
 	panel.show_combatant(ranged_unit)
-	_check(panel.status_summary_text().contains("Shared Feast") and panel.status_summary_text().contains("16%"), "Active aura lifesteal appears in status indicator tooltips.")
+	_check(panel.status_summary_text().contains("Banquet Aura") and panel.status_summary_text().contains("16%"), "Active aura lifesteal appears in status indicator tooltips.")
 	panel.free()
 	session.free()
 

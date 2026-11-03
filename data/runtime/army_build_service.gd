@@ -1,6 +1,8 @@
 class_name ArmyBuildService
 extends RefCounted
 
+const JOB_ITEMS := preload("res://data/runtime/job_item_service.gd")
+
 
 static func perform_drop(run_state: RunState, source: Dictionary, target: Dictionary, registry: Node) -> Dictionary:
 	if run_state == null or run_state.run_phase != &"management":
@@ -33,7 +35,7 @@ static func _purchase_source(staged: RunState, source: Dictionary, registry: Nod
 			break
 	if offer == null:
 		return _failure("That Market offer is no longer available.")
-	if offer.offer_type not in [&"job_ability", &"hero_item"]:
+	if offer.offer_type not in [&"job_ability", &"hero_item", &"job_item"]:
 		return _failure("This offer has no build slot. Double-click it to buy.")
 	var old_instances: Dictionary = {}
 	for item in staged.inventory.items:
@@ -41,6 +43,9 @@ static func _purchase_source(staged: RunState, source: Dictionary, registry: Nod
 	var result := MarketService.buy_offer(staged, offer_id, registry, false)
 	if not result.ok:
 		return result
+	if offer.offer_type == &"job_item":
+		var current := JOB_ITEMS.build(staged, StringName(offer.target_id))
+		return {"ok": true, "error": "", "source": {"source": &"job_item", "job_id": offer.target_id, "item_id": offer.content_id, "slot_index": current.item_ids.find(offer.content_id)}}
 	if offer.offer_type == &"hero_item":
 		for item in staged.inventory.items:
 			var instance_id := StringName(item.get("instance_id", ""))
@@ -60,9 +65,19 @@ static func _purchase_source(staged: RunState, source: Dictionary, registry: Nod
 static func _apply(staged: RunState, source: Dictionary, target: Dictionary, registry: Node) -> Dictionary:
 	var source_type := StringName(source.get("source", ""))
 	var target_type := StringName(target.get("target", ""))
+	if source_type == &"job_item":
+		if target_type == &"job_equipment":
+			return JOB_ITEMS.move(staged, source, target)
+		if target_type == &"sell":
+			return JOB_ITEMS.sell(staged, source, registry)
+		return _failure("Shared Job items only fit their own Job's equipment slots.")
 	if source_type == &"soldier" and target_type == &"job":
 		return _assign_job(staged, int(source.get("soldier_index", -1)), StringName(target.get("job_id", "")), registry)
 	if source_type == &"inventory_item" and target_type == &"equipment":
+		var hero_index := int(target.get("owner_index", -1))
+		var instance_id := StringName(source.get("instance_id", ""))
+		if StringName(target.get("owner_kind", "")) == &"hero" and hero_index >= 0 and hero_index < staged.heroes.size() and not staged.inventory.can_transfer_to(instance_id, staged.heroes[hero_index].unique_id):
+			return _failure(EquipmentService.transfer_explanation(staged, instance_id, registry))
 		var slot_index := _resolve_slot(staged, target)
 		if slot_index < 0:
 			return _failure("That Hero has no free item slot. Sell an item by dragging it onto the Market.")
@@ -122,6 +137,8 @@ static func _move_equipped_item(staged: RunState, source: Dictionary, target: Di
 		from_ids[from_slot] = from_ids[to_slot]
 		from_ids[to_slot] = instance_id
 		return {"ok": true, "error": "", "action": &"equipment_changed"}
+	if not staged.inventory.can_transfer_to(instance_id, staged.heroes[to_index].unique_id):
+		return _failure(EquipmentService.transfer_explanation(staged, instance_id, registry))
 	var replaced: StringName = to_ids[to_slot] if to_slot >= 0 and to_slot < to_ids.size() else &""
 	if replaced.is_empty():
 		if to_ids.size() >= HeroState.MAX_ITEM_SLOTS:
@@ -277,6 +294,7 @@ static func _commit_build_state(target: RunState, source: RunState) -> void:
 	target.unlocked_job_ids = source.unlocked_job_ids
 	target.inventory = source.inventory
 	target.market = source.market
+	target.analytics = source.analytics
 
 
 static func _assigned_count(run_state: RunState, job_id: StringName) -> int:

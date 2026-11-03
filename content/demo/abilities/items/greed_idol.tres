@@ -22,8 +22,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_greed_idol"
-display_name = "Marauder's Hoard"
-description = "[buff]+{e0.percent_per_step}% damage and Max HP[/buff] for every {e0.gold_step} Gold you hold (up to +{e0.max_percent}%). After a won battle [gold]+{e1.gold} Gold[/gold]."
+display_name = "Outlaw's Hoard"
+description = "[buff]+{e0.percent_per_step}% damage and Max HP[/buff] for every {e0.gold_step} Gold you hold (up to +{e0.max_percent}%). After a won battle [gold]+{e1.gold} Gold[/gold].
+[lore]More gold, more muscle. Cheat codes not accepted.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

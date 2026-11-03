@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 700.0
+value = 350.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "damage"
 operation = 0
-value = 80.0
+value = 40.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "armor"
 operation = 0
-value = 15.0
+value = 7.0
 
 [resource]
 script = ExtResource("1")
@@ -29,9 +29,9 @@ category = 4
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([&"ability.item_pride_crown"])
 allowed_hero_ids = Array[StringName]([&"hero.control_savant"])
-price = 750
-sell_price = 375
+price = 500
+sell_price = 250
 id = &"item.pride_crown"
-display_name = "Crown of Unbroken Majesty"
-description = "Forged for a single Sin."
+display_name = "Crown of the Lonely Throne"
+description = "Meant to be worn alone, on a frozen throne. The solitude is a feature."
 tags = Array[StringName]([&"item", &"hero", &"unique", &"unique"])

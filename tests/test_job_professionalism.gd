@@ -168,8 +168,8 @@ func _test_impact_aoe_and_burn() -> void:
 func _test_tooltips() -> void:
 	var job_text := ContentButton.describe_content(&"job.archer")
 	var ability_text := ContentButton.describe_content(&"ability.archer_professionalism_fire_arrow_tier_1")
-	_check(job_text.contains("MARKET SKILLS") and job_text.contains("Level 1: Fire Arrow I") and job_text.contains("Level 2: Fire Arrow II") and not job_text.contains("PROFESSIONALISM"), "Job tooltip lists purchasable levels instead of assignment thresholds.")
-	_check(ability_text.contains("EMPOWERED ATTACK") and ability_text.contains("radius.png[/img] [b]150[/b]") and ability_text.contains("50[/b] damage"), "Ability tooltip identifies empowered attacks, radius and damage from data.")
+	_check(job_text.contains("MARKET SKILLS") and job_text.contains("Level 1: Searing Arrows I") and job_text.contains("Level 2: Searing Arrows II") and not job_text.contains("PROFESSIONALISM"), "Job tooltip lists purchasable levels instead of assignment thresholds.")
+	_check(ability_text.contains("EMPOWERED ATTACK") and ability_text.contains("Radius[/color] [b]150 px[/b]") and ability_text.contains("50[/b] damage"), "Ability tooltip identifies empowered attacks, radius and damage from data.")
 
 
 func _test_management_preview() -> void:
@@ -184,7 +184,7 @@ func _test_management_preview() -> void:
 	screen._select_unit("soldier", 0)
 	var ability_rows := screen.get_node("%AbilityRows")
 	var has_fire_arrow_icon := ability_rows.get_children().any(func(slot: Node) -> bool: return slot is ContentIconButton and slot.content_id == &"ability.archer_professionalism_fire_arrow_tier_1")
-	_check(ability_rows.get_child_count() >= HeroState.MAX_ABILITY_SLOTS and has_fire_arrow_icon, "Management shows unpurchased skills and reserves four icon slots.")
+	_check(ability_rows.get_child_count() == HeroState.MAX_ABILITY_SLOTS and has_fire_arrow_icon, "The Soldier inspector shows unpurchased skills inside its four ability slots.")
 	var preview := ability_rows.get_children().filter(func(slot: Node) -> bool: return slot is ContentIconButton and slot.content_id == &"ability.archer_professionalism_fire_arrow_tier_1")[0] as ContentIconButton
 	_check(preview.locked and preview.badge_text == "NOT BOUGHT" and preview.tooltip_override.contains("NOT PURCHASED"), "Unpurchased skills explain that they must be bought in the Market.")
 	var archer_heading := screen.get_node("%Roster").get_children().filter(func(row: Node) -> bool: return row is ManagementDropSlot and row.target_payload.get("job_id", &"") == &"job.archer")

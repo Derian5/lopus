@@ -131,7 +131,7 @@ static func route_enemy_power(run_state: RunState) -> float:
 
 
 ## Enemy power grows damage faster than health so late battles get deadlier
-## instead of longer (the 120-second limit awards stalled fights by remaining HP).
+## instead of merely longer. Stalled fights now escalate the enemy army after 90s.
 static func enemy_hp_multiplier(power: float) -> float:
 	return pow(maxf(power, 0.01), 0.85)
 

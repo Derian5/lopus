@@ -14,8 +14,9 @@ radius = 130.0
 script = ExtResource("1")
 presentation_icon = ExtResource("2")
 id = &"ability.bog_king_slam"
-display_name = "Mire Slam"
-description = "The next basic attack also deals [dmg]{e0.damage_multiplier:pct}% damage[/dmg] to every enemy within {e0.radius}."
+display_name = "Thunder Clap of the Mire"
+description = "The next basic attack also deals [dmg]{e0.damage_multiplier:pct}% damage[/dmg] to every enemy within {e0.radius}.
+[lore]A mountain king's thunder clap, if the mountain were made of mud.[/lore]"
 cooldown_seconds = 7.0
 initial_cooldown_seconds = 2.0
 targeting_policy = 0

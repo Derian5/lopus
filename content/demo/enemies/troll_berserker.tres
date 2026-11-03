@@ -15,9 +15,9 @@ armor = 10.0
 [resource]
 script = ExtResource("1")
 base_stats = SubResource("Stats")
-ability_ids = Array[StringName]([&"ability.troll_blood", &"ability.troll_berserk"])
+ability_ids = Array[StringName]([&"ability.ogre_bone_leap", &"ability.troll_blood", &"ability.troll_berserk"])
 placeholder_color = Color(0.3, 0.55, 0.36, 1)
 id = &"enemy.troll_berserker"
 display_name = "Troll Berserker"
-description = "A fast, frenzied troll that runs past the front line to tear into archers and priests. Its blood knits its wounds shut with every blow it takes."
+description = "A fast, frenzied troll that leaps over the front line to tear into archers and priests. Its blood knits its wounds shut with every blow it takes."
 tags = Array[StringName]([&"enemy", &"melee", &"troll", &"regeneration"])

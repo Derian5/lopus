@@ -2,6 +2,21 @@ extends SceneTree
 
 
 const MAIN_SCENE := preload("res://main.tscn")
+const MANAGEMENT_SCENE := preload("res://ui/management/management.tscn")
+
+class ChoiceStream:
+	extends RngStreamState
+	var first_value := 0
+	var first := true
+	func next_u32() -> int:
+		if first:
+			first = false
+			return first_value
+		return super.next_u32()
+
+class EmptyRegistry:
+	extends Node
+	var definitions: Dictionary = {}
 
 var failures := 0
 var registry: Node
@@ -14,11 +29,13 @@ func _initialize() -> void:
 func _run() -> void:
 	registry = root.get_node("ContentRegistry")
 	_test_generation_and_bias()
+	_test_army_probability_and_legacy_slots()
 	_test_buy_transactions()
 	_test_reroll_transactions()
 	_test_pin_refresh_transactions()
 	_test_sell_transactions()
 	await _test_post_combat_visit()
+	await _test_free_reroll_ui()
 	if failures == 0:
 		print("Stage 11 economy and Market tests passed.")
 		quit()
@@ -30,20 +47,15 @@ func _run() -> void:
 func _test_generation_and_bias() -> void:
 	var first := DemoRunFactory.create_starting_run(1111)
 	var second := DemoRunFactory.create_starting_run(1111)
-	_check(first.market.offers.size() >= 5 and first.market.offers.size() <= 7, "Market generates five to seven offers.")
+	_check(first.market.offers.size() == 3, "Market generates exactly three offers.")
 	_check(first.market.to_dictionary() == second.market.to_dictionary(), "Equal seeds generate identical persisted offers.")
 	_check(first.market_rng.to_dictionary() == second.market_rng.to_dictionary(), "Equal generation consumes identical Market RNG draws.")
 	var offer_ids: Dictionary = {}
-	var has_hero_offer := false
-	var has_army_offer := false
 	for offer in first.market.offers:
 		_check(offer.is_valid(), "Every generated offer has a complete schema.")
 		_check(not offer_ids.has(offer.offer_id), "Generated offer IDs are unique.")
 		offer_ids[offer.offer_id] = true
-		has_hero_offer = has_hero_offer or offer.target_type == &"hero"
-		has_army_offer = has_army_offer or offer.target_type != &"hero"
 		_check(offer.offer_type != &"hero_ability", "Hero abilities never appear in generated Market offers.")
-	_check(has_hero_offer and has_army_offer, "Every assortment creates a Hero versus army decision.")
 
 	var eligible_types: Dictionary = {}
 	var has_innate_summon_offer := false
@@ -155,18 +167,29 @@ func _test_reroll_transactions() -> void:
 	restored.gold = 1000
 	var first := MarketService.reroll(run, registry)
 	var restored_first := MarketService.reroll(restored, registry)
-	_check(first.ok and restored_first.ok and first.price == 50, "The first reroll costs 50 Gold.")
+	_check(first.ok and restored_first.ok and first.price == 0 and run.gold == 1000 and run.market.free_reroll_used, "The first reroll is free and consumes its one-use allowance.")
 	_check(run.market.to_dictionary() == restored.market.to_dictionary(), "The next reroll after Load produces the same assortment.")
 	_check(run.market_rng.to_dictionary() == restored.market_rng.to_dictionary(), "Reroll commits the same persisted RNG state after Load.")
 	var second := MarketService.reroll(run, registry)
-	_check(second.ok and second.price == 75 and run.market.reroll_count == 2, "Sequential rerolls increase in price within one visit.")
+	_check(second.ok and second.price == 50 and run.market.reroll_count == 1, "The first paid reroll costs 50 Gold; free rerolls do not increase the paid price.")
+	var third := MarketService.reroll(run, registry)
+	_check(third.ok and third.price == 75 and run.market.reroll_count == 2, "Subsequent paid rerolls increase by 25 Gold.")
+	var same_visit := run.to_dictionary()
+	_check(MarketService.begin_visit(run, registry).ok and run.to_dictionary() == same_visit, "Reopening the same battle's Market does not regenerate offers or reset free/paid rerolls.")
+	run.encounter_index += 1
 	var visit := MarketService.begin_visit(run, registry)
-	_check(visit.ok and run.market.reroll_count == 0 and MarketService.reroll_price(run.market) == 50, "A new Market visit resets reroll escalation.")
+	_check(visit.ok and run.market.reroll_count == 0 and MarketService.reroll_price(run.market) == 0, "A new battle resets paid escalation and grants one free reroll.")
 
 	run.gold = 0
+	_check(MarketService.reroll(run, registry).ok and run.gold == 0, "The free reroll works with zero Gold.")
 	var before := run.to_dictionary()
 	var failed := MarketService.reroll(run, registry)
 	_check(not failed.ok and run.to_dictionary() == before, "A rejected reroll consumes neither Gold nor RNG state.")
+	var free_run := DemoRunFactory.create_starting_run(3335)
+	var empty := EmptyRegistry.new()
+	var before_failure := free_run.to_dictionary()
+	_check(not MarketService.reroll(free_run, empty).ok and free_run.to_dictionary() == before_failure, "Failed generation does not consume the free reroll, IDs, telemetry or RNG.")
+	empty.free()
 
 
 func _test_pin_refresh_transactions() -> void:
@@ -187,6 +210,7 @@ func _test_pin_refresh_transactions() -> void:
 	for index in run.market.offers.size():
 		if index != pinned_index:
 			_check(not old_ids.has(run.market.offers[index].offer_id), "Unlocked Market positions receive fresh offers.")
+	run.encounter_index += 1
 	var visit := MarketService.begin_visit(run, registry)
 	_check(visit.ok and run.market.offers[pinned_index].offer_id == pinned_offer.offer_id and run.market.reroll_count == 0, "Locked positions survive a new Market visit.")
 	_check(MarketService.set_offer_pinned(run, pinned_offer.offer_id, false).ok, "A Market position can be unlocked.")
@@ -245,8 +269,63 @@ func _test_post_combat_visit() -> void:
 	_check(main.active_run.market.offers[0].offer_id == pinned_offer_id and main.active_run.market.offers[0].is_pinned, "A locked Market position survives the post-combat refresh.")
 	var loaded := manager.load_run(registry)
 	_check(loaded.ok and loaded.run_state.market.to_dictionary() == main.active_run.market.to_dictionary(), "The post-combat Market visit is autosaved without regeneration on Load.")
+	_check(MarketService.reroll(main.active_run, registry).ok, "Post-combat free reroll can be consumed.")
+	_check(manager.save_run(main.active_run, registry).ok, "Consumed free reroll is autosaved.")
+	var after_free := manager.load_run(registry)
+	_check(after_free.ok and after_free.run_state.market.free_reroll_used and MarketService.reroll_price(after_free.run_state.market) == 50, "Actual Save/Load does not restore a consumed free reroll.")
 	main.free()
 	manager.delete_save()
+
+
+func _test_army_probability_and_legacy_slots() -> void:
+	var run := DemoRunFactory.create_starting_run(1112)
+	for roll in [0, 3006477107, 3006477108, 4294967295]:
+		var stream := ChoiceStream.new()
+		stream.initialize(71234)
+		stream.first_value = roll
+		var generated := MarketGenerator.generate_offers(run, registry, stream, 100)
+		var has_army := false
+		for offer: MarketOffer in generated.offers:
+			has_army = has_army or offer.target_type == &"job"
+		_check(generated.ok and generated.offers.size() == 3 and has_army == (float(roll) / 4294967296.0 < 0.70), "Army offer policy respects the exact 70% boundary.")
+	var pins: Array[MarketOffer] = []
+	for index in 3:
+		var offer := _offer("pinned-item-%d" % index, &"hero_item", &"item.bone_bell", 130, &"hero", "")
+		offer.is_pinned = true
+		pins.append(offer)
+	var stream := RngStreamState.new()
+	stream.initialize(512)
+	var pinned := MarketGenerator.generate_offers(run, registry, stream, 200, pins)
+	_check(pinned.ok and pinned.offers == pins and pinned.next_offer_serial == 200 and stream.draw_count == 0, "Three locked slots preserve their content instead of expanding the Market to force an army offer.")
+	var mixed: Array[MarketOffer] = [pins[0], null, pins[2]]
+	var guarantee := ChoiceStream.new()
+	guarantee.initialize(513)
+	var refreshed := MarketGenerator.generate_offers(run, registry, guarantee, 200, mixed)
+	_check(refreshed.ok and refreshed.offers[0] == pins[0] and refreshed.offers[2] == pins[2] and refreshed.offers[1].target_type == &"job", "Army guarantee is applied to free slots without overwriting pins.")
+	var old := {"offers": [], "reroll_count": 2, "next_offer_serial": 50}
+	for index in 7:
+		var offer := _offer("old-slot-%d" % index, &"hero_item", &"item.bone_bell", 130, &"hero", "")
+		offer.is_pinned = index in [0, 6]
+		old.offers.append(offer.to_dictionary())
+	var migrated := MarketState.from_dictionary(old)
+	_check(migrated.offers.size() == 3 and migrated.offers[0].offer_id == "old-slot-0" and migrated.offers.any(func(offer: MarketOffer) -> bool: return offer.offer_id == "old-slot-6"), "Older wide Markets compact to three slots while preserving pins.")
+	_check(not migrated.free_reroll_used and migrated.reroll_count == 2, "Old saves gain the new free reroll without erasing their paid escalation.")
+
+
+func _test_free_reroll_ui() -> void:
+	var run := DemoRunFactory.create_starting_run(5556)
+	run.gold = 0
+	var screen := MANAGEMENT_SCENE.instantiate()
+	root.add_child(screen)
+	screen.setup(run)
+	await process_frame
+	var button := screen.get_node("%MarketRows").find_child("RerollButton", true, false) as Button
+	_check(button != null and button.text.contains("FREE"), "Management clearly labels the available free reroll.")
+	screen._on_market_reroll_pressed()
+	await process_frame
+	button = screen.get_node("%MarketRows").find_child("RerollButton", true, false) as Button
+	_check(button != null and button.text.contains("50 G") and run.gold == 0, "Management shows the paid price after the free reroll.")
+	screen.free()
 
 
 func _offer(

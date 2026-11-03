@@ -3,6 +3,8 @@ extends RefCounted
 
 
 const PROGRESSION_ID := &"progression.demo"
+const UNIT_REWARDS := preload("res://data/runtime/unit_reward_service.gd")
+const ANALYTICS := preload("res://data/runtime/run_analytics.gd")
 
 
 static func apply(result: CombatResult, run_state: RunState, registry: Node) -> bool:
@@ -38,6 +40,8 @@ static func apply(result: CombatResult, run_state: RunState, registry: Node) -> 
 		"permanent_stat_gains": [],
 		"xp_bonus_percent": _envy_xp_bonus_percent(result),
 	}
+	ANALYTICS.record_battle(run_state, result, registry)
+	_record_run_statistics(result, run_state)
 	var xp_bonus_percent := float(summary.xp_bonus_percent)
 	if encounter.is_boss and result.winner == &"player":
 		run_state.pending_execution_contributions.clear()
@@ -156,7 +160,9 @@ static func apply(result: CombatResult, run_state: RunState, registry: Node) -> 
 		if run_state.current_act == 2 and run_state.encounter_index >= route.act_two_battle_count:
 			run_state.run_status = RunState.STATUS_DEMO_COMPLETE
 	_consume_runtime_modifiers(run_state)
+	run_state.inventory.lock_after_battle(run_state.heroes)
 	run_state.applied_combat_result_ids.append(result.result_id)
+	UNIT_REWARDS.record_battle(run_state, result.result_id, summary.contribution_changes)
 	result.application_summary = summary
 	return true
 
@@ -193,6 +199,41 @@ static func _empty_contribution(hero_id: String) -> Dictionary:
 			"total_xp": 0,
 		},
 	}
+
+
+## Run totals for the run outcome screen: battles, gold, foes slain, soldiers lost and
+## each Hero's damage, kills and healing over the run.
+static func _record_run_statistics(result: CombatResult, run_state: RunState) -> void:
+	var stats := run_state.run_statistics
+	stats["battles_fought"] = int(stats.get("battles_fought", 0)) + 1
+	if result.winner == &"player":
+		stats["battles_won"] = int(stats.get("battles_won", 0)) + 1
+		stats["gold_earned"] = int(stats.get("gold_earned", 0)) + result.gold_reward
+	var heroes: Dictionary = stats.get("heroes", {})
+	var kills := 0
+	# Kills belong to the actual actor, including summons. Owner attribution for
+	# XP/damage is separate and must not drop or double-count summon kills here.
+	for data in result.unit_statistics:
+		if data.has("kills_by_team"):
+			kills += int(data.kills_by_team.get(str(CombatUnitSnapshot.Team.PLAYER), 0))
+		elif int(data.get("team", -1)) == CombatUnitSnapshot.Team.PLAYER:
+			kills += int(data.get("kills", 0))
+	for hero in run_state.heroes:
+		var data := result.get_unit_statistics(hero.unique_id)
+		if data.is_empty():
+			continue
+		var entry: Dictionary = heroes.get(hero.unique_id, {"definition_id": String(hero.definition_id)})
+		for metric in ["damage_dealt", "kills", "healing", "damage_taken"]:
+			entry[metric] = float(entry.get(metric, 0.0)) + float(data.get(metric, 0.0))
+		heroes[hero.unique_id] = entry
+	stats["heroes"] = heroes
+	for soldier in run_state.soldiers:
+		var data := result.get_unit_statistics(soldier.unique_id)
+		if data.is_empty():
+			continue
+		if not bool(data.get("alive", true)):
+			stats["soldiers_lost"] = int(stats.get("soldiers_lost", 0)) + 1
+	stats["enemies_slain"] = int(stats.get("enemies_slain", 0)) + kills
 
 
 static func _update_lifetime_statistics(soldier: SoldierState, data: Dictionary) -> void:

@@ -52,8 +52,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.despair_withering_touch"
-display_name = "Withering Touch"
-description = "Basic attacks that damage HP [debuff]permanently slow the target's attacks by {e0.attack_speed_reduction_per_stack}%[/debuff] per stack, up to {e0.max_stacks} stacks."
+display_name = "Decrepit Touch"
+description = "Basic attacks that damage HP [debuff]permanently slow the target's attacks by {e0.attack_speed_reduction_per_stack}%[/debuff] per stack, up to {e0.max_stacks} stacks.
+[lore]Slower, older, sadder. A necromancer's favourite curse, by hand.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

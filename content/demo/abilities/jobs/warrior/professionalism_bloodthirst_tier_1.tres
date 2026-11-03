@@ -14,8 +14,9 @@ script = ExtResource("1")
 price = 150
 presentation_icon = ExtResource("icon")
 id = &"ability.warrior_professionalism_bloodthirst_tier_1"
-display_name = "Bloodthirst I"
-description = "Basic attacks [heal]heal for {e0.lifesteal_percent}%[/heal] of the damage dealt."
+display_name = "Vampiric Blows I"
+description = "Basic attacks [heal]heal for {e0.lifesteal_percent}%[/heal] of the damage dealt.
+[lore]A vampiric aura for one sword arm. Warriors do not share.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

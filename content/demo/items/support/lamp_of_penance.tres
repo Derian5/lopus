@@ -8,13 +8,13 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 250.0
+value = 125.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "cooldown_reduction"
 operation = 0
-value = 35.0
+value = 17.0
 
 [resource]
 script = ExtResource("1")
@@ -22,9 +22,9 @@ icon = ExtResource("2")
 category = 2
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1")])
 ability_ids = Array[StringName]([&"ability.item_lamp_of_penance"])
-price = 275
-sell_price = 137
+price = 180
+sell_price = 90
 id = &"item.lamp_of_penance"
-display_name = "Lamp of Penance"
-description = "A relic of the cathedral's healers."
+display_name = "Lantern of Penitent Light"
+description = "A Keeper would hate it: too bright to hide behind, too kind to blow out."
 tags = Array[StringName]([&"item", &"hero", &"support"])

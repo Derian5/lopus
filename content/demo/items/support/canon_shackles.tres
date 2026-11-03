@@ -6,22 +6,22 @@
 
 [sub_resource type="Resource" id="Stat0"]
 script = ExtResource("3")
-value = 35.0
+value = 17.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "cooldown_reduction"
-value = 25.0
+value = 12.0
 
 [resource]
 script = ExtResource("1")
 category = 2
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1")])
 ability_ids = Array[StringName]([&"ability.item_canon_shackles"])
-price = 350
-sell_price = 175
+price = 230
+sell_price = 115
 id = &"item.canon_shackles"
-display_name = "Canon's Shackles"
-description = "A relic of the cathedral's healers."
+display_name = "Canon's Shackles of War"
+description = "Nobody leaves this battlefield. A famous pair of shackles said so first."
 icon = ExtResource("2")
 tags = Array[StringName]([&"item", &"hero", &"support"])

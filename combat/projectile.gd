@@ -39,6 +39,7 @@ func setup(
 	target = projectile_target
 	damage = projectile_damage
 	color = projectile_color
+	last_target_position = target.position
 	position = source.basic_projectile_origin(target)
 	_start_visual(VFX.projectile_for(source.snapshot.definition_id, source.snapshot.job_id))
 
@@ -87,6 +88,7 @@ func _start_visual(effect_id: StringName, tint := Color.WHITE) -> void:
 	var session = source.session if is_instance_valid(source) else null
 	if session == null or not session.vfx_enabled:
 		return
+	GameSfx.play({&"arrow": &"bow_shot", &"fire_arrow": &"fire_shot", &"venom_bolt": &"dart_shot"}.get(effect_id, &"magic_shot"))
 	var sprite_scale := 0.8 if effect_id == &"arrow" else (0.85 if effect_id == &"venom_bolt" else (1.05 if effect_id == &"fire_arrow" else 0.8))
 	var sprite_tint := Color.WHITE if effect_id in [&"arrow", &"fire_arrow"] else vfx_tint
 	vfx_sprite = VFX.make_projectile_sprite(effect_id, sprite_tint, sprite_scale)
@@ -139,7 +141,9 @@ func _update_travel_direction() -> void:
 
 
 func _destination() -> Vector2:
-	if is_instance_valid(target):
+	# Presentation may query the destination before the next physics tick marks
+	# the target lost. Never sample an invisible/untargetable unit's new position.
+	if not target_lost and is_instance_valid(target) and is_instance_valid(source) and target.can_be_targeted_by(source):
 		last_target_position = target.position
 	return last_target_position
 

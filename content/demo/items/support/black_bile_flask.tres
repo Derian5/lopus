@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 500.0
+value = 250.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "hp_regen"
 operation = 0
-value = 20.0
+value = 10.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "cooldown_reduction"
 operation = 0
-value = 35.0
+value = 17.0
 
 [resource]
 script = ExtResource("1")
@@ -28,9 +28,9 @@ icon = ExtResource("2")
 category = 2
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([])
-price = 200
-sell_price = 100
+price = 130
+sell_price = 65
 id = &"item.black_bile_flask"
 display_name = "Flask of Black Bile"
-description = "A relic of the cathedral's healers."
+description = "Not Estus. Do not drink at a bonfire. Do not drink at all."
 tags = Array[StringName]([&"item", &"hero", &"support"])

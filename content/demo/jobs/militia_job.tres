@@ -2,11 +2,12 @@
 
 [ext_resource type="Script" uid="uid://b8ihwtri18wmf" path="res://content/definitions/job_definition.gd" id="1_job"]
 [ext_resource type="Script" uid="uid://bnuunit56pw5x" path="res://content/definitions/stat_block.gd" id="2_stats"]
+[ext_resource type="Texture2D" path="res://graphics/ui/jobs/militia.png" id="job_icon"]
 
 [sub_resource type="Resource" id="StatBlock_militia"]
 script = ExtResource("2_stats")
 max_hp = 150.0
-damage = 2.0
+damage = 4.0
 attack_speed = 0.1
 movement_speed = 0.0
 attack_range = 100.0
@@ -14,6 +15,8 @@ armor = 4.0
 
 [resource]
 script = ExtResource("1_job")
+icon = ExtResource("job_icon")
+placeholder_color = Color(0.69, 0.471, 0.306, 1)
 stat_modifiers = SubResource("StatBlock_militia")
 innate_ability_ids = Array[StringName]([&"ability.militia_strength_in_numbers"])
 id = &"job.militia"

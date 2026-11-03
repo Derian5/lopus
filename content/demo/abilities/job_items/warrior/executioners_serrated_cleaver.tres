@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/job_item_effect.gd" id="2"]
+[ext_resource type="Resource" path="res://content/demo/statuses/job_items/bleed_on_hit.tres" id="3"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+effect_id = &"effect.item_job_warrior_executioners_serrated_cleaver"
+mechanic = &"bleed_on_hit"
+parameters = {
+"damage": 4,
+"duration": 4,
+"status": ExtResource("3")
+}
+
+[resource]
+script = ExtResource("1")
+id = &"ability.item_job_warrior_executioners_serrated_cleaver"
+display_name = "Open Wounds"
+description = "Each basic attack inflicts [dmg]bleeding: {e0.parameters.damage} damage/s for {e0.parameters.duration}s[/dmg]. Stacks without limit; each stack expires independently.
+[lore]No wound closes while the Warrior is near.[/lore]"
+kind = 1
+cooldown_seconds = 0.0
+targeting_policy = 0
+delivery_method = 0
+priority = 180
+area_radius = 0.0
+available_to_heroes = false
+effects = Array[AbilityEffect]([SubResource("Effect")])
+tags = Array[StringName]([&"ability", &"item", &"job_item", &"passive"])
+presentation_style = &"ward"

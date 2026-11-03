@@ -1,0 +1,437 @@
+{
+ "app": "arcadia-effects",
+ "v": 2,
+ "doc": {
+  "v": 2,
+  "id": "fx_cbo_ab_guardian_desire",
+  "name": "CBO Ab Guardian Desire",
+  "comp": {
+   "w": 256,
+   "h": 320,
+   "dur": 0.9,
+   "fps": 60
+  },
+  "cam": {
+   "comp": 37
+  },
+  "exp": {
+   "cols": 4,
+   "rows": 3,
+   "frames": 12,
+   "cellW": 192,
+   "cellH": 240,
+   "t0": 0.0,
+   "t1": 0.86,
+   "mode": "rgba",
+   "thr": 0,
+   "ss": 2
+  },
+  "layers": [
+   {
+    "id": "lr_gd_hearts",
+    "name": "Hearts",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "add",
+    "em": {
+     "y": 60,
+     "shape": "circle",
+     "sx": 50,
+     "dir": "dir",
+     "angle": -90,
+     "spread": 25,
+     "speed": 150,
+     "bursts": [
+      {
+       "t": 0,
+       "n": 8
+      },
+      {
+       "t": 0.15,
+       "n": 6
+      }
+     ],
+     "seed": 30
+    },
+    "pt": {
+     "life": 0.7,
+     "sprite": {
+      "kind": "shape",
+      "id": "poly",
+      "p": {
+       "n": 3
+      }
+     },
+     "size": 22,
+     "sizeRnd": 0.3,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0.3
+       },
+       {
+        "t": 0.3,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 0.4
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0
+       },
+       {
+        "t": 0.12,
+        "v": 1
+       },
+       {
+        "t": 0.7,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         255,
+         240,
+         250
+        ]
+       },
+       {
+        "t": 0.333,
+        "c": [
+         255,
+         160,
+         210
+        ]
+       },
+       {
+        "t": 0.667,
+        "c": [
+         235,
+         80,
+         160
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         130,
+         20,
+         80
+        ]
+       }
+      ]
+     },
+     "rot": 180,
+     "spin": 0,
+     "drag": 1,
+     "glow": 0.6
+    }
+   },
+   {
+    "id": "lr_gd_aura",
+    "name": "Inner Fire",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "add",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.12,
+       "v": 0.5,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.85,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "soft",
+      "p": {}
+     },
+     "size": 220,
+     "x": 0,
+     "y": 0,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0.7,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.85,
+        "v": 1.05,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 0.55,
+     "rot": 0,
+     "color": [
+      255,
+      120,
+      190
+     ],
+     "glow": 0.4,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 0
+    },
+    "end": 0.87
+   },
+   {
+    "id": "lr_gd_ring",
+    "name": "Ring",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "add",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0.85,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.2,
+       "v": 0.595,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.5,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "ring",
+      "p": {
+       "th": 0.06
+      }
+     },
+     "size": 160,
+     "x": 0,
+     "y": 100,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0.2,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.5,
+        "v": 1.5,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 1.0,
+     "rot": 0,
+     "color": [
+      255,
+      170,
+      220
+     ],
+     "glow": 0.5,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 1
+    },
+    "end": 0.52
+   },
+   {
+    "id": "lr_gd_motes",
+    "name": "Rise",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "add",
+    "em": {
+     "y": 90,
+     "shape": "box",
+     "sx": 70,
+     "sy": 10,
+     "dir": "dir",
+     "angle": -90,
+     "spread": 10,
+     "speed": 180,
+     "speedRnd": 0.4,
+     "rate": 40,
+     "bursts": [],
+     "seed": 31
+    },
+    "pt": {
+     "life": 0.6,
+     "lifeRnd": 0.3,
+     "sprite": {
+      "kind": "shape",
+      "id": "dot",
+      "p": {}
+     },
+     "size": 10,
+     "sizeRnd": 0.5,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0.4
+       },
+       {
+        "t": 0.3,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 0.2
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0
+       },
+       {
+        "t": 0.12,
+        "v": 1
+       },
+       {
+        "t": 0.7,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         255,
+         240,
+         250
+        ]
+       },
+       {
+        "t": 0.333,
+        "c": [
+         255,
+         160,
+         210
+        ]
+       },
+       {
+        "t": 0.667,
+        "c": [
+         235,
+         80,
+         160
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         130,
+         20,
+         80
+        ]
+       }
+      ]
+     },
+     "drag": 0.8,
+     "turbAmp": 80,
+     "turbFreq": 2,
+     "glow": 0.5,
+     "gravY": 0,
+     "squash": 0,
+     "alignVel": false,
+     "stretch": 0
+    },
+    "end": 0.5
+   }
+  ]
+ },
+ "tex": {}
+}

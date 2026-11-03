@@ -76,6 +76,12 @@ const UNIT_ANIMATION_CONFIGS := {
 		"reference_height": 388.0,
 		"chroma_key": true,
 		"health_bar_offset": 72.0,
+		"attack_2_frames": 24, "attack_3_frames": 24,
+		"attack_2_directory": "res://graphics/units/player/new_anim/militia/attack_2",
+		"attack_3_directory": "res://graphics/units/player/new_anim/militia/attack_3",
+		"attack_variants": [&"attack", &"attack_2", &"attack_3"],
+		"alpha_animations": [&"attack_2", &"attack_3"],
+		"attack_impact_frames": {&"attack_2": 12, &"attack_3": 12},
 	},
 	&"job.archer": {"frame_directory": "res://graphics/units/player/units/archer", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "scale": 0.17, "reference_height": 356.0, "ground_offset": 52.0, "health_bar_offset": 62.0, "attack_impact_frame": 8, "projectile_tip": Vector2(514, 263)},
 	&"job.priest": {"frame_directory": "res://graphics/units/player/units/priest", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "skill_frames": 16, "skill_speed": 16.0, "scale": 0.22, "reference_height": 276.0, "ground_offset": 52.0, "health_bar_offset": 62.0, "attack_impact_frame": 9, "projectile_tip": Vector2(490, 260)},
@@ -85,21 +91,36 @@ const UNIT_ANIMATION_CONFIGS := {
 	&"enemy.summoned_brawler": {"frame_directory": "res://graphics/units/player/units/creature", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "scale": 0.19, "reference_height": 216.0, "ground_offset": 32.0, "health_bar_offset": 46.0},
 	&"enemy.summoned_shooter": {"frame_directory": "res://graphics/units/player/units/creature", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "scale": 0.17, "reference_height": 216.0, "ground_offset": 30.0, "health_bar_offset": 44.0, "attack_impact_frame": 6, "projectile_tip": Vector2(520, 311)},
 	&"enemy.summoned_amalgam": {"frame_directory": "res://graphics/units/player/units/creature", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "scale": 0.29, "reference_height": 216.0, "ground_offset": 52.0, "health_bar_offset": 62.0},
-	&"enemy.raider": {"frame_directory": "res://graphics/units/enemies/brute", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 20},
+	&"enemy.raider": {"frame_directory": "res://graphics/units/enemies/brute", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 20, "ground_hit_frame": 21, "ground_hit_shake": 3.5},
 	&"enemy.troll_berserker": {"frame_directory": "res://graphics/units/enemies/berserker", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 16},
-	&"enemy.ogre_bonebreaker": {"frame_directory": "res://graphics/units/enemies/bonebreaker", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 20},
+	&"enemy.ogre_bonebreaker": {"frame_directory": "res://graphics/units/enemies/bonebreaker", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 20, "ground_hit_frame": 21, "ground_hit_shake": 5.0},
 	&"enemy.summoner": {"frame_directory": "res://graphics/units/enemies/hexer", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 22, "projectile_tip": Vector2(424, 100)},
 	&"enemy.troll_priest": {"frame_directory": "res://graphics/units/enemies/witch doctor", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 22, "projectile_tip": Vector2(702, 300)},
 	&"enemy.bog_spawn": {"frame_directory": "res://graphics/units/enemies/bog spawn", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 18},
-	&"enemy.iron_warden": {"frame_directory": "res://graphics/units/enemies/iron_warden", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "skill_frames": 30, "skill_directory": "spell", "skill_speed": 20.0, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 20, "reactive_skill": true},
+	&"enemy.iron_warden": {"frame_directory": "res://graphics/units/enemies/iron_warden", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "skill_frames": 30, "skill_directory": "spell", "skill_speed": 20.0, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 20, "reactive_skill": true, "ground_hit_frame": 19, "ground_hit_shake": 7.0},
 	&"enemy.bog_king": {"frame_directory": "res://graphics/units/enemies/mugrot", "move_frames": 30, "attack_frames": 30, "death_frames": 30, "move_speed": 20.0, "death_speed": 15.0, "despill_edges": true, "attack_impact_frame": 20},
 	&"hero.iron_oracle": {"frame_directory": "res://graphics/units/player/hero/Despair", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "scale": 0.17, "reference_height": 452.0, "chroma_key": true, "health_bar_offset": 78.0, "attack_impact_frame": 9, "projectile_tip": Vector2(417, 110)},
 	&"hero.army_support": {"frame_directory": "res://graphics/units/player/hero/Envy", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "attack_hold": [4, 13], "scale": 0.15, "reference_height": 505.0, "chroma_key": true, "despill_green_edges": true, "health_bar_offset": 78.0, "projectile_frame": 13, "projectile_tip": Vector2(670, 126)},
 	&"hero.thorn_warden": {"frame_directory": "res://graphics/units/player/hero/gluttony", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "scale": 0.15, "reference_height": 505.0, "animation_scales": {&"attack": 2.2}, "chroma_key": true, "crop_green_canvas": true, "health_bar_offset": 78.0},
 	&"hero.test_vanguard": {"frame_directory": "res://graphics/units/player/hero/greed", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "scale": 0.095, "reference_height": 800.0, "chroma_key": true, "reverse_attack_recovery": true, "health_bar_offset": 78.0},
 	&"hero.glass_arcanist": {"frame_directory": "res://graphics/units/player/hero/lust", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "scale": 0.078, "reference_height": 977.0, "animation_scales": {&"attack": 4.15}, "chroma_key": true, "health_bar_offset": 78.0},
-	&"hero.control_savant": {"frame_directory": "res://graphics/units/player/hero/Pride", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "attack_hold": [4, 13], "scale": 0.22, "reference_height": 344.0, "chroma_key": true, "health_bar_offset": 78.0, "projectile_frame": 13, "projectile_tip": Vector2(464, 210)},
-	&"hero.ashen_duelist": {"frame_directory": "res://graphics/units/player/hero/Wrath", "move_frames": 16, "attack_frames": 16, "death_frames": 16, "scale": 0.125, "reference_height": 625.0, "chroma_key": true, "crop_green_canvas": true, "health_bar_offset": 78.0},
+	&"hero.control_savant": {
+		"frame_directory": "res://graphics/units/player/hero/Pride", "move_frames": 16, "attack_frames": 24, "death_frames": 16,
+		"attack_directory": "res://graphics/units/player/new_anim/pride/attack",
+		"attack_2_directory": "res://graphics/units/player/new_anim/pride/attack_2", "attack_2_frames": 24,
+		"attack_variants": [&"attack", &"attack_2"], "alpha_animations": [&"attack", &"attack_2"],
+		"attack_impact_frame": 6, "projectile_frame": 6, "projectile_tip": Vector2(453, 214),
+		"projectile_tips": {&"attack": Vector2(453, 214), &"attack_2": Vector2(408, 224)},
+		"scale": 0.22, "reference_height": 344.0, "chroma_key": true, "health_bar_offset": 78.0,
+	},
+	&"hero.ashen_duelist": {
+		"frame_directory": "res://graphics/units/player/hero/Wrath", "move_frames": 16, "attack_frames": 16, "death_frames": 16,
+		"attack_2_directory": "res://graphics/units/player/new_anim/wrath/attack_2_alpha", "attack_2_frames": 24,
+		"attack_3_directory": "res://graphics/units/player/new_anim/wrath/attack_3", "attack_3_frames": 24,
+		"attack_variants": [&"attack", &"attack_2", &"attack_3"], "alpha_animations": [&"attack_2", &"attack_3"],
+		"attack_impact_frames": {&"attack_2": 16, &"attack_3": 12},
+		"scale": 0.125, "reference_height": 625.0, "chroma_key": true, "crop_green_canvas": true, "health_bar_offset": 78.0,
+	},
 }
 
 ## Per-frame body-anchor offsets generated from the source frames
@@ -110,11 +131,23 @@ const FACING_MIN_SPEED := 8.0
 const FRAME_OFFSETS_PATH := "res://combat/unit_frame_offsets.json"
 const ALLIED_FRAME_OFFSETS_PATH := "res://combat/allied_frame_offsets.json"
 const ENEMY_FRAME_OFFSETS_PATH := "res://combat/enemy_frame_offsets.json"
+const ATTACK_VARIANT_OFFSETS_PATH := "res://combat/attack_variant_frame_offsets.json"
+const ATTACK_VARIANT_SCALES := preload("res://combat/attack_variant_scales.json")
 const ALPHA_SPRITE_SHADER := preload("res://combat/unit_alpha_sprite.gdshader")
 var unit_sprite_uses_alpha_shader := false
 var unit_sprite_attack_impact_frame := -1
+## Ogres: the attack frame on which the weapon hits the ground and the screen shake
+## it causes (UNIT_ANIMATION_CONFIGS "ground_hit_frame" / "ground_hit_shake").
+var ground_hit_frame := -1
+var ground_hit_shake := 0.0
 var unit_sprite_skill_overrides_attack := false
 var queued_reactive_skill := false
+var damage_triggered_abilities: Array[AbilityDefinition] = []
+var unit_sprite_attack_variants: Array[StringName] = [&"attack"]
+var unit_sprite_attack_impact_frames: Dictionary = {}
+var unit_sprite_alpha_animations: Array[StringName] = []
+var unit_sprite_default_material: Material
+var unit_sprite_variant_material: ShaderMaterial
 static var unit_sprite_frames: Dictionary = {}
 static var authored_frame_offsets: Dictionary = {}
 static var authored_frame_offsets_loaded := false
@@ -128,6 +161,10 @@ var status_vfx: Node2D
 ## Condition look written by status_vfx (presentation only): burning glow and the
 ## drained, heartbeat-red look of a badly hurt unit (0..1 each).
 var condition_burn := 0.0
+## Cached late-battle factors; originals remain in the immutable army snapshots.
+var enemy_enrage_stacks := 0
+var enemy_enrage_power := 1.0
+var enemy_enrage_speed := 1.0
 var condition_hurt := 0.0
 var condition_phase := 0.0
 var placeholder_medallion: Control
@@ -190,10 +227,16 @@ var ranged_retreat_stuck_time := 0.0
 var simulation_active := false
 var temporarily_removed := false
 var selected := false
+## Overhead bar fade (presentation): full-HP Soldiers, summons and enemies hide their
+## bar; Heroes, bosses, the selected unit and anyone hurt or shielded show it.
+var overhead_bar_alpha := -1.0
 var last_damage_source_id := ""
 var last_effect_id: StringName
 var last_damage_taken_time := -1.0
 var ability_cooldowns: Dictionary = {}
+## Duration recorded when the current timer starts (initial delay or actual cast).
+## Presentation reads this without guessing from a later CDR value.
+var ability_cooldown_totals: Dictionary = {}
 var statuses: Array[StatusInstance] = []
 var temporary_modifiers: Array[Dictionary] = []
 var basic_attack_empowerments: Array[Dictionary] = []
@@ -237,6 +280,7 @@ var melee_retaliation_multiplier := 0.0
 var melee_retaliation_ability_id: StringName
 var melee_retaliation_effect_id: StringName
 var attack_reflect_percent := 0.0
+var attack_reflect_all_damage := false
 var attack_reflect_ability_id: StringName
 var attack_reflect_effect_id: StringName
 var focused_damage_per_stack := 0.0
@@ -367,6 +411,7 @@ var skill_animation_target: Combatant
 var initial_walk_delay_frames := 0
 var initial_walk_delay_remaining := 0.0
 var items := CombatantItemRuntime.new()
+var job_items = preload("res://combat/job_item_runtime.gd").new()
 
 @onready var unit_sprite: AnimatedSprite2D = $UnitSprite
 @onready var overhead: Node2D = $Overhead
@@ -374,6 +419,9 @@ var items := CombatantItemRuntime.new()
 
 func setup(unit_snapshot: CombatUnitSnapshot, combat_session, bounds: Rect2, walk_delay_frames: int = 0) -> void:
 	snapshot = unit_snapshot.duplicate_snapshot()
+	enemy_enrage_stacks = 0
+	enemy_enrage_power = 1.0
+	enemy_enrage_speed = 1.0
 	session = combat_session
 	arena_bounds = bounds
 	initial_walk_delay_frames = clampi(walk_delay_frames, 0, 9)
@@ -395,11 +443,14 @@ func setup(unit_snapshot: CombatUnitSnapshot, combat_session, bounds: Rect2, wal
 	_setup_unit_sprite()
 	_update_visual_layers()
 	items.setup(self)
+	job_items.setup(self)
 	_setup_ground_shadow()
 	_apply_passive_abilities()
+	damage_triggered_abilities.assign(snapshot.abilities.filter(func(ability: AbilityDefinition) -> bool: return ability.trigger_on_damage and ability.kind == AbilityDefinition.AbilityKind.ACTIVE))
 	for ability in snapshot.abilities:
 		if ability.kind == AbilityDefinition.AbilityKind.ACTIVE and ability.initial_cooldown_seconds > 0.0:
 			ability_cooldowns[ability.id] = ability.initial_cooldown_seconds
+			ability_cooldown_totals[ability.id] = ability.initial_cooldown_seconds
 	queue_redraw()
 
 
@@ -460,6 +511,7 @@ func _process(delta: float) -> void:
 	skill_animation_remaining = maxf(0.0, skill_animation_remaining - delta)
 	attack_hold_grace = maxf(0.0, attack_hold_grace - delta)
 	_update_walk_dust(delta)
+	_update_overhead_bar_alpha(delta)
 	if unit_sprite.visible:
 		_update_unit_sprite()
 
@@ -539,9 +591,25 @@ func _measure_ground_feet() -> void:
 	ground_stance = float(measured[1]) * sprite_scale
 
 
+## Click target for selecting this unit in battle, in arena coordinates: from the feet up
+## to the health bar, about half as wide as tall (never narrower than the collision body).
+func pick_rect() -> Rect2:
+	# Attack animations can scale the sprite up a lot; keep the box to the standing body.
+	var feet_y := minf(feet_position().y, position.y + visual_height() * 0.7) if state != State.DEAD else position.y + visual_radius
+	var top_y := position.y - (presentation_bar_offset() if health_bar_offset > 0.0 else visual_radius + 11.0)
+	if state == State.DEAD:
+		top_y = position.y - visual_radius
+	var half_width := maxf(body_radius + 6.0, visual_height() * 0.26)
+	return Rect2(position.x - half_width, top_y, half_width * 2.0, maxf(feet_y + 6.0 - top_y, body_radius * 2.0))
+
+
 ## Drawn body height used to size effects on this unit (feet to the top of the head).
 func visual_height() -> float:
-	return maxf(health_bar_offset / 0.65, 48.0)
+	return maxf(health_bar_offset / 0.65, 48.0) * status_visual_scale()
+
+
+func presentation_bar_offset() -> float:
+	return (health_bar_offset + ground_feet.y) * status_visual_scale() - ground_feet.y
 
 
 ## Effect scale for this unit's size (1 for an ordinary Soldier).
@@ -667,8 +735,15 @@ func _setup_unit_sprite() -> void:
 	var reference_height := float(visible_sizes.get("move", config.get("reference_height", 128.0)))
 	unit_sprite_base_scale = display_height / reference_height
 	unit_sprite_ground_offset = Vector2(0.0, float(config.get("ground_offset", 0.0)))
-	unit_sprite_animation_scales = config.get("animation_scales", {})
+	unit_sprite_animation_scales = config.get("animation_scales", {}).duplicate()
+	for animation in ATTACK_VARIANT_SCALES.data.get(String(config.get("frame_directory", "")), {}):
+		unit_sprite_animation_scales[StringName(animation)] = float(ATTACK_VARIANT_SCALES.data[String(config.frame_directory)][animation])
+	unit_sprite_attack_variants.assign(config.get("attack_variants", [&"attack"]))
+	unit_sprite_attack_impact_frames = config.get("attack_impact_frames", {})
+	unit_sprite_alpha_animations.assign(config.get("alpha_animations", []))
 	unit_sprite_attack_impact_frame = int(config.get("attack_impact_frame", -1))
+	ground_hit_frame = int(config.get("ground_hit_frame", -1))
+	ground_hit_shake = float(config.get("ground_hit_shake", 0.0))
 	unit_sprite_skill_overrides_attack = bool(config.get("reactive_skill", false))
 	unit_sprite.scale = Vector2.ONE * unit_sprite_base_scale
 	health_bar_offset = float(config.get("health_bar_offset", 0.0))
@@ -694,9 +769,17 @@ func _setup_unit_sprite() -> void:
 		var alpha_material := ShaderMaterial.new()
 		alpha_material.shader = ALPHA_SPRITE_SHADER
 		unit_sprite.material = alpha_material
+	unit_sprite_default_material = unit_sprite.material
+	if not unit_sprite_alpha_animations.is_empty():
+		unit_sprite_variant_material = ShaderMaterial.new()
+		unit_sprite_variant_material.shader = ALPHA_SPRITE_SHADER
+		unit_sprite_variant_material.set_shader_parameter("despill_green", true)
 	unit_sprite_legacy_offsets = config.get("frame_offsets", {})
 	unit_sprite_frame_offsets = config.get("frame_offsets", _authored_offsets(String(config.get("frame_directory", ""))))
 	unit_sprite.frame_changed.connect(_update_unit_sprite_offset)
+	unit_sprite.animation_changed.connect(_update_animation_material)
+	if ground_hit_frame >= 0:
+		unit_sprite.frame_changed.connect(_on_attack_frame_changed)
 	unit_sprite.animation = &"move"
 	unit_sprite.frame = 0
 	unit_sprite.pause()
@@ -712,6 +795,9 @@ func _setup_unit_sprite() -> void:
 
 static func animation_names_for(config: Dictionary) -> Array[StringName]:
 	var names: Array[StringName] = [&"move", &"attack"]
+	for animation in config.get("attack_variants", []):
+		if not names.has(animation):
+			names.append(animation)
 	if int(config.get("death_frames", 0)) > 0:
 		names.append(&"death")
 	if int(config.get("skill_frames", 0)) > 0:
@@ -721,7 +807,27 @@ static func animation_names_for(config: Dictionary) -> Array[StringName]:
 
 static func animation_frame_path(config: Dictionary, animation: StringName, frame: int) -> String:
 	var folder: String = config.get("%s_directory" % animation, String(animation) if animation != &"move" else "walk")
+	if folder.begins_with("res://"):
+		return "%s/frame_%04d.png" % [folder, frame]
 	return "%s/%s/frame_%04d.png" % [config["frame_directory"], folder, frame]
+
+
+static func animation_uses_chroma(config: Dictionary, animation: StringName) -> bool:
+	return bool(config.get("chroma_key", false)) and not config.get("alpha_animations", []).has(animation)
+
+
+## Stateless visual randomness: no gameplay RNG and no dependence on rendered
+## frames. Headless projectile delivery picks the same release pose as the screen.
+func current_attack_animation() -> StringName:
+	if unit_sprite_attack_variants.size() <= 1 or attack_serial <= 0:
+		return &"attack"
+	var seed := int(session.combat_seed) if session != null else 0
+	var roll := ("%d:%s:attack:%d" % [seed, snapshot.runtime_id, attack_serial]).hash() & 0x7fffffff
+	return unit_sprite_attack_variants[roll % unit_sprite_attack_variants.size()]
+
+
+func _update_animation_material() -> void:
+	unit_sprite.material = unit_sprite_variant_material if unit_sprite_alpha_animations.has(unit_sprite.animation) else unit_sprite_default_material
 
 
 func _build_unit_sprite_frames(config: Dictionary) -> SpriteFrames:
@@ -738,7 +844,7 @@ func _build_unit_sprite_frames(config: Dictionary) -> SpriteFrames:
 			if config.has("frame_directory"):
 				var path := animation_frame_path(config, animation_name, column)
 				var texture := load(path) as Texture2D
-				if bool(config.get("crop_green_canvas", false)):
+				if bool(config.get("crop_green_canvas", false)) and animation_uses_chroma(config, animation_name):
 					texture = _crop_to_green_canvas(texture)
 				frames.add_frame(animation_name, texture)
 			else:
@@ -756,6 +862,7 @@ func _build_unit_sprite_frames(config: Dictionary) -> SpriteFrames:
 
 
 func _update_unit_sprite() -> void:
+	var attack_animation := current_attack_animation()
 	var is_attacking := attack_committed or state == State.ATTACK_WINDUP or (state == State.ATTACK_RECOVERY and attack_motion_lock_remaining > 0.0)
 	var is_moving := state != State.DEAD and velocity.length_squared() > 1.0
 	if is_moving:
@@ -780,21 +887,22 @@ func _update_unit_sprite() -> void:
 			unit_sprite.speed_scale = 1.0
 			unit_sprite.play(&"move")
 	elif is_attacking and not is_casting:
-		if unit_sprite_attack_impact_frame >= 0:
-			_update_split_attack_sprite()
+		var impact := int(unit_sprite_attack_impact_frames.get(attack_animation, unit_sprite_attack_impact_frame))
+		if impact >= 0:
+			_update_split_attack_sprite(attack_animation, impact)
 		elif attack_hold_frames.x >= 0:
 			_update_held_attack_sprite()
 		elif unit_sprite_reverses_attack_recovery:
 			if state == State.ATTACK_WINDUP and not sprite_was_attacking:
-				unit_sprite.speed_scale = _attack_animation_speed_scale(windup_duration)
-				unit_sprite.play(&"attack")
+				unit_sprite.speed_scale = _attack_animation_speed_scale(windup_duration, -1, attack_animation)
+				unit_sprite.play(attack_animation)
 			elif state == State.ATTACK_RECOVERY and not sprite_was_attack_recovery:
-				unit_sprite.speed_scale = _attack_animation_speed_scale(state_timer)
-				unit_sprite.play(&"attack", -1.0, true)
+				unit_sprite.speed_scale = _attack_animation_speed_scale(state_timer, -1, attack_animation)
+				unit_sprite.play(attack_animation, -1.0, true)
 		elif not sprite_was_attacking:
 			var duration := attack_motion_lock_remaining * ANIMATION_SPEED if attack_motion_lock_remaining > 0.0 else attack_animation_duration
-			unit_sprite.speed_scale = _attack_animation_speed_scale(duration)
-			unit_sprite.play(&"attack")
+			unit_sprite.speed_scale = _attack_animation_speed_scale(duration, -1, attack_animation)
+			unit_sprite.play(attack_animation)
 	elif is_casting:
 		if unit_sprite.animation != &"skill":
 			unit_sprite.speed_scale = 1.0
@@ -807,6 +915,7 @@ func _update_unit_sprite() -> void:
 		unit_sprite.frame = 0
 		unit_sprite.pause()
 	unit_sprite.scale = Vector2.ONE * unit_sprite_base_scale * float(unit_sprite_animation_scales.get(unit_sprite.animation, 1.0))
+	_update_animation_material()
 
 	if is_casting:
 		if is_instance_valid(skill_animation_target):
@@ -830,9 +939,12 @@ func _update_unit_sprite() -> void:
 		chroma_material.set_shader_parameter("burn_amount", condition_burn)
 		chroma_material.set_shader_parameter("hurt_amount", condition_hurt)
 		chroma_material.set_shader_parameter("pulse_phase", condition_phase)
+		chroma_material.set_shader_parameter("status_glow", status_glow_color())
 	elif flash_remaining <= 0.0:
 		sprite_color = sprite_color.lerp(Color(1.25, 0.72, 0.5, sprite_color.a), condition_burn * 0.45)
 		sprite_color = sprite_color.lerp(Color(1.0, 0.6, 0.6, sprite_color.a), condition_hurt * 0.3)
+		var glow := status_glow_color()
+		sprite_color = sprite_color.lerp(Color(glow.r * 1.5, glow.g, glow.b, sprite_color.a), glow.a * 0.4)
 	unit_sprite.modulate = sprite_color
 	sprite_was_attacking = is_attacking and not is_casting and not is_moving
 	sprite_was_attack_recovery = state == State.ATTACK_RECOVERY and sprite_was_attacking
@@ -842,25 +954,25 @@ func _update_unit_sprite() -> void:
 
 ## Enemy windup reaches the authored impact pose when the simulation delivers the
 ## blow. Finish the recovery in the remaining planted interval, without changing AI.
-func _update_split_attack_sprite() -> void:
-	var frame_count := unit_sprite.sprite_frames.get_frame_count(&"attack")
-	var impact := clampi(unit_sprite_attack_impact_frame, 0, frame_count - 1)
-	var fps := unit_sprite.sprite_frames.get_animation_speed(&"attack")
+func _update_split_attack_sprite(animation: StringName = &"attack", impact_frame: int = -1) -> void:
+	var frame_count := unit_sprite.sprite_frames.get_frame_count(animation)
+	var impact := clampi(unit_sprite_attack_impact_frame if impact_frame < 0 else impact_frame, 0, frame_count - 1)
+	var fps := unit_sprite.sprite_frames.get_animation_speed(animation)
 	if state == State.ATTACK_WINDUP:
-		if not sprite_was_attacking or unit_sprite.animation != &"attack":
-			unit_sprite.play(&"attack")
+		if not sprite_was_attacking or unit_sprite.animation != animation:
+			unit_sprite.play(animation)
 			unit_sprite.frame = 0
 			unit_sprite.speed_scale = float(impact + 1) / (fps * maxf(state_timer, 0.01))
 		elif unit_sprite.frame >= impact:
 			unit_sprite.frame = impact
 			unit_sprite.pause()
 	elif not sprite_was_attack_recovery or not sprite_was_attacking:
-		unit_sprite.play(&"attack")
+		unit_sprite.play(animation)
 		unit_sprite.frame = impact
 		unit_sprite.speed_scale = float(frame_count - impact) / (fps * maxf(attack_motion_lock_remaining, 0.05))
 
 
-## Envy and Pride: the first shot raises the weapon (frames 0..hold), every next shot
+## Envy: the first shot raises the weapon (frames 0..hold), every next shot
 ## replays only the aiming part (loop_start..hold), and the weapon stays raised between
 ## shots. It is lowered (frames after hold) only once the Hero stops shooting.
 func _update_held_attack_sprite() -> void:
@@ -946,7 +1058,24 @@ func _update_sprite_facing(is_attacking: bool) -> void:
 		return
 
 
+## Ogre swing (presentation only): a roar as the club goes up (ROAR_FRAME), then the
+## club sound and a screen shake on the frame the hammer meets the ground, so the blow
+## is heard exactly when it lands (the damage tick can be a frame or two off).
+const ROAR_FRAME := 2
+func _on_attack_frame_changed() -> void:
+	if unit_sprite.animation != &"attack" or state == State.DEAD or session == null or not session.vfx_enabled:
+		return
+	if unit_sprite.frame == ROAR_FRAME:
+		GameSfx.play(&"ogre_roar", 2.0 if snapshot.is_boss else 0.0)
+	elif unit_sprite.frame == ground_hit_frame:
+		GameSfx.play(&"hit_club", 2.0 if snapshot.is_boss else 0.0)
+		session.add_screen_shake(ground_hit_shake)
+
+
 func _update_unit_sprite_offset() -> void:
+	_update_animation_material()
+	# Always start from the authored scale, including when a frame signal calls us.
+	unit_sprite.scale = Vector2.ONE * unit_sprite_base_scale * float(unit_sprite_animation_scales.get(unit_sprite.animation, 1.0))
 	var offset := _sprite_offset_from(unit_sprite_frame_offsets)
 	var legacy_offset := _sprite_offset_from(unit_sprite_legacy_offsets) if unit_sprite_legacy_offsets != unit_sprite_frame_offsets else offset
 	var anchor_correction := _scaled_animation_anchor_correction(offset)
@@ -956,31 +1085,51 @@ func _update_unit_sprite_offset() -> void:
 		anchor_correction.x = -anchor_correction.x
 	unit_sprite.position = offset * unit_sprite.scale + unit_sprite_ground_offset + anchor_correction
 	unit_sprite_legacy_position = legacy_offset * unit_sprite.scale + unit_sprite_ground_offset + anchor_correction
+	var growth := status_visual_scale()
+	if not is_equal_approx(growth, 1.0):
+		var feet := Vector2(-ground_feet.x if unit_sprite.flip_h else ground_feet.x, ground_feet.y)
+		if ground_feet == Vector2.ZERO:
+			# Match feet_offset's unmeasured/headless fallback before scaling.
+			var texture := unit_sprite.sprite_frames.get_frame_texture(unit_sprite.animation, unit_sprite.frame)
+			if texture != null:
+				feet = Vector2(0.0, unit_sprite.position.y + texture.get_height() * absf(unit_sprite.scale.y) * 0.46)
+		unit_sprite.position = feet + (unit_sprite.position - feet) * growth
+		unit_sprite_legacy_position = feet + (unit_sprite_legacy_position - feet) * growth
+		unit_sprite.scale *= growth
 
 
 ## Canvas scale compensation must not lift or shift the standing body anchor.
 ## These tables are premeasured; no image scanning is needed during playback.
 func _scaled_animation_anchor_correction(authored_offset: Vector2) -> Vector2:
-	if not unit_sprite_animation_scales.has(unit_sprite.animation):
+	return _animation_anchor_correction(unit_sprite.animation, unit_sprite.frame, authored_offset, unit_sprite.scale.x)
+
+
+func _animation_anchor_correction(animation: StringName, frame: int, authored_offset: Vector2, scale: float) -> Vector2:
+	if not unit_sprite_animation_scales.has(animation):
 		return Vector2.ZERO
-	var anchors: Array = unit_sprite_frame_offsets.get(StringName(String(unit_sprite.animation) + "_anchor"), [])
+	var anchors: Array = unit_sprite_frame_offsets.get(StringName(String(animation) + "_anchor"), [])
 	var move_anchors: Array = unit_sprite_frame_offsets.get(&"move_anchor", [])
 	var move_offsets: Array = unit_sprite_frame_offsets.get(&"move", [])
-	if unit_sprite.frame >= anchors.size() or move_anchors.is_empty() or move_offsets.is_empty():
+	if frame >= anchors.size() or move_anchors.is_empty() or move_offsets.is_empty():
 		return Vector2.ZERO
 	var frames := unit_sprite.sprite_frames
 	var standing_anchor: Vector2 = move_anchors[0] - frames.get_frame_texture(&"move", 0).get_size() * 0.5 + move_offsets[0]
-	var current_anchor: Vector2 = anchors[unit_sprite.frame] - frames.get_frame_texture(unit_sprite.animation, unit_sprite.frame).get_size() * 0.5 + authored_offset
+	var current_anchor: Vector2 = anchors[frame] - frames.get_frame_texture(animation, frame).get_size() * 0.5 + authored_offset
 	var standing_scale := unit_sprite_base_scale * float(unit_sprite_animation_scales.get(&"move", 1.0))
-	return standing_anchor * standing_scale - current_anchor * unit_sprite.scale
+	return standing_anchor * standing_scale - current_anchor * scale
 
 
 func _sprite_offset_from(offset_table: Dictionary) -> Vector2:
 	var offsets: Array = offset_table.get(unit_sprite.animation, [])
 	if unit_sprite.frame < offsets.size():
 		return offsets[unit_sprite.frame]
+	if unit_sprite_alpha_animations.has(unit_sprite.animation):
+		# The legacy fallback must not start a chroma image scan on an alpha clip
+		# during its first attack. These poses already have offline body anchors.
+		var measured: Array = unit_sprite_frame_offsets.get(unit_sprite.animation, [])
+		return measured[unit_sprite.frame] if unit_sprite.frame < measured.size() else Vector2.ZERO
 	if unit_sprite_uses_chroma_key:
-		var offset_frame := 0 if snapshot.unit_kind == CombatUnitSnapshot.UnitKind.HERO and unit_sprite.animation == &"attack" else unit_sprite.frame
+		var offset_frame := 0 if snapshot.unit_kind == CombatUnitSnapshot.UnitKind.HERO and String(unit_sprite.animation).begins_with("attack") else unit_sprite.frame
 		var texture := unit_sprite.sprite_frames.get_frame_texture(unit_sprite.animation, offset_frame)
 		return _chroma_frame_offset(texture)
 	return Vector2.ZERO
@@ -991,7 +1140,7 @@ static func _authored_offsets(frame_directory: String) -> Dictionary:
 		return {}
 	if not authored_frame_offsets_loaded:
 		authored_frame_offsets_loaded = true
-		for path in [FRAME_OFFSETS_PATH, ALLIED_FRAME_OFFSETS_PATH, ENEMY_FRAME_OFFSETS_PATH]:
+		for path in [FRAME_OFFSETS_PATH, ALLIED_FRAME_OFFSETS_PATH, ENEMY_FRAME_OFFSETS_PATH, ATTACK_VARIANT_OFFSETS_PATH]:
 			var file := FileAccess.open(path, FileAccess.READ)
 			if file != null:
 				var parsed = JSON.parse_string(file.get_as_text())
@@ -1003,7 +1152,9 @@ static func _authored_offsets(frame_directory: String) -> Dictionary:
 							for pair in parsed[directory][animation_name]:
 								offsets.append(Vector2(float(pair[0]), float(pair[1])))
 							animations[StringName(animation_name)] = offsets
-						authored_frame_offsets[String(directory)] = animations
+						var existing: Dictionary = authored_frame_offsets.get(String(directory), {})
+						existing.merge(animations, true)
+						authored_frame_offsets[String(directory)] = existing
 	return authored_frame_offsets.get(frame_directory, {})
 
 
@@ -1304,13 +1455,13 @@ func _current_attack_cycle_duration() -> float:
 
 ## Speed that plays frame_count attack frames (all by default) in playback_duration,
 ## sped up by ANIMATION_SPEED: the swing finishes early and rests on its last frame.
-func _attack_animation_speed_scale(playback_duration: float, frame_count := -1) -> float:
+func _attack_animation_speed_scale(playback_duration: float, frame_count := -1, animation: StringName = &"attack") -> float:
 	if playback_duration <= 0.0:
 		return 1.0
 	if frame_count <= 0:
-		frame_count = unit_sprite.sprite_frames.get_frame_count(&"attack")
+		frame_count = unit_sprite.sprite_frames.get_frame_count(animation)
 	# The frames already play ANIMATION_SPEED times faster than authored.
-	var fps := unit_sprite.sprite_frames.get_animation_speed(&"attack")
+	var fps := unit_sprite.sprite_frames.get_animation_speed(animation)
 	var duration_at_fps := float(frame_count) / maxf(fps, 0.01)
 	return ANIMATION_SPEED * duration_at_fps / playback_duration
 
@@ -1363,12 +1514,15 @@ func basic_projectile_origin(projectile_target: Combatant) -> Vector2:
 ## Sample an authored release pose, never the renderer's current frame/facing.
 ## Live battles and manual/headless simulation therefore launch identical shots.
 func _calibrated_projectile_origin(config: Dictionary, projectile_target: Combatant) -> Vector2:
+	var animation := current_attack_animation()
 	var frame := int(config.get("projectile_frame", config.get("attack_impact_frame", 0)))
-	var texture := unit_sprite.sprite_frames.get_frame_texture(&"attack", frame)
-	var offsets: Array = unit_sprite_frame_offsets.get(&"attack", [])
+	var texture := unit_sprite.sprite_frames.get_frame_texture(animation, frame)
+	var offsets: Array = unit_sprite_frame_offsets.get(animation, [])
 	var offset: Vector2 = offsets[frame] if frame < offsets.size() else Vector2.ZERO
-	var scale := unit_sprite_base_scale * float(unit_sprite_animation_scales.get(&"attack", 1.0))
-	var local: Vector2 = (Vector2(config.projectile_tip) - texture.get_size() * 0.5 + offset) * scale + unit_sprite_ground_offset
+	var scale := unit_sprite_base_scale * float(unit_sprite_animation_scales.get(animation, 1.0))
+	var tip: Vector2 = config.get("projectile_tips", {}).get(animation, config.projectile_tip)
+	var local: Vector2 = (tip - texture.get_size() * 0.5 + offset) * scale + unit_sprite_ground_offset
+	local += _animation_anchor_correction(animation, frame, offset, scale)
 	if is_instance_valid(projectile_target) and projectile_target.position.x < position.x:
 		local.x = -local.x
 	var origin := position + local
@@ -1425,7 +1579,7 @@ func _update_attack_windup(delta: float) -> void:
 	if pending_ability != null:
 		var used_ability := pending_ability
 		pending_ability = null
-		ability_cooldowns[used_ability.id] = cooldown_for(used_ability)
+		start_ability_cooldown(used_ability)
 		if hit_allowed:
 			session.deliver_ability(self, target, used_ability)
 		if used_ability.activation_mode == AbilityDefinition.ActivationMode.REPLACE_BASIC_ATTACK:
@@ -1572,7 +1726,8 @@ func take_damage(
 	effect_id: StringName = &"attack.basic",
 	is_melee := false,
 	allow_source_lifesteal := true,
-	allow_redirect := true
+	allow_redirect := true,
+	allow_reflection := true
 ) -> float:
 	if not is_targetable():
 		return 0.0
@@ -1582,22 +1737,28 @@ func take_damage(
 		return 0.0
 	if session.should_dodge(self, ability_id == &"attack.basic"):
 		return 0.0
+	var hit_source_team := source.snapshot.team if is_instance_valid(source) else -1
+	var hit_target_team := snapshot.team
 	if ability_id == &"attack.basic" and is_instance_valid(source):
 		raw_damage = session.get_basic_attack_damage(source, raw_damage)
+		raw_damage = source.job_items.basic_damage(self, raw_damage)
 		raw_damage = source.roll_critical_damage(raw_damage)
+		raw_damage *= job_items.basic_damage_taken_multiplier()
 	raw_damage *= maxf(0.0, 1.0 + get_effective_stat(&"damage_taken") / 100.0)
 	if allow_redirect and is_instance_valid(source) and source.snapshot.team != snapshot.team:
 		var redirector: Combatant = session.find_damage_redirector(self)
 		if redirector != null:
 			var redirected := raw_damage * redirector.items.redirect_percent / 100.0
 			raw_damage -= redirected
-			var taken := redirector.take_damage(redirected, source, redirector.items.redirect_ability_id, redirector.items.redirect_effect_id, false, false, false)
+			var taken := redirector.take_damage(redirected, source, redirector.items.redirect_ability_id, redirector.items.redirect_effect_id, false, false, false, allow_reflection)
 			if taken > 0.0 and redirector.is_alive():
 				redirector.receive_healing(taken * redirector.items.redirect_heal_percent / 100.0, redirector, redirector.items.redirect_ability_id, redirector.items.redirect_effect_id)
 
 	var armor := get_effective_stat(&"armor")
 	if is_instance_valid(source):
-		armor *= 1.0 - source.get_effective_stat(&"armor_penetration") / 100.0
+		var penetration := source.get_effective_stat(&"armor_penetration")
+		if ability_id == &"attack.basic": penetration += source.job_items.basic_penetration()
+		armor *= 1.0 - clampf(penetration, 0, 100) / 100.0
 	var applied_damage := CombatRules.calculate_damage(raw_damage, armor)
 	var absorbed_damage := 0.0
 	for shield in shields:
@@ -1608,14 +1769,18 @@ func take_damage(
 		applied_damage -= absorbed
 		absorbed_damage += absorbed
 	shields = shields.filter(func(shield: Dictionary) -> bool: return float(shield.amount) > 0.0)
+	var basic_impact := ability_id == &"attack.basic" and absorbed_damage + applied_damage > 0.0
 	applied_damage = minf(applied_damage, current_hp)
 	current_hp = maxf(0.0, current_hp - applied_damage)
+	job_items.on_damage(applied_damage)
 	if absorbed_damage + applied_damage > 0.0:
 		last_damage_taken_time = session.elapsed_time
 		_trigger_flash(damage_flash_color, damage_flash_duration, DAMAGE_FLASH_PRIORITY)
 		_apply_damage_knockback(source, absorbed_damage + applied_damage)
 	if applied_damage > 0.0:
 		_remove_hp_damage_break_statuses()
+		if current_hp > 0.0:
+			_trigger_damage_abilities()
 	last_damage_source_id = source.snapshot.runtime_id if is_instance_valid(source) else ""
 	last_effect_id = effect_id
 	session.record_event(
@@ -1624,7 +1789,10 @@ func take_damage(
 		snapshot.runtime_id,
 		ability_id,
 		effect_id,
-		applied_damage
+		applied_damage,
+		-1.0,
+		hit_source_team,
+		hit_target_team
 	)
 	if applied_damage > 0.0 and is_instance_valid(source) and source != self:
 		if allow_source_lifesteal:
@@ -1633,7 +1801,8 @@ func take_damage(
 			source.record_enemy_damage_dealt()
 			if ability_id == &"attack.basic":
 				_gain_gluttony_regeneration_stack()
-				_reflect_basic_attack_damage(source, applied_damage)
+			if allow_reflection and (ability_id == &"attack.basic" or attack_reflect_all_damage):
+				_reflect_damage(source, applied_damage)
 	queue_redraw()
 	if applied_damage > 0.0 and is_melee and is_instance_valid(source) and source.snapshot.team != snapshot.team:
 		_try_melee_teleport(source)
@@ -1647,7 +1816,7 @@ func take_damage(
 		items.on_damage_taken(absorbed_damage + applied_damage, source)
 	if current_hp > 0.0:
 		_update_boss_phase()
-	if current_hp <= 0.0:
+	if current_hp <= 0.0 and not job_items.defer_death():
 		var duration: float = session.get_last_stand_duration(self)
 		if duration > 0.0:
 			last_stand_remaining = duration
@@ -1655,6 +1824,12 @@ func take_damage(
 			state = State.ACQUIRE_TARGET
 		else:
 			_die(source)
+	# A shield can absorb the entire hit without preventing physical impact.
+	# HP-dependent lifesteal, counters and XP keep their existing conditions.
+	# Positive HP hits still resolve through the normal success callback, after
+	# basic lifesteal. Only absorbed/zero-HP impacts need the additional path.
+	if basic_impact and applied_damage <= 0.0 and is_instance_valid(source):
+		source.job_items.on_basic_impact(self)
 	return applied_damage
 
 
@@ -1662,7 +1837,8 @@ func receive_healing(
 	amount: float,
 	source: Combatant,
 	ability_id: StringName,
-	effect_id: StringName
+	effect_id: StringName,
+	secondary_job_heal := false
 ) -> float:
 	if not is_targetable():
 		return 0.0
@@ -1679,6 +1855,8 @@ func receive_healing(
 		effect_id,
 		applied_healing
 	)
+	if is_instance_valid(source):
+		source.job_items.on_heal(self, maxf(amount, 0), applied_healing, secondary_job_heal)
 	queue_redraw()
 	return applied_healing
 
@@ -1703,12 +1881,18 @@ func _update_flash(delta: float) -> void:
 	queue_redraw()
 
 
-## Distance a hit of the given size pushes this unit: heavy blows relative to the
-## unit's Max HP shove it far, chip damage barely moves it.
+## Shared resistance for ordinary hits and ability-driven enemy displacement.
+func knockback_distance_for(distance: float) -> float:
+	if has_effect_immunity():
+		return 0.0
+	return maxf(distance, 0.0) * job_items.knockback_multiplier()
+
+
+## Heavy blows relative to Max HP push farther than chip damage.
 func damage_knockback_for(damage: float) -> float:
 	var max_hp := maxf(get_effective_stat(&"max_hp"), 1.0)
 	var share_percent := maxf(damage, 0.0) / max_hp * 100.0
-	return minf(damage_knockback_distance * share_percent / damage_knockback_reference_percent, damage_knockback_max_distance)
+	return knockback_distance_for(minf(damage_knockback_distance * share_percent / damage_knockback_reference_percent, damage_knockback_max_distance))
 
 
 func _apply_damage_knockback(source: Combatant, damage: float) -> void:
@@ -1720,15 +1904,18 @@ func _apply_damage_knockback(source: Combatant, damage: float) -> void:
 	var direction := (position - source.position).normalized()
 	if direction.is_zero_approx():
 		direction = Vector2.RIGHT if snapshot.runtime_id > source.snapshot.runtime_id else Vector2.LEFT
+	var shoved_from := position
 	position = ARENA_GEOMETRY.move_point(position, position + direction * distance, arena_bounds, body_radius)
+	if distance >= 12.0 and session != null:
+		session.animate_displacement(self, shoved_from, &"nudge")
 
 
 func is_alive() -> bool:
-	return not temporarily_removed and state != State.DEAD and (current_hp > 0.0 or last_stand_remaining > 0.0)
+	return not temporarily_removed and state != State.DEAD and (current_hp > 0.0 or last_stand_remaining > 0.0 or job_items.immortal_remaining > 0.0)
 
 
 func is_targetable() -> bool:
-	return not temporarily_removed and state != State.DEAD and current_hp > 0.0
+	return not temporarily_removed and state != State.DEAD and (current_hp > 0.0 or job_items.immortal_remaining > 0.0)
 
 
 func can_be_targeted_by(requester: Combatant) -> bool:
@@ -1839,7 +2026,7 @@ func _calculate_effective_stat(stat: StringName, entries = null) -> float:
 		before = value
 		value *= multiplier
 		if entries != null:
-			_record_stat_step(entries, "Ability: Beguiling Presence", &"multiply", multiplier, before, value)
+			_record_stat_step(entries, "Ability: Paragon Charm", &"multiply", multiplier, before, value)
 		if frenzy_remaining > 0.0:
 			before = value
 			value *= frenzy_attack_speed_multiplier
@@ -1856,7 +2043,7 @@ func _calculate_effective_stat(stat: StringName, entries = null) -> float:
 		var before := value
 		value += bonus
 		if entries != null:
-			_record_stat_step(entries, "Ability: Borrowed Might", &"add", bonus, before, value)
+			_record_stat_step(entries, "Ability: Command Aura, Reversed", &"add", bonus, before, value)
 	if lust_death_scaling_percent > 0.0 and session != null and (stat == &"max_hp" or stat == &"damage" or stat == &"armor"):
 		var multiplier: float = 1.0 + session.get_lust_allied_death_count(self) * lust_death_scaling_percent / 100.0
 		var before := value
@@ -1867,7 +2054,7 @@ func _calculate_effective_stat(stat: StringName, entries = null) -> float:
 		var before := value
 		value *= lust_bond_attack_speed_multiplier
 		if entries != null:
-			_record_stat_step(entries, _ability_source_name(lust_bond_ability_id, "Fatal Bond"), &"multiply", lust_bond_attack_speed_multiplier, before, value)
+			_record_stat_step(entries, _ability_source_name(lust_bond_ability_id, "Romance Lock-In"), &"multiply", lust_bond_attack_speed_multiplier, before, value)
 	if stat == nearby_ally_bonus_stat and nearby_ally_bonus_value > 0.0:
 		var allies := nearby_same_job_allies()
 		if allies > 0:
@@ -1880,8 +2067,20 @@ func _calculate_effective_stat(stat: StringName, entries = null) -> float:
 		var before := value
 		value *= multiplier
 		if entries != null:
-			_record_stat_step(entries, _ability_source_name(despair_growth_ability_id, "Endless Descent"), &"multiply", multiplier, before, value)
+			_record_stat_step(entries, _ability_source_name(despair_growth_ability_id, "Descent Without a Bottom"), &"multiply", multiplier, before, value)
 	value = items.modify_stat(stat, value, entries)
+	value = job_items.modify_stat(stat, value, entries)
+	if enemy_enrage_stacks > 0:
+		var multiplier := 1.0
+		if stat == &"max_hp" or stat == &"damage":
+			multiplier = enemy_enrage_power
+		elif stat == &"attack_speed" or stat == &"movement_speed":
+			multiplier = enemy_enrage_speed
+		if multiplier != 1.0:
+			var before := value
+			value *= multiplier
+			if entries != null:
+				_record_stat_step(entries, "Enemy escalation (stage %d)" % enemy_enrage_stacks, &"multiply", multiplier, before, value)
 	if stat == &"damage_taken":
 		return maxf(value, -90.0)
 	if stat == &"dodge":
@@ -1916,6 +2115,8 @@ func add_temporary_modifier(
 	ability_id: StringName,
 	effect_id: StringName
 ) -> void:
+	if has_effect_immunity() and is_instance_valid(source) and source.snapshot.team != snapshot.team:
+		return
 	temporary_modifiers.append({
 		"modifier": modifier,
 		"remaining": duration if duration > 0.0 else -1.0,
@@ -1932,7 +2133,7 @@ func _clamp_current_hp_to_max() -> void:
 
 
 func apply_envy_dart_slow(slow_percent: float, source: Combatant, ability_id: StringName, effect_id: StringName) -> void:
-	if envy_dart_slow_applied:
+	if envy_dart_slow_applied or has_effect_immunity():
 		return
 	var slow := StatModifier.new()
 	slow.stat = "movement_speed"
@@ -2066,7 +2267,12 @@ func set_despair_attack_slow(max_stacks: int, percent_per_stack: float, maximum_
 	despair_slow_effect_id = effect_id
 
 
-func apply_despair_attack_slow(max_stacks: int, percent_per_stack: float, maximum_percent: float) -> void:
+func apply_despair_attack_slow(max_stacks: int, percent_per_stack: float, maximum_percent: float, ability_id: StringName = &"", effect_id: StringName = &"") -> void:
+	if has_effect_immunity():
+		return
+	if not ability_id.is_empty():
+		despair_slow_ability_id = ability_id
+		despair_slow_effect_id = effect_id
 	despair_slow_max_stacks = maxi(despair_slow_max_stacks, max_stacks)
 	despair_slow_percent_per_stack = maxf(despair_slow_percent_per_stack, percent_per_stack)
 	despair_slow_maximum_percent = maxf(despair_slow_maximum_percent, clampf(maximum_percent, 0.0, 80.0))
@@ -2145,6 +2351,8 @@ func add_runtime_status(name: String, details: String, polarity: String, duratio
 
 
 func set_forced_basic_target(value: Combatant, duration: float, ability_id: StringName) -> void:
+	if has_effect_immunity():
+		return
 	forced_basic_target = value
 	forced_basic_target_remaining = maxf(duration, 0.0)
 	add_runtime_status("Taunted", "Basic attacks are forced toward %s." % value.snapshot.display_name, "DEBUFF", duration, ability_id)
@@ -2251,13 +2459,14 @@ func record_successful_basic_hit(hit_target: Combatant, damage_dealt: float) -> 
 	if damage_dealt <= 0.0 or not is_instance_valid(hit_target):
 		return
 	items.on_basic_hit(hit_target, damage_dealt)
+	job_items.on_basic_hit(hit_target, damage_dealt)
 	if not is_instance_valid(hit_target):
 		return
 	for entry in on_hit_statuses:
 		if hit_target.is_alive():
 			hit_target.apply_status(entry.status, self, entry.ability_id)
 	if despair_attack_slow_max_stacks > 0:
-		hit_target.apply_despair_attack_slow(despair_attack_slow_max_stacks, despair_attack_slow_percent_per_stack, despair_attack_slow_maximum_percent)
+		hit_target.apply_despair_attack_slow(despair_attack_slow_max_stacks, despair_attack_slow_percent_per_stack, despair_attack_slow_maximum_percent, despair_slow_ability_id, despair_slow_effect_id)
 	if lust_basic_hits_required <= 0:
 		return
 	lust_basic_hit_count += 1
@@ -2295,13 +2504,14 @@ func set_melee_retaliation(radius: float, multiplier: float, ability_id: StringN
 	melee_retaliation_effect_id = effect_id
 
 
-func set_attack_reflection(percent: float, ability_id: StringName, effect_id: StringName) -> void:
+func set_attack_reflection(percent: float, ability_id: StringName, effect_id: StringName, all_damage := false) -> void:
 	attack_reflect_percent = maxf(percent, 0.0)
+	attack_reflect_all_damage = all_damage
 	attack_reflect_ability_id = ability_id
 	attack_reflect_effect_id = effect_id
 
 
-func _reflect_basic_attack_damage(attacker: Combatant, applied_damage: float) -> void:
+func _reflect_damage(attacker: Combatant, applied_damage: float) -> void:
 	if attack_reflect_percent <= 0.0 or applied_damage <= 0.0 or not attacker.is_targetable():
 		return
 	attacker.take_damage(
@@ -2310,7 +2520,9 @@ func _reflect_basic_attack_damage(attacker: Combatant, applied_damage: float) ->
 		attack_reflect_ability_id,
 		attack_reflect_effect_id,
 		false,
-		false
+		false,
+		true,
+		false # Reflection never reflects again, including redirected portions.
 	)
 
 
@@ -2368,6 +2580,20 @@ func prepare_ground_slam(multiplier: float, radius: float, ability_id: StringNam
 func apply_status(definition: StatusDefinition, source: Combatant, ability_id: StringName) -> void:
 	if definition.polarity == StatusDefinition.Polarity.NEGATIVE and has_negative_status_immunity():
 		return
+	if definition.grants_effect_immunity:
+		statuses = statuses.filter(func(status: StatusInstance) -> bool: return status.definition.polarity != StatusDefinition.Polarity.NEGATIVE)
+		for index in range(temporary_modifiers.size() - 1, -1, -1):
+			var actor: Combatant = session.get_combatant_by_runtime_id(temporary_modifiers[index].source_id)
+			if is_instance_valid(actor) and actor.snapshot.team != snapshot.team:
+				temporary_modifiers.remove_at(index)
+		envy_dart_slow_applied = false
+		despair_slow_stacks = 0
+		despair_slow_applied_percent = 0.0
+		forced_basic_target = null
+		forced_basic_target_remaining = 0.0
+		runtime_status_metadata = runtime_status_metadata.filter(func(entry: Dictionary) -> bool: return entry.polarity != "DEBUFF")
+		if items.charm_remaining > 0.0:
+			items.end_charm()
 	for status in statuses:
 		if status.definition.id == definition.id:
 			status.refresh(source, ability_id)
@@ -2393,8 +2619,41 @@ func has_negative_status() -> bool:
 
 func has_negative_status_immunity() -> bool:
 	return statuses.any(func(status: StatusInstance) -> bool:
-		return status.definition != null and status.definition.grants_negative_status_immunity
+		return status.definition != null and (status.definition.grants_negative_status_immunity or status.definition.grants_effect_immunity)
 	)
+
+
+func has_effect_immunity() -> bool:
+	return statuses.any(func(status: StatusInstance) -> bool: return status.definition != null and status.definition.grants_effect_immunity)
+
+
+func status_visual_scale() -> float:
+	var multiplier := 1.0
+	if state == State.DEAD:
+		return multiplier
+	for status in statuses:
+		multiplier = maxf(multiplier, status.definition.visual_scale_multiplier)
+	return multiplier
+
+
+func status_glow_color() -> Color:
+	var glow := Color(0, 0, 0, 0)
+	if state != State.DEAD:
+		for status in statuses:
+			if status.definition.visual_glow_color.a > glow.a:
+				glow = status.definition.visual_glow_color
+	return glow
+
+
+func _trigger_damage_abilities() -> void:
+	for ability in damage_triggered_abilities:
+		if float(ability_cooldowns.get(ability.id, 0.0)) > 0.0 or not session.can_use_ability(self, self, ability):
+			continue
+		# Arm before events/effects: nested damage cannot trigger a second cast.
+		start_ability_cooldown(ability)
+		session.record_ability_used(self, self, ability.id)
+		for effect in ability.effects:
+			effect.apply(self, self, ability)
 
 
 func has_status(status_id: StringName) -> bool:
@@ -2461,6 +2720,16 @@ func remove_status(status_id: StringName) -> void:
 ## Ability cooldown after Cooldown Reduction.
 func cooldown_for(ability: AbilityDefinition) -> float:
 	return ability.cooldown_seconds * (1.0 - get_effective_stat(&"cooldown_reduction") / 100.0)
+
+
+func start_ability_cooldown(ability: AbilityDefinition) -> void:
+	var duration := cooldown_for(ability)
+	ability_cooldowns[ability.id] = duration
+	ability_cooldown_totals[ability.id] = duration
+
+
+func cooldown_total_for(ability: AbilityDefinition) -> float:
+	return float(ability_cooldown_totals.get(ability.id, maxf(cooldown_for(ability), ability.initial_cooldown_seconds)))
 
 
 ## Basic-attack critical strikes: crit_chance %, crit_multiplier (default x2).
@@ -2574,6 +2843,11 @@ func _try_use_ability() -> bool:
 
 
 func _try_use_priority_summon() -> bool:
+	# A data-driven summon preparation item must arm before the innate summon.
+	for ability in snapshot.abilities:
+		for effect in ability.effects:
+			if effect is JobItemEffect and effect.mechanic == &"double_summon" and _try_activate_ability(ability, true):
+				return true
 	for ability in snapshot.abilities:
 		if not _is_summon_ability(ability):
 			continue
@@ -2583,6 +2857,8 @@ func _try_use_priority_summon() -> bool:
 
 
 func _try_activate_ability(ability: AbilityDefinition, interrupt_current_action: bool) -> bool:
+	if ability.trigger_on_damage:
+		return false
 	if attack_committed or attack_motion_lock_remaining > 0.0:
 		return false
 	if ability.kind != AbilityDefinition.AbilityKind.ACTIVE:
@@ -2614,7 +2890,7 @@ func _try_activate_ability(ability: AbilityDefinition, interrupt_current_action:
 		basic_attack_target_active = false
 		state = State.MOVE_INTO_RANGE
 	else:
-		ability_cooldowns[ability.id] = cooldown_for(ability)
+		start_ability_cooldown(ability)
 		session.deliver_ability(self, ability_target, ability)
 		state = State.ACQUIRE_TARGET
 	return true
@@ -2677,8 +2953,9 @@ func _update_runtime(delta: float) -> void:
 	if last_stand_remaining > 0.0:
 		last_stand_remaining = maxf(0.0, last_stand_remaining - delta)
 		if last_stand_remaining <= 0.0:
-			_die(null)
-			return
+			if job_items.immortal_remaining <= 0:
+				_die(null)
+				return
 	if melee_teleport_cooldown_remaining > 0.0:
 		melee_teleport_cooldown_remaining = maxf(0.0, melee_teleport_cooldown_remaining - delta)
 	if threshold_guard_cooldown_remaining > 0.0:
@@ -2690,9 +2967,15 @@ func _update_runtime(delta: float) -> void:
 		veterancy_banner_timer = maxf(0.0, veterancy_banner_timer - delta)
 	for ability_id in ability_cooldowns:
 		ability_cooldowns[ability_id] = maxf(0.0, float(ability_cooldowns[ability_id]) - delta)
-	for index in range(statuses.size() - 1, -1, -1):
-		if statuses[index].update(delta, self):
-			statuses.remove_at(index)
+	job_items.update(delta)
+	if state == State.DEAD:
+		return
+	# A damage tick can trigger a reactive cleanse and replace the status list.
+	var current_statuses := statuses.duplicate()
+	current_statuses.reverse()
+	for status in current_statuses:
+		if statuses.has(status) and status.update(delta, self):
+			statuses.erase(status)
 	for index in range(temporary_modifiers.size() - 1, -1, -1):
 		if float(temporary_modifiers[index].remaining) < 0.0:
 			continue
@@ -2742,9 +3025,21 @@ func _update_runtime(delta: float) -> void:
 	items.update(delta)
 
 
-## Mid-battle Veterancy rank up: the growth of the new rank is applied to the
-## battle stats (same per-rank multipliers as CombatSnapshotBuilder), the extra max HP
-## is granted as health, and Veterancy-scaled heals grow too.
+## Battle-only enemy escalation, including temporary buffs in its final multiplier.
+func apply_enemy_enrage(stacks: int, power_per_stack: float, speed_per_stack: float) -> void:
+	if not is_alive() or stacks <= enemy_enrage_stacks:
+		return
+	var health_ratio := clampf(current_hp / maxf(get_effective_stat(&"max_hp"), 0.001), 0.0, 1.0)
+	enemy_enrage_stacks = stacks
+	enemy_enrage_power = pow(power_per_stack, stacks)
+	enemy_enrage_speed = pow(speed_per_stack, stacks)
+	# Preserve health percentage: the increase is not a heal event, revival or XP.
+	current_hp = get_effective_stat(&"max_hp") * health_ratio
+	queue_redraw()
+
+
+## Mid-battle Veterancy rank up: apply rank growth to the snapshot's battle stats,
+## grant the extra max HP as health and rescale Veterancy-dependent heals.
 func gain_veterancy_level(progression: ProgressionDefinition) -> void:
 	var old_level := snapshot.veterancy_level
 	var new_level := old_level + 1
@@ -2761,8 +3056,13 @@ func gain_veterancy_level(progression: ProgressionDefinition) -> void:
 		var rate := float(growth[stat])
 		var multiplier := (1.0 + new_level * rate) / maxf(1.0 + old_level * rate, 0.001)
 		var before := float(snapshot.stats.get(stat))
-		snapshot.stats.set(stat, before * multiplier)
-		snapshot.stats.record_change(stat, "Veterancy %d (gained in battle)" % new_level, &"multiply", multiplier, before, before * multiplier)
+		if snapshot.veterancy_stat_growth.has(stat):
+			var increment := float(snapshot.veterancy_stat_growth[stat])
+			snapshot.stats.set(stat, before + increment)
+			snapshot.stats.record_change(stat, "Veterancy %d (gained in battle)" % new_level, &"add", increment, before, before + increment)
+		else:
+			snapshot.stats.set(stat, before * multiplier)
+			snapshot.stats.record_change(stat, "Veterancy %d (gained in battle)" % new_level, &"multiply", multiplier, before, before * multiplier)
 	for index in snapshot.abilities.size():
 		var ability := snapshot.abilities[index]
 		if not ability.effects.any(func(effect: AbilityEffect) -> bool: return effect is HealEffect and effect.veterancy_bonus_percent_per_level > 0.0):
@@ -3057,14 +3357,32 @@ func _update_health_trail(delta: float) -> void:
 	last_visual_health_ratio = ratio
 
 
+func overhead_bar_wanted() -> bool:
+	if snapshot.unit_kind == CombatUnitSnapshot.UnitKind.HERO or snapshot.is_boss or selected:
+		return true
+	if current_hp < get_effective_stat(&"max_hp") - 0.5:
+		return true
+	for shield in shields:
+		if float(shield.amount) > 0.0:
+			return true
+	return is_stunned() or is_feared() or is_rooted()
+
+
+func _update_overhead_bar_alpha(delta: float) -> void:
+	var target := 1.0 if overhead_bar_wanted() else 0.0
+	overhead_bar_alpha = target if overhead_bar_alpha < 0.0 else move_toward(overhead_bar_alpha, target, delta * 4.0)
+
+
 func overhead_bar_rect() -> Rect2:
 	var width := 72.0 if snapshot.unit_kind == CombatUnitSnapshot.UnitKind.HERO else 56.0
 	if snapshot.is_boss:
 		width = 96.0
 	elif snapshot.unit_kind == CombatUnitSnapshot.UnitKind.SUMMON:
 		width = 36.0
-	var y := -health_bar_offset if health_bar_offset > 0.0 else -visual_radius - 11.0
-	return Rect2(Vector2(-width * 0.5, y), Vector2(width, 6.0))
+	var y := -presentation_bar_offset() if health_bar_offset > 0.0 else -visual_radius - 11.0
+	# Heroes and bosses keep a thick bar; the crowd of Soldiers and enemies a thin one.
+	var height := 6.0 if snapshot.unit_kind == CombatUnitSnapshot.UnitKind.HERO or snapshot.is_boss else 4.0
+	return Rect2(Vector2(-width * 0.5, y), Vector2(width, height))
 
 
 func overhead_health_color() -> Color:
@@ -3083,31 +3401,37 @@ func draw_overhead(canvas: Node2D) -> void:
 	var max_hp := maxf(get_effective_stat(&"max_hp"), 1.0)
 	var health_ratio := clampf(current_hp / max_hp, 0.0, 1.0)
 	var bar_rect := overhead_bar_rect()
-	var rim := Color(0.72, 0.57, 0.31, 0.9) if snapshot.unit_kind == CombatUnitSnapshot.UnitKind.HERO or snapshot.is_boss else Color(0.03, 0.025, 0.02, 0.95)
-	canvas.draw_rect(bar_rect.grow(2.0), Color(0.015, 0.012, 0.01, 0.8))
-	canvas.draw_rect(bar_rect.grow(1.0), rim, false, 1.0)
-	canvas.draw_rect(bar_rect, Color(0.07, 0.045, 0.035, 0.95))
-	if health_trail_ratio > health_ratio:
-		canvas.draw_rect(Rect2(bar_rect.position, Vector2(bar_rect.size.x * health_trail_ratio, bar_rect.size.y)), Color(0.85, 0.63, 0.3, 0.75))
-	var fill := Rect2(bar_rect.position, Vector2(bar_rect.size.x * health_ratio, bar_rect.size.y))
-	canvas.draw_rect(fill, overhead_health_color())
-	if fill.size.x > 0.0:
-		canvas.draw_line(fill.position, fill.position + Vector2(fill.size.x, 0), Color(1.0, 1.0, 1.0, 0.3), 1.0)
-	var shield_total := 0.0
-	for shield in shields:
-		shield_total += maxf(0.0, float(shield.amount))
-	if shield_total > 0.0:
-		var shield_rect := Rect2(bar_rect.position + Vector2(0, -5), Vector2(bar_rect.size.x, 3))
-		canvas.draw_rect(shield_rect.grow(1.0), Color(0.015, 0.025, 0.04, 0.95))
-		canvas.draw_rect(Rect2(shield_rect.position, Vector2(shield_rect.size.x * minf(1.0, shield_total / max_hp), 3)), Color(0.45, 0.8, 1.0))
+	var bar_alpha := overhead_bar_alpha if overhead_bar_alpha >= 0.0 else (1.0 if overhead_bar_wanted() else 0.0)
+	var is_major := snapshot.unit_kind == CombatUnitSnapshot.UnitKind.HERO or snapshot.is_boss
+	if is_major:
+		_draw_overhead_name(canvas, bar_rect)
+	if bar_alpha > 0.01:
+		var rim := Color(0.72, 0.57, 0.31, 0.9) if is_major else Color(0.03, 0.025, 0.02, 0.95)
+		canvas.draw_rect(bar_rect.grow(2.0), Color(0.015, 0.012, 0.01, 0.8 * bar_alpha))
+		canvas.draw_rect(bar_rect.grow(1.0), Color(rim, rim.a * bar_alpha), false, 1.0)
+		canvas.draw_rect(bar_rect, Color(0.07, 0.045, 0.035, 0.95 * bar_alpha))
+		if health_trail_ratio > health_ratio:
+			canvas.draw_rect(Rect2(bar_rect.position, Vector2(bar_rect.size.x * health_trail_ratio, bar_rect.size.y)), Color(0.85, 0.63, 0.3, 0.75 * bar_alpha))
+		var fill := Rect2(bar_rect.position, Vector2(bar_rect.size.x * health_ratio, bar_rect.size.y))
+		canvas.draw_rect(fill, Color(overhead_health_color(), bar_alpha))
+		if fill.size.x > 0.0:
+			canvas.draw_line(fill.position, fill.position + Vector2(fill.size.x, 0), Color(1.0, 1.0, 1.0, 0.3 * bar_alpha), 1.0)
+		var shield_total := 0.0
+		for shield in shields:
+			shield_total += maxf(0.0, float(shield.amount))
+		if shield_total > 0.0:
+			var shield_rect := Rect2(bar_rect.position + Vector2(0, -5), Vector2(bar_rect.size.x, 3))
+			canvas.draw_rect(shield_rect.grow(1.0), Color(0.015, 0.025, 0.04, 0.95 * bar_alpha))
+			canvas.draw_rect(Rect2(shield_rect.position, Vector2(shield_rect.size.x * minf(1.0, shield_total / max_hp), 3)), Color(0.45, 0.8, 1.0, bar_alpha))
 	var control_text := "STUN" if is_stunned() else ("FEAR" if is_feared() else ("ROOT" if is_rooted() else ""))
 	if not control_text.is_empty():
 		var font := ThemeDB.get_project_theme().default_font
 		var label_width := font.get_string_size(control_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 10.0
-		var label_rect := Rect2(Vector2(-label_width * 0.5, bar_rect.position.y - 23.0), Vector2(label_width, 15.0))
+		var label_rect := Rect2(Vector2(-label_width * 0.5, bar_rect.position.y - (37.0 if is_major else 23.0)), Vector2(label_width, 15.0))
 		canvas.draw_rect(label_rect, Color(0.035, 0.025, 0.055, 0.92))
 		canvas.draw_string(font, label_rect.position + Vector2(5, 11), control_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.88, 0.77, 1.0))
-	if snapshot.unit_kind == CombatUnitSnapshot.UnitKind.SOLDIER and snapshot.veterancy_level >= 0:
+	# Rank chevrons go with the bar; veterans (rank 2+) keep them even at full HP.
+	if snapshot.unit_kind == CombatUnitSnapshot.UnitKind.SOLDIER and snapshot.veterancy_level >= 0 and (bar_alpha > 0.5 or snapshot.veterancy_level >= 2 or veterancy_banner_timer > 0.0):
 		# Rank chevrons just left of the health bar, readable without selecting the unit.
 		var pulse := 0.0
 		if veterancy_banner_timer > 0.0:
@@ -3115,6 +3439,28 @@ func draw_overhead(canvas: Node2D) -> void:
 		VeterancyInsignia.draw_insignia(canvas, Vector2(bar_rect.position.x - 9.0, bar_rect.get_center().y), snapshot.veterancy_level, 13.0 + 9.0 * pulse)
 	if veterancy_banner_timer > 0.0:
 		_draw_veterancy_banner(canvas, bar_rect)
+
+
+## Hero (and boss) name above the health bar, in the colour of the Hero's sin.
+func _draw_overhead_name(canvas: Node2D, bar_rect: Rect2) -> void:
+	var font := ThemeDB.get_project_theme().default_font
+	var text := snapshot.display_name.to_upper()
+	var size := 12
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var origin := Vector2(-width * 0.5, bar_rect.position.y - 5.0)
+	var tint := hero_accent_color()
+	canvas.draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0.02, 0.012, 0.008, 0.9))
+	canvas.draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
+
+
+## Identity colour of a Hero (its sin) or boss, lightened for text and rings.
+func hero_accent_color() -> Color:
+	if snapshot.is_boss:
+		return Color(snapshot.boss_telegraph_color, 1.0).lightened(0.25)
+	var colors: Dictionary = preload("res://combat/vfx/combat_vfx.gd").HERO_COLORS
+	if colors.has(snapshot.definition_id):
+		return Color(colors[snapshot.definition_id]).lightened(0.15)
+	return snapshot.placeholder_color.lightened(0.35)
 
 
 ## "RANK UP" rising above the health bar, fading in and out.

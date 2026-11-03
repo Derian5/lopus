@@ -26,6 +26,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("10_backdrop")
 horizon = 0.86
+battlefield = true
 
 [node name="DesignRoot" type="Control" parent="."]
 unique_name_in_owner = true
@@ -45,7 +46,7 @@ layout_mode = 0
 offset_left = 594.0
 offset_top = 198.0
 offset_right = 1326.0
-offset_bottom = 963.0
+offset_bottom = 990.0
 mouse_filter = 2
 
 [node name="Ornament" type="Control" parent="DesignRoot/MenuPanel"]
@@ -169,7 +170,7 @@ offset_top = 684.0
 offset_right = 1184.0
 offset_bottom = 760.0
 focus_neighbor_top = NodePath("../ContinueButton")
-focus_neighbor_bottom = NodePath("../QuitButton")
+focus_neighbor_bottom = NodePath("../SettingsButton")
 theme_override_font_sizes/font_size = 27
 text = "NEW COMPANY"
 theme_type_variation = &"PrimaryButton"
@@ -197,13 +198,26 @@ hover_color = Color(1.14, 1.11, 1.02, 1)
 pressed_scale = 0.96
 animate_focus = false
 
+[node name="SettingsButton" type="Button" parent="DesignRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 786.0
+offset_top = 780.0
+offset_right = 1134.0
+offset_bottom = 838.0
+focus_neighbor_top = NodePath("../NewGameButton")
+focus_neighbor_bottom = NodePath("../QuitButton")
+theme_override_font_sizes/font_size = 22
+text = "SETTINGS"
+theme_type_variation = &"LedgerButton"
+
 [node name="QuitButton" type="Button" parent="DesignRoot"]
 layout_mode = 0
 offset_left = 786.0
-offset_top = 800.0
+offset_top = 850.0
 offset_right = 1134.0
-offset_bottom = 864.0
-focus_neighbor_top = NodePath("../NewGameButton")
+offset_bottom = 908.0
+focus_neighbor_top = NodePath("../SettingsButton")
 theme_override_font_sizes/font_size = 22
 text = "LEAVE THE FIELD"
 theme_type_variation = &"LedgerButton"
@@ -215,9 +229,9 @@ script = ExtResource("3_motion")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 650.0
-offset_top = 882.0
+offset_top = 920.0
 offset_right = 1270.0
-offset_bottom = 947.0
+offset_bottom = 975.0
 theme_override_colors/font_color = Color(0.78, 0.49, 0.47, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
@@ -250,4 +264,5 @@ visible = false
 
 [connection signal="pressed" from="DesignRoot/NewGameButton" to="." method="_on_new_game_button_pressed"]
 [connection signal="pressed" from="DesignRoot/ContinueButton" to="." method="_on_continue_button_pressed"]
+[connection signal="pressed" from="DesignRoot/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="DesignRoot/QuitButton" to="." method="_on_quit_button_pressed"]

@@ -17,8 +17,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_ash_shroud"
-display_name = "Ashen Veil"
-description = "Once per battle, below {e0.health_threshold:pct}% HP gain a [shield]shield of {e0.shield_amount}[/shield] for {e0.duration}s and [heal]+{e0.regen_bonus} HP regeneration per second[/heal] while it holds."
+display_name = "Rekindled Veil"
+description = "Once per battle, below {e0.health_threshold:pct}% HP gain a [shield]shield of {e0.shield_amount}[/shield] for {e0.duration}s and [heal]+{e0.regen_bonus} HP regeneration per second[/heal] while it holds.
+[lore]Bonfire lit. One rest per battle.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

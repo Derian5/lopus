@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/job_item_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+effect_id = &"effect.item_job_militia_field_kettle"
+mechanic = &"last_rush"
+parameters = {
+"threshold": 0.35,
+"base_percent": 12,
+"per_death_percent": 7
+}
+
+[resource]
+script = ExtResource("1")
+id = &"ability.item_job_militia_field_kettle"
+display_name = "Last-Stand Stew"
+description = "Below {e0.parameters.threshold:pct}% HP, gains [buff]+{e0.parameters.base_percent}% damage and another +{e0.parameters.per_death_percent}% per fallen allied Hero or Soldier[/buff] for the rest of the battle. Reapplying updates the bonus instead of stacking it. Summons do not count.
+[lore]The fewer of us left, the hotter the stew.[/lore]"
+kind = 0
+cooldown_seconds = 22.0
+targeting_policy = 0
+delivery_method = 0
+priority = 180
+area_radius = 0.0
+available_to_heroes = false
+effects = Array[AbilityEffect]([SubResource("Effect")])
+tags = Array[StringName]([&"ability", &"item", &"job_item", &"active"])
+presentation_style = &"ward"

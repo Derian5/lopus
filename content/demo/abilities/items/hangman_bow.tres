@@ -34,8 +34,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_hangman_bow"
-display_name = "Noose"
-description = "Every {e0.hits_required}rd basic attack tightens a Noose: the target [debuff]takes +{e0.status.stat_modifiers.0.value}% damage from all sources[/debuff] for {e0.status.default_duration}s."
+display_name = "Knee-Shot Noose"
+description = "Every {e0.hits_required}rd basic attack tightens a Noose: the target [debuff]takes +{e0.status.stat_modifiers.0.value}% damage from all sources[/debuff] for {e0.status.default_duration}s.
+[lore]Third arrow, tighter knot.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

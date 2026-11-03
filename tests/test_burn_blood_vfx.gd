@@ -25,6 +25,8 @@ func _run() -> void:
 	source_snapshot.stats.max_hp = 10000
 	source_snapshot.abilities.append(registry.get_definition(&"ability.item_butcher_cleaver"))
 	var enemy := CombatSnapshotBuilder.build_enemy(registry.get_definition(&"enemy.raider"), "blood-target", "Ogre", registry)
+	# This fixture tests bleeding/burning presentation, not Brute's reactive cleanse.
+	enemy.abilities = enemy.abilities.filter(func(ability: AbilityDefinition) -> bool: return not ability.trigger_on_damage)
 	enemy.stats.max_hp = 10000
 	enemy.stats.armor = 0
 	var session: CombatSession = SESSION.instantiate()

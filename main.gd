@@ -9,6 +9,9 @@ const RUN_OUTCOME_SCENE := preload("res://ui/run_outcome/run_outcome.tscn")
 const EXECUTION_SCENE := preload("res://ui/execution/execution.tscn")
 const ENCOUNTER_CHOICE_SCENE := preload("res://ui/encounter_choice/encounter_choice.tscn")
 const HERO_SELECTION_SCENE := preload("res://ui/hero_selection/hero_selection.tscn")
+const UNIT_REWARDS := preload("res://data/runtime/unit_reward_service.gd")
+const RUN_ANALYTICS := preload("res://data/runtime/run_analytics.gd")
+const CAREER_STORE := preload("res://data/runtime/career_statistics_store.gd")
 
 @onready var screen_root: Control = $ScreenRoot
 @onready var overlay_layer: CanvasLayer = $OverlayLayer
@@ -64,6 +67,7 @@ func show_management() -> void:
 	can_open_game_menu = true
 	active_run.run_phase = &"management"
 	var screen = _replace_screen(MANAGEMENT_SCENE)
+	screen.statistics_directory = save_manager.save_directory.path_join("statistics")
 	screen.setup(active_run)
 	screen.combat_requested.connect(_request_combat)
 	screen.menu_requested.connect(open_game_menu)
@@ -108,7 +112,7 @@ func _on_encounter_selected(encounter_id: StringName) -> void:
 		if is_instance_valid(current_screen) and current_screen.has_method("_set_feedback"):
 			current_screen._set_feedback(result.error, true)
 		return
-	var save_result := save_manager.save_run(active_run, get_node("/root/ContentRegistry"))
+	var save_result := _save_checkpoint(active_run)
 	if not save_result.ok:
 		active_run.selected_encounter_id = &""
 		active_run.encounter_committed = false
@@ -144,7 +148,7 @@ func _request_combat() -> void:
 	active_run.run_phase = &"management"
 	var was_committed := active_run.encounter_committed
 	active_run.encounter_committed = true
-	var save_result := save_manager.save_run(active_run, get_node("/root/ContentRegistry"))
+	var save_result := _save_checkpoint(active_run)
 	if not save_result.ok:
 		active_run.encounter_committed = was_committed
 		if is_instance_valid(current_screen) and current_screen.has_method("_set_feedback"):
@@ -160,6 +164,7 @@ func _request_combat() -> void:
 	screen.management_requested.connect(_return_from_combat)
 	screen.menu_requested.connect(open_game_menu)
 	screen.battle_resolved.connect(_on_battle_resolved)
+	screen.unit_reward_requested.connect(_on_unit_reward_requested)
 	screen.run_event_choice_requested.connect(_on_run_event_choice_requested)
 
 
@@ -181,7 +186,7 @@ func _return_from_combat() -> void:
 			current_screen._set_feedback("Next cycle failed: %s" % cycle_result.error, true)
 			return
 	show_encounter_choice()
-	var result := save_manager.save_run(active_run, get_node("/root/ContentRegistry"))
+	var result := _save_checkpoint(active_run)
 	if not result.ok and is_instance_valid(current_screen):
 		current_screen._set_feedback("Autosave failed: %s" % result.message, true)
 
@@ -191,7 +196,7 @@ func _on_battle_resolved(_result: CombatResult) -> void:
 		return
 	if active_run.run_phase == &"execution":
 		post_combat_prepared = false
-		var execution_save := save_manager.save_run(active_run, get_node("/root/ContentRegistry"))
+		var execution_save := _save_checkpoint(active_run)
 		if not execution_save.ok and is_instance_valid(current_screen) and current_screen.has_method("_set_feedback"):
 			current_screen._set_feedback("Execution checkpoint autosave failed: %s" % execution_save.message, true)
 		return
@@ -203,9 +208,31 @@ func _on_battle_resolved(_result: CombatResult) -> void:
 			current_screen._set_feedback("Next cycle failed: %s" % cycle_result.error, true)
 		return
 	post_combat_prepared = true
-	var save_result := save_manager.save_run(active_run, get_node("/root/ContentRegistry"))
+	var save_result := _save_checkpoint(active_run)
 	if not save_result.ok and is_instance_valid(current_screen) and current_screen.has_method("_set_feedback"):
 		current_screen._set_feedback("Autosave failed: %s" % save_result.message, true)
+
+
+func _on_unit_reward_requested(result_id: String, runtime_id: String) -> void:
+	if active_run == null or not is_instance_valid(current_screen) or not current_screen.has_method("refresh_unit_rewards"):
+		return
+	if current_screen.last_result == null or current_screen.last_result.result_id != result_id or not current_screen.get_node("%PostBattlePanel").visible or current_screen.combat_session.battle_active:
+		return
+	var transaction := UNIT_REWARDS.reward(active_run, result_id, runtime_id, get_node("/root/ContentRegistry"))
+	if not transaction.ok:
+		current_screen.set_reward_feedback(transaction.error)
+		GameSfx.play(&"ui_error")
+		return
+	var saved := _save_checkpoint(transaction.run_state)
+	if not saved.ok:
+		current_screen.set_reward_feedback("Reward was not applied: %s" % saved.message)
+		GameSfx.play(&"ui_error")
+		return
+	active_run = transaction.run_state
+	current_screen.refresh_unit_rewards(active_run, "Reward granted: +%d XP." % int(transaction.bonus_xp))
+	GameSfx.play(&"coin_buy")
+	if int(transaction.new_level) > int(transaction.old_level):
+		GameSfx.play(&"level_up")
 
 
 func open_game_menu() -> void:
@@ -235,7 +262,7 @@ func show_run_outcome() -> void:
 	can_open_game_menu = false
 	active_run.run_phase = &"management"
 	var screen = _replace_screen(RUN_OUTCOME_SCENE)
-	screen.setup(active_run.run_status, active_run.current_act, active_run.encounter_index)
+	screen.setup(active_run.run_status, active_run.current_act, active_run.encounter_index, active_run)
 	screen.new_run_requested.connect(_start_new_game)
 	screen.main_menu_requested.connect(show_main_menu)
 
@@ -253,7 +280,7 @@ func show_execution() -> void:
 
 
 func _on_execution_completed(staged_run: RunState) -> void:
-	var save_result := save_manager.save_run(staged_run, get_node("/root/ContentRegistry"))
+	var save_result := _save_checkpoint(staged_run)
 	if not save_result.ok:
 		if is_instance_valid(current_screen) and current_screen.has_method("_set_feedback"):
 			current_screen._set_feedback("Execution was not committed: %s" % save_result.message, true)
@@ -275,6 +302,9 @@ func _replace_screen(scene: PackedScene):
 
 ## Short fade so screen changes read as deliberate transitions rather than cuts.
 func _fade_in(screen: CanvasItem) -> void:
+	if screen is Control:
+		ScreenFx.enter_screen(screen)
+		return
 	screen.modulate.a = 0.0
 	var tween := screen.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(screen, "modulate:a", 1.0, 0.22)
@@ -299,6 +329,9 @@ func _begin_new_game(selected_hero_ids: Array[StringName]) -> void:
 		return
 	var seed := int(Time.get_unix_time_from_system() * 1000000.0) ^ Time.get_ticks_usec()
 	active_run = DemoRunFactory.create_starting_run(seed, selected_hero_ids)
+	RUN_ANALYTICS.ensure(active_run)
+	active_run.analytics["id"] = Crypto.new().generate_random_bytes(16).hex_encode()
+	active_run.analytics["started_at"] = Time.get_unix_time_from_system()
 	active_run.run_phase = &"management"
 	var route := get_node("/root/ContentRegistry").get_definition(RunState.ROUTE_DEFINITION_ID) as RouteDefinition
 	if route == null:
@@ -308,7 +341,7 @@ func _begin_new_game(selected_hero_ids: Array[StringName]) -> void:
 	if not event_result.ok:
 		show_main_menu("Could not prepare the opening event: %s" % event_result.error)
 		return
-	var result := save_manager.save_run(active_run, get_node("/root/ContentRegistry"))
+	var result := _save_checkpoint(active_run, true)
 	if not result.ok:
 		show_main_menu("Could not create the run save: %s" % result.message)
 		return
@@ -321,6 +354,9 @@ func _continue_game() -> void:
 		show_main_menu(result.message)
 		return
 	active_run = result.run_state
+	var history_error: Error = CAREER_STORE.new(save_manager.save_directory.path_join("statistics")).checkpoint(active_run)
+	if history_error != OK:
+		push_warning("Statistics history could not be updated: %s" % error_string(history_error))
 	if active_run.run_status == RunState.STATUS_ACTIVE:
 		if active_run.run_phase == &"execution":
 			show_execution()
@@ -330,12 +366,17 @@ func _continue_game() -> void:
 			show_management()
 	else:
 		show_run_outcome()
+	if bool(result.get("recovered", false)):
+		if current_screen.has_method("_set_feedback"):
+			current_screen._set_feedback(result.message, false)
+		elif current_screen.has_method("set_status"):
+			current_screen.set_status(result.message)
 
 
 func _on_run_state_changed(_action: StringName) -> void:
 	if active_run == null or active_run.run_phase != &"management":
 		return
-	var result := save_manager.save_run(active_run, get_node("/root/ContentRegistry"))
+	var result := _save_checkpoint(active_run)
 	if not result.ok and is_instance_valid(current_screen):
 		current_screen._set_feedback("Autosave failed: %s" % result.message, true)
 
@@ -349,7 +390,7 @@ func _on_run_event_choice_requested(choice_id: StringName) -> void:
 	var runtime_phase := staged.run_phase
 	if is_instance_valid(current_screen) and current_screen.has_method("refresh_run_event") and runtime_phase == &"combat":
 		staged.run_phase = &"management"
-	var save_result := save_manager.save_run(staged, get_node("/root/ContentRegistry"))
+	var save_result := _save_checkpoint(staged)
 	if not save_result.ok:
 		current_screen.get_node("%RunEventPopup").set_feedback("Event choice was not saved: %s" % save_result.message)
 		return
@@ -367,7 +408,7 @@ func _on_hero_ability_reward_requested(offer_id: String) -> void:
 		current_screen.get_node("%HeroAbilityRewardPopup").set_feedback(result.error)
 		return
 	var staged: RunState = result.run_state
-	var save_result := save_manager.save_run(staged, get_node("/root/ContentRegistry"))
+	var save_result := _save_checkpoint(staged)
 	if not save_result.ok:
 		current_screen.get_node("%HeroAbilityRewardPopup").set_feedback("Ability reward was not saved: %s" % save_result.message)
 		return
@@ -376,3 +417,19 @@ func _on_hero_ability_reward_requested(offer_id: String) -> void:
 		show_encounter_choice()
 	else:
 		current_screen.setup(active_run)
+
+
+func _save_checkpoint(run: RunState, new_run := false) -> Dictionary:
+	# Preserve a pre-update save even when New Game is chosen before Continue.
+	var previous: Dictionary = save_manager.load_run(get_node("/root/ContentRegistry")) if new_run else {}
+	var result := save_manager.save_run(run, get_node("/root/ContentRegistry"))
+	if result.ok:
+		var store := CAREER_STORE.new(save_manager.save_directory.path_join("statistics"))
+		if previous.get("ok", false):
+			var previous_error: Error = store.checkpoint(previous.run_state)
+			if previous_error != OK:
+				push_warning("Previous statistics history could not be preserved: %s" % error_string(previous_error))
+		var error: Error = store.checkpoint(run, new_run)
+		if error != OK:
+			push_warning("Run saved, but statistics history could not be updated: %s" % error_string(error))
+	return result

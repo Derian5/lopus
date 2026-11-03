@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/job_item_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+effect_id = &"effect.item_job_archer_clay_tipped_quiver"
+mechanic = &"basic_splash"
+parameters = {
+"radius": 60,
+"percent": 35
+}
+
+[resource]
+script = ExtResource("1")
+id = &"ability.item_job_archer_clay_tipped_quiver"
+display_name = "Shrapnel Fletching"
+description = "Arrows deal normal damage to the primary target and [dmg]{e0.parameters.percent}% attack damage to other enemies around it[/dmg]. Fragments do not trigger basic attack effects.
+[lore]One arrow, many apologies.[/lore]"
+kind = 1
+cooldown_seconds = 0.0
+targeting_policy = 0
+delivery_method = 0
+priority = 180
+area_radius = 60.0
+available_to_heroes = false
+effects = Array[AbilityEffect]([SubResource("Effect")])
+tags = Array[StringName]([&"ability", &"item", &"job_item", &"passive"])
+presentation_style = &"ward"

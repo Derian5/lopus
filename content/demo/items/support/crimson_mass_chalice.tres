@@ -8,25 +8,25 @@
 script = ExtResource("3")
 stat = "cooldown_reduction"
 operation = 0
-value = 60.0
+value = 30.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 650.0
+value = 325.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "lifesteal"
 operation = 0
-value = 25.0
+value = 12.0
 
 [sub_resource type="Resource" id="Stat3"]
 script = ExtResource("3")
 stat = "hp_regen"
 operation = 0
-value = 10.0
+value = 5.0
 
 [resource]
 script = ExtResource("1")
@@ -34,9 +34,9 @@ icon = ExtResource("2")
 category = 2
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2"), SubResource("Stat3")])
 ability_ids = Array[StringName]([])
-price = 375
-sell_price = 187
+price = 250
+sell_price = 125
 id = &"item.crimson_mass_chalice"
-display_name = "Chalice of the Crimson Mass"
-description = "A relic of the cathedral's healers."
+display_name = "Chalice of the Masquerade"
+description = "Smells of Santa Monica rain and something worse. The Prince sends his regards."
 tags = Array[StringName]([&"item", &"hero", &"support"])

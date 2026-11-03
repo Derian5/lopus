@@ -19,8 +19,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_necromagister_skull"
-display_name = "Raise the Fallen"
-description = "When an enemy dies within {e0.radius}, {e0.chance_percent}% chance to raise a [summon]Skeleton ({e0.summoned_unit.base_stats.max_hp} HP, {e0.summoned_unit.base_stats.damage} damage)[/summon] for {e0.lifetime}s, up to {e0.max_active_summons} at once."
+display_name = "Raise Skeleton"
+description = "When an enemy dies within {e0.radius}, {e0.chance_percent}% chance to raise a [summon]Skeleton ({e0.summoned_unit.base_stats.max_hp} HP, {e0.summoned_unit.base_stats.damage} damage)[/summon] for {e0.lifetime}s, up to {e0.max_active_summons} at once.
+[lore]Rank one is plenty when the corpses keep coming.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

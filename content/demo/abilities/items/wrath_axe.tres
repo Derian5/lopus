@@ -41,8 +41,9 @@ script = ExtResource("1")
 icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_wrath_axe"
-display_name = "Fury"
-description = "Damage taken builds Rage (1 per {e0.damage_per_point} damage). At {e0.points_required} Rage, for {e0.status.default_duration}s [buff]attacks {e0.status.stat_modifiers.0.value}% faster[/buff] and [dmg]ignores {e0.status.stat_modifiers.1.value}% of the target's armor[/dmg]."
+display_name = "At Least I Have Chicken"
+description = "Damage taken builds Rage (1 per {e0.damage_per_point} damage). At {e0.points_required} Rage, for {e0.status.default_duration}s [buff]attacks {e0.status.stat_modifiers.0.value}% faster[/buff] and [dmg]ignores {e0.status.stat_modifiers.1.value}% of the target's armor[/dmg].
+[lore]The charge begins whether the raid is ready or not.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

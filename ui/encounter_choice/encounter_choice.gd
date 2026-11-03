@@ -14,6 +14,9 @@ const THREAT_PIPS := {"Low": 1, "Moderate": 2, "High": 3, "Elite": 4, "Boss": 4}
 const UNKNOWN_COLOR := Color(0.58, 0.36, 0.95)
 
 var run_state: RunState
+var route_strip: RouteProgressStrip
+## Lanchester strength of the player's army (see army_strength), for the threat bars.
+var player_strength := 0.0
 
 @onready var route_label: Label = %RouteLabel
 @onready var cards: HBoxContainer = %Cards
@@ -39,6 +42,8 @@ func _render() -> void:
 		status_label.text = "No active expedition."
 		return
 	route_label.text = "ACT %d  /  BATTLE %d" % [run_state.current_act, run_state.encounter_index + 1]
+	_show_route_strip()
+	player_strength = _player_strength()
 	for index in run_state.available_encounter_ids.size():
 		var encounter_id := run_state.available_encounter_ids[index]
 		var encounter := get_node("/root/ContentRegistry").get_definition(encounter_id, false) as EncounterDefinition
@@ -112,7 +117,10 @@ func _build_card(encounter: EncounterDefinition, _visual_index := 0) -> Control:
 	description.add_theme_color_override("font_color", Color(0.72, 0.68, 0.6))
 	description.add_theme_font_size_override("font_size", 16)
 	column.add_child(description)
-	column.add_child(HSeparator.new())
+	column.add_child(_threat_bar(encounter, accent))
+	var portrait := EncounterPortrait.new()
+	column.add_child(portrait)
+	portrait.setup(encounter.enemy_ids + encounter.reinforcement_enemy_ids, encounter.is_unknown, accent)
 
 	# Forces: one medallion per enemy type with its count.
 	column.add_child(_section_label("FORCES"))
@@ -148,9 +156,96 @@ func _build_card(encounter: EncounterDefinition, _visual_index := 0) -> Control:
 	var frame := UiStyle.add_frame(panel, accent, 0.0, -26.0)
 	frame.crest_width = 110.0
 	frame.corner_gem_size = 26.0
+	HoverAccent.attach(panel, accent.lightened(0.2), 4.0)
 	panel.mouse_entered.connect(func() -> void: _set_card_glow(frame, true))
 	panel.mouse_exited.connect(func() -> void: _set_card_glow(frame, false))
 	return panel
+
+
+func _show_route_strip() -> void:
+	if route_strip == null:
+		route_strip = RouteProgressStrip.new()
+		route_strip.name = "RouteStrip"
+		route_label.add_sibling(route_strip)
+	route_strip.setup(run_state)
+
+
+## Army strength by Lanchester's square law: (sum of sqrt(HP x damage per second))^2.
+## Abilities are ignored, so it is only an estimate.
+static func army_strength(units: Array[CombatUnitSnapshot]) -> float:
+	var total := 0.0
+	for unit in units:
+		var stats := unit.stats
+		var dps := stats.damage * stats.attack_speed * (1.0 + stats.crit_chance * maxf(stats.crit_multiplier - 1.0, 0.0))
+		var hp := stats.max_hp / maxf(1.0 - clampf(stats.armor / (stats.armor + 100.0), 0.0, 0.8), 0.2)
+		total += sqrt(maxf(hp * dps, 0.0))
+	return total * total
+
+
+func _player_strength() -> float:
+	if run_state == null:
+		return 0.0
+	var registry := get_node("/root/ContentRegistry")
+	return army_strength(CombatSnapshotBuilder.build_player_army(run_state, registry))
+
+
+func _encounter_strength(encounter: EncounterDefinition) -> float:
+	var power := CombatDemoFactory.route_enemy_power(run_state)
+	var battle_number := run_state.encounter_index + 1 if run_state != null else 0
+	var units := CombatDemoFactory.create_enemy_army_from_encounter(encounter, power, battle_number)
+	if encounter.has_reinforcements():
+		units.append_array(CombatDemoFactory.create_reinforcement_army_from_encounter(encounter, power, battle_number))
+	return army_strength(units)
+
+
+## Threat bar: enemy strength against the company's, half full when even.
+func _threat_bar(encounter: EncounterDefinition, accent: Color) -> Control:
+	var ratio := -1.0
+	if not encounter.is_unknown and player_strength > 0.0:
+		ratio = _encounter_strength(encounter) / player_strength
+	var bar := ThreatBar.new()
+	bar.ratio = ratio
+	bar.accent = accent
+	bar.custom_minimum_size = Vector2(0.0, 30.0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.tooltip_text = "Estimated strength of the enemy against your company (abilities not counted)."
+	return bar
+
+
+class ThreatBar:
+	extends Control
+
+	var ratio := 1.0
+	var accent := Color.WHITE
+
+	func _draw() -> void:
+		var font := get_theme_default_font()
+		var caption := "VS YOUR COMPANY"
+		var verdict := "UNKNOWN"
+		var fill := 0.5
+		if ratio >= 0.0:
+			fill = ratio / (ratio + 1.0)
+			verdict = "OUTMATCHED" if ratio < 0.45 else ("WEAKER" if ratio < 0.8 else ("EVEN" if ratio < 1.25 else ("STRONGER" if ratio < 2.0 else "DEADLY")))
+		var bar := Rect2(0.0, 18.0, size.x, 8.0)
+		draw_string(font, Vector2(0.0, 13.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UiStyle.GOLD_DIM, 0.9))
+		var color := Color(0.3, 0.78, 0.42).lerp(Color(0.95, 0.74, 0.24), clampf(fill * 2.0 - 0.4, 0.0, 1.0)).lerp(Color(0.9, 0.22, 0.18), clampf((fill - 0.55) * 4.0, 0.0, 1.0))
+		if ratio < 0.0:
+			color = Color(0.58, 0.36, 0.95)
+		draw_string(font, Vector2(0.0, 13.0), verdict, HORIZONTAL_ALIGNMENT_RIGHT, size.x, 13, color.lightened(0.2))
+		draw_rect(bar, Color(0.05, 0.04, 0.03, 0.95))
+		if ratio >= 0.0:
+			var filled := Rect2(bar.position, Vector2(bar.size.x * fill, bar.size.y))
+			draw_rect(filled, color.darkened(0.15))
+			draw_rect(Rect2(filled.position, Vector2(filled.size.x, 3.0)), Color(color.lightened(0.35), 0.8))
+		else:
+			# Unknown: a striped bar.
+			var x := 0.0
+			while x < bar.size.x:
+				draw_rect(Rect2(bar.position + Vector2(x, 0.0), Vector2(minf(6.0, bar.size.x - x), bar.size.y)), Color(color, 0.35))
+				x += 12.0
+		# The even mark in the middle.
+		draw_line(Vector2(bar.size.x * 0.5, bar.position.y - 3.0), Vector2(bar.size.x * 0.5, bar.end.y + 3.0), Color(UiStyle.TEXT, 0.6), 1.5)
+		draw_rect(bar, Color(UiStyle.BRONZE, 0.6), false, 1.0)
 
 
 func _section_label(text: String) -> Label:
@@ -311,6 +406,7 @@ class CoinIcon:
 
 func _on_card_input(event: InputEvent, encounter_id: StringName) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		GameSfx.play(&"march")
 		encounter_selected.emit(encounter_id)
 
 

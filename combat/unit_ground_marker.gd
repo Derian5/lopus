@@ -1,9 +1,32 @@
 extends Node2D
 
 ## Separate ground-plane marker: never paint the selection ring across a body.
+## Heroes also stand in a soft, slowly pulsing aura in the colour of their sin, so
+## they read apart from the Soldiers around them.
+const AURA_PERIOD := 2.4
+
+
+func _draw_hero_aura(unit: Combatant) -> void:
+	var radius := maxf(unit.body_radius + 16.0, 36.0)
+	var tint := unit.hero_accent_color()
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU / AURA_PERIOD + float(unit.get_instance_id() % 97))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
+	for ring in 4:
+		var r := radius * (1.0 - ring * 0.18)
+		draw_circle(Vector2.ZERO, r, Color(tint, 0.05 + 0.03 * pulse))
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, Color(tint, 0.35 + 0.25 * pulse), 2.0, true)
+	draw_arc(Vector2.ZERO, radius + 4.0 + 3.0 * pulse, 0.0, TAU, 64, Color(tint, 0.12 * (1.0 - pulse)), 1.5, true)
+	draw_set_transform(Vector2.ZERO)
+
+
 func _draw() -> void:
 	var unit := get_parent() as Combatant
-	if unit == null or (not unit.selected and not unit.snapshot.is_boss) or not unit.is_alive():
+	if unit == null or not unit.is_alive():
+		return
+	var is_hero := unit.snapshot.unit_kind == CombatUnitSnapshot.UnitKind.HERO
+	if is_hero:
+		_draw_hero_aura(unit)
+	if not unit.selected and not unit.snapshot.is_boss:
 		return
 	var radius := maxf(unit.body_radius + 12.0, 30.0)
 	var tint := Color(1.0, 0.82, 0.38) if unit.selected else Color(unit.snapshot.boss_telegraph_color, 0.7)

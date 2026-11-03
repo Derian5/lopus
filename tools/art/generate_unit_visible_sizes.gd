@@ -20,7 +20,7 @@ func _initialize() -> void:
 					var pixels := 0
 					for x in image.get_width():
 						var color := image.get_pixel(x, y)
-						if color.a >= 0.5 and (not config.get("chroma_key", false) or color.g - maxf(color.r, color.b) < 0.08):
+						if color.a >= 0.5 and (not Combatant.animation_uses_chroma(config, animation) or color.g - maxf(color.r, color.b) < 0.08):
 							pixels += 1
 							if pixels >= 2:
 								break

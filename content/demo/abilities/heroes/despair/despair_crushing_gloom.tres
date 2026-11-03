@@ -47,8 +47,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.despair_crushing_gloom"
-display_name = "Crushing Gloom"
-description = "Every allied basic attack has a {e0.proc_chance_percent}% chance to deal [dmg]{e0.total_damage_percent}% of its damage[/dmg] on impact. Several copies use only the strongest bonus."
+display_name = "Crushing Blow of Gloom"
+description = "Every allied basic attack has a {e0.proc_chance_percent}% chance to deal [dmg]{e0.total_damage_percent}% of its damage[/dmg] on impact. Several copies use only the strongest bonus.
+[lore]A chance on every hit, like the old loot affix. Despair rolled it on everyone.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])

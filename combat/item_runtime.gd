@@ -232,7 +232,7 @@ func _check_low_hp_shields() -> void:
 		entry.used = true
 		entry.active = true
 		owner.add_shield(float(entry.shield), float(entry.duration), owner, StringName(entry.ability_id), StringName(entry.effect_id))
-		owner.add_runtime_status("Ash Shroud", "Shielded and regenerating +%s HP/s while the shield holds." % StatModifier.format_number(float(entry.regen)), "BUFF", float(entry.duration), StringName(entry.ability_id))
+		owner.add_runtime_status("Rekindled Veil", "Shielded and regenerating +%s HP/s while the shield holds." % StatModifier.format_number(float(entry.regen)), "BUFF", float(entry.duration), StringName(entry.ability_id))
 		owner.session.record_ability_used(owner, owner, StringName(entry.ability_id))
 
 
@@ -317,10 +317,14 @@ func modify_stat(stat: StringName, value: float, entries) -> float:
 # --- charm ---------------------------------------------------------------------
 
 func start_charm(new_team: int, duration: float, ability_id: StringName) -> void:
+	if owner.has_effect_immunity():
+		return
 	if charm_remaining <= 0.0:
 		charm_home_team = owner.snapshot.team
 	charm_remaining = maxf(charm_remaining, duration)
 	owner.snapshot.team = new_team
+	if owner.session.statistics.unit_stats.has(owner.snapshot.runtime_id):
+		owner.session.statistics.unit_stats[owner.snapshot.runtime_id].current_team = new_team
 	owner.clear_combat_action()
 	owner.add_runtime_status("Charmed", "Fights for the other side.", "DEBUFF", duration, ability_id)
 	for candidate in owner.session.combatants:
@@ -334,6 +338,8 @@ func end_charm() -> void:
 	if charm_home_team < 0:
 		return
 	owner.snapshot.team = charm_home_team
+	if owner.session.statistics.unit_stats.has(owner.snapshot.runtime_id):
+		owner.session.statistics.unit_stats[owner.snapshot.runtime_id].current_team = charm_home_team
 	charm_home_team = -1
 	owner.clear_combat_action()
 	if owner.session != null:

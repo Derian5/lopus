@@ -298,11 +298,11 @@ func _validate_ability_effect(ability: AbilityDefinition, effect: AbilityEffect,
 
 func _validate_status(status: StatusDefinition, report_error: bool) -> bool:
 	var valid := true
-	if status.max_stacks < 1 or status.default_duration < 0.0 or status.periodic_interval < 0.0:
+	if status.max_stacks < 0 or status.default_duration < 0.0 or status.periodic_interval < 0.0:
 		valid = _record_error("Status %s has invalid duration, interval, or stack values." % status.id, report_error) and valid
 	if status.breaks_on_hp_damage and not status.prevents_actions:
 		valid = _record_error("Status %s breaks on HP damage without preventing actions." % status.id, report_error) and valid
-	if status.grants_negative_status_immunity and status.polarity != StatusDefinition.Polarity.POSITIVE:
+	if (status.grants_negative_status_immunity or status.grants_effect_immunity) and status.polarity != StatusDefinition.Polarity.POSITIVE:
 		valid = _record_error("Status %s grants negative-status immunity without positive polarity." % status.id, report_error) and valid
 	if status.periodic_interval > 0.0 and status.periodic_effects.is_empty():
 		valid = _record_error("Status %s has an interval without periodic effects." % status.id, report_error) and valid
@@ -567,6 +567,11 @@ func _validate_item(item: ItemDefinition, report_error: bool) -> bool:
 	for hero_id in item.allowed_hero_ids:
 		if not definitions.get(hero_id) is HeroDefinition:
 			valid = _record_error("Item %s references unknown Hero %s." % [item.id, hero_id], report_error) and valid
+	if item.is_job_item() and not item.allowed_hero_ids.is_empty():
+		valid = _record_error("Item %s cannot be both Hero and Job equipment." % item.id, report_error) and valid
+	for job_id in item.allowed_job_ids:
+		if not definitions.get(job_id) is JobDefinition:
+			valid = _record_error("Item %s references unknown Job %s." % [item.id, job_id], report_error) and valid
 	return valid
 
 

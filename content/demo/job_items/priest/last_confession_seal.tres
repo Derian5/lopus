@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/item_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/stat_modifier.gd" id="2"]
+[ext_resource type="Texture2D" path="res://graphics/ui/item_icons/job_items/priest/last_confession_seal.png" id="3"]
+
+[sub_resource type="Resource" id="Stat0"]
+script = ExtResource("2")
+stat = "armor"
+operation = 0
+value = 5.0
+
+[sub_resource type="Resource" id="Stat1"]
+script = ExtResource("2")
+stat = "cooldown_reduction"
+operation = 0
+value = 16.0
+
+[resource]
+script = ExtResource("1")
+id = &"item.job_priest_last_confession_seal"
+display_name = "Seal of the Shallow Grave"
+description = "Not today. The grave is shallow and the priest is stubborn."
+category = 2
+price = 520
+sell_price = 260
+allowed_job_ids = Array[StringName]([&"job.priest"])
+ability_ids = Array[StringName]([&"ability.item_job_priest_last_confession_seal"])
+icon = ExtResource("3")
+passive_effects = Array[ExtResource("2")]([SubResource("Stat0"), SubResource("Stat1")])
+tags = Array[StringName]([&"item", &"job_item", &"priest"])

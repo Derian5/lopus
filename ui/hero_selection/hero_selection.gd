@@ -110,8 +110,10 @@ func _on_select_pressed() -> void:
 
 func _on_card_requested(card: HeroSelectionCard) -> void:
 	if card == previous_card:
+		GameSfx.play(&"ui_tab")
 		_on_previous_pressed()
 	elif card == next_card:
+		GameSfx.play(&"ui_tab")
 		_on_next_pressed()
 	elif card == center_card and card.hero != null:
 		_toggle_hero(card.hero.id)
@@ -121,8 +123,12 @@ func _toggle_hero(hero_id: StringName) -> void:
 	var selected_index := selected_hero_ids.find(hero_id)
 	if selected_index >= 0:
 		selected_hero_ids.remove_at(selected_index)
+		GameSfx.play(&"card_unselect")
 	elif selected_hero_ids.size() < REQUIRED_HEROES:
 		selected_hero_ids.append(hero_id)
+		GameSfx.play(&"card_select")
+	else:
+		GameSfx.play(&"ui_error")
 	_refresh()
 
 

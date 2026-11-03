@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "damage"
 operation = 0
-value = 80.0
+value = 40.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "crit_chance"
 operation = 0
-value = 25.0
+value = 12.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "crit_multiplier"
 operation = 0
-value = 2.5
+value = 1.0
 
 [resource]
 script = ExtResource("1")
@@ -28,9 +28,9 @@ icon = ExtResource("2")
 category = 0
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([&"ability.item_executioner_gloves"])
-price = 500
-sell_price = 250
+price = 330
+sell_price = 165
 id = &"item.executioner_gloves"
-display_name = "Executioner's Gloves"
-description = "A weapon of the wasteland's executioners."
+display_name = "Gauntlets of the Culling"
+description = "Below a certain health it is not a fight any more. It is paperwork."
 tags = Array[StringName]([&"item", &"hero", &"damage"])

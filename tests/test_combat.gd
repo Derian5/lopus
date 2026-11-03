@@ -171,7 +171,8 @@ func _test_hero_unit_animations() -> void:
 	for hero in heroes:
 		var unit := session.get_combatant_by_runtime_id(hero.runtime_id)
 		var sprite := unit.get_node("UnitSprite") as AnimatedSprite2D
-		_check(sprite.visible and sprite.sprite_frames.get_frame_count(&"move") == 16 and sprite.sprite_frames.get_frame_count(&"attack") == 16 and sprite.sprite_frames.get_frame_count(&"death") == 16, "%s uses all authored Hero animation frames." % hero.definition_id)
+		var attack_frames := 24 if hero.definition_id == &"hero.control_savant" else 16
+		_check(sprite.visible and sprite.sprite_frames.get_frame_count(&"move") == 16 and sprite.sprite_frames.get_frame_count(&"attack") == attack_frames and sprite.sprite_frames.get_frame_count(&"death") == 16, "%s uses all authored Hero animation frames." % hero.definition_id)
 		_check(sprite.material is ShaderMaterial and is_equal_approx(unit.health_bar_offset, 101.4), "%s uses chroma-key rendering with its health bar above the normalized sprite." % hero.definition_id)
 		sprite.animation = &"move"
 		sprite.frame = 0

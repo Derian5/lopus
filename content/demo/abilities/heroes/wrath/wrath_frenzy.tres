@@ -59,8 +59,9 @@ effects = Array[AbilityEffect]([SubResource("Effect4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.wrath_frenzy"
-display_name = "Blind Frenzy"
-description = "3s after first damaging an enemy, [buff]attacks x{e0.attack_speed_multiplier} faster[/buff] for {e0.duration}s but [debuff]moves randomly and may hit allies[/debuff]."
+display_name = "Blind Bloodlust"
+description = "3s after first damaging an enemy, [buff]attacks x{e0.attack_speed_multiplier} faster[/buff] for {e0.duration}s but [debuff]moves randomly and may hit allies[/debuff].
+[lore]Bloodlust, cast by Wrath on Wrath. Friendly fire is a lifestyle.[/lore]"
 cooldown_seconds = 20.0
 targeting_policy = 0
 delivery_method = 0

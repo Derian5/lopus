@@ -17,7 +17,8 @@ icon = ExtResource("2")
 presentation_icon = ExtResource("2")
 id = &"ability.item_gluttony_maw"
 display_name = "Insatiable"
-description = "Each enemy this Hero kills grants [heal]+{e0.max_hp_per_kill} Max HP for the rest of the run[/heal] (up to +{e0.max_total}) and [heal]heals {e0.heal_percent}% Max HP[/heal]."
+description = "Each enemy this Hero kills grants [heal]+{e0.max_hp_per_kill} Max HP for the rest of the run[/heal] (up to +{e0.max_total}) and [heal]heals {e0.heal_percent}% Max HP[/heal].
+[lore]Someone ate it. It was you. Grow.[/lore]"
 kind = 1
 targeting_policy = 0
 delivery_method = 0

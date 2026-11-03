@@ -8,19 +8,19 @@
 script = ExtResource("3")
 stat = "dodge"
 operation = 0
-value = 45.0
+value = 22.0
 
 [sub_resource type="Resource" id="Stat1"]
 script = ExtResource("3")
 stat = "movement_speed"
 operation = 2
-value = 30.0
+value = 15.0
 
 [sub_resource type="Resource" id="Stat2"]
 script = ExtResource("3")
 stat = "max_hp"
 operation = 0
-value = 250.0
+value = 125.0
 
 [resource]
 script = ExtResource("1")
@@ -28,9 +28,9 @@ icon = ExtResource("2")
 category = 1
 passive_effects = Array[ExtResource("3")]([SubResource("Stat0"), SubResource("Stat1"), SubResource("Stat2")])
 ability_ids = Array[StringName]([&"ability.item_shadow_monk_cloak"])
-price = 325
-sell_price = 162
+price = 210
+sell_price = 105
 id = &"item.shadow_monk_cloak"
-display_name = "Shadow Monk's Cloak"
-description = "Protection paid for in blood and bone."
+display_name = "Cloak of the Hidden Brother"
+description = "Nothing is true, the monk said, and vanished. Everything was permitted after that."
 tags = Array[StringName]([&"item", &"hero", &"tank"])

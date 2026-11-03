@@ -1,0 +1,14 @@
+{
+	"res://graphics/units/player/hero/Pride": {
+		"attack": 0.994252873563218,
+		"attack_2": 0.994252873563218
+	},
+	"res://graphics/units/player/hero/Wrath": {
+		"attack_2": 2.97156398104265,
+		"attack_3": 3.01442307692308
+	},
+	"res://graphics/units/player/units/militia": {
+		"attack_2": 0.997429305912596,
+		"attack_3": 0.997429305912596
+	}
+}

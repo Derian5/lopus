@@ -10,7 +10,7 @@ func apply(source, target, ability: AbilityDefinition) -> void:
 		return
 	var sleep := StatusDefinition.new()
 	sleep.id = effect_id
-	sleep.display_name = "Deep Slumber"
+	sleep.display_name = "Dreadlord's Lullaby"
 	sleep.description = "Cannot act. Wakes after taking HP damage."
 	sleep.default_duration = duration
 	sleep.max_stacks = 1

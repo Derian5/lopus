@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://content/definitions/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://content/definitions/effects/job_item_effect.gd" id="2"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+effect_id = &"effect.item_job_shieldbearer_city_gate_shield"
+mechanic = &"recent_damage_burst"
+parameters = {
+"radius": 160,
+"window": 8,
+"percent": 30
+}
+
+[resource]
+script = ExtResource("1")
+id = &"ability.item_job_shieldbearer_city_gate_shield"
+display_name = "Gatehouse Grudge"
+description = "Every {cd}s, deals [dmg]{e0.parameters.percent}% of the HP actually lost over the last {e0.parameters.window}s[/dmg] as damage to surrounding enemies. Damage absorbed by shields does not count.
+[lore]Every lost drop of blood comes back as a shove.[/lore]"
+kind = 1
+cooldown_seconds = 8.0
+targeting_policy = 0
+delivery_method = 0
+priority = 180
+area_radius = 160.0
+available_to_heroes = false
+effects = Array[AbilityEffect]([SubResource("Effect")])
+tags = Array[StringName]([&"ability", &"item", &"job_item", &"passive"])
+presentation_style = &"ward"

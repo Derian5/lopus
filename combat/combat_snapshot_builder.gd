@@ -38,6 +38,8 @@ static func _apply_item_gold_scaling(snapshots: Array[CombatUnitSnapshot], gold:
 						var source := "%s (%d Gold)" % [ability.display_name, maxi(gold, 0)]
 						_multiply_stat(snapshot.stats, &"damage", 1.0 + percent / 100.0, source)
 						_multiply_stat(snapshot.stats, &"max_hp", 1.0 + percent / 100.0, source)
+						for stat in [&"damage", &"max_hp"]:
+							if snapshot.veterancy_stat_growth.has(stat): snapshot.veterancy_stat_growth[stat] *= 1.0 + percent / 100.0
 
 
 static func build_hero(hero: HeroState, inventory: InventoryState, registry: Node) -> CombatUnitSnapshot:
@@ -118,13 +120,33 @@ static func build_soldier(
 	snapshot.stats.armor = MILITIA_BASE_ARMOR
 	snapshot.stats.begin_breakdowns("Base: Militia")
 	_add_stat_block(snapshot.stats, job.stat_modifiers, "Job: %s" % job.display_name)
+	var growth_base := snapshot.stats.duplicate_stats()
 	apply_veterancy_growth(snapshot.stats, snapshot.veterancy_level, registry)
 	snapshot.placeholder_color = job.placeholder_color
 	var modifiers: Array[Dictionary] = []
 	if job_build != null:
 		modifiers.append_array(_runtime_modifier_entries(job_build.stat_modifiers, registry, "Job build"))
+		for item_id in job_build.item_ids:
+			var item := registry.get_definition(item_id, false) as ItemDefinition
+			if item == null or not item.is_compatible_with_job(job.id):
+				continue
+			snapshot.equipped_item_definition_ids.append(item.id)
+			for modifier in item.passive_effects:
+				modifiers.append({"modifier": modifier, "source": "Shared Job item: %s" % item.display_name})
 	modifiers.append_array(_runtime_modifier_entries(soldier.stat_modifiers, registry, "Permanent modifier"))
 	_apply_modifier_entries(snapshot.stats, modifiers)
+	var progression := registry.get_definition(&"progression.demo", false) as ProgressionDefinition
+	if progression != null:
+		for stat in CombatStats.PRIMARY_STAT_NAMES:
+			var percent := 0.0
+			var multiplier := 1.0
+			for entry in modifiers:
+				var modifier := entry.modifier as StatModifier
+				if modifier == null or StringName(modifier.stat) != stat: continue
+				if modifier.operation == StatModifier.Operation.ADD_PERCENT: percent += modifier.value
+				elif modifier.operation == StatModifier.Operation.MULTIPLY: multiplier *= modifier.value
+			var rate := float(progression.get("veterancy_"+String(stat)+"_growth_per_level"))
+			snapshot.veterancy_stat_growth[stat] = float(growth_base.get(stat)) * rate * (1.0 + percent / 100.0) * multiplier
 	_add_abilities(snapshot, job.innate_ability_ids, registry)
 	if job_build != null:
 		var ability_ids: Array[StringName] = []
@@ -134,6 +156,7 @@ static func build_soldier(
 			if job.available_ability_ids.has(ability_id) and job_build.owned_ability_ids.has(ability_id) and not job_build.has_owned_upgrade(ability_id, registry):
 				ability_ids.append(ability_id)
 		_add_abilities(snapshot, ability_ids, registry)
+	_add_item_abilities(snapshot, registry)
 	_apply_priest_heal_veterancy(snapshot)
 	return snapshot
 
@@ -234,7 +257,7 @@ static func _collect_item_modifier_entries(
 	for instance_id in item_ids:
 		var definition_id := inventory.get_definition_id(instance_id)
 		var item := registry.get_definition(definition_id, false) as ItemDefinition
-		if item == null:
+		if item == null or item.is_job_item():
 			continue
 		snapshot.equipped_item_instance_ids.append(instance_id)
 		snapshot.equipped_item_definition_ids.append(definition_id)
@@ -303,6 +326,8 @@ static func _apply_gold_army_scaling(snapshots: Array[CombatUnitSnapshot], gold:
 		_multiply_stat(snapshot.stats, &"attack_speed", multiplier, source)
 		_multiply_stat(snapshot.stats, &"attack_range", multiplier, source)
 		_multiply_stat(snapshot.stats, &"armor", multiplier, source)
+		for stat in [&"damage", &"max_hp", &"attack_speed", &"attack_range", &"armor"]:
+			if snapshot.veterancy_stat_growth.has(stat): snapshot.veterancy_stat_growth[stat] *= multiplier
 
 
 static func _runtime_modifier_entries(runtime_modifiers: Array[RuntimeStatModifier], registry: Node, fallback: String) -> Array[Dictionary]:

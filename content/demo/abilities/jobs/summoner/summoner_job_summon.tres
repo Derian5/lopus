@@ -25,6 +25,7 @@ presentation_color = Color(0.46, 0.7, 0.38, 1)
 available_to_heroes = false
 presentation_style = &"summon"
 id = &"ability.summoner_job_summon"
-display_name = "Raise Brawler"
-description = "Raises a [summon]Brawler[/summon] near the caster, up to {e0.max_active_summons} at once."
+display_name = "Summon Pit Brawler"
+description = "Raises a [summon]Brawler[/summon] near the caster, up to {e0.max_active_summons} at once.
+[lore]Ready to fight! Ready to... yes, just fight.[/lore]"
 tags = Array[StringName]([&"ability", &"active", &"summon", &"job_innate"])

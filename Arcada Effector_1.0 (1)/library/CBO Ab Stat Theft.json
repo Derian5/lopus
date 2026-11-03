@@ -1,0 +1,434 @@
+{
+ "app": "arcadia-effects",
+ "v": 2,
+ "doc": {
+  "v": 2,
+  "id": "fx_cbo_ab_stat_theft",
+  "name": "CBO Ab Stat Theft",
+  "comp": {
+   "w": 256,
+   "h": 320,
+   "dur": 0.8,
+   "fps": 60
+  },
+  "cam": {
+   "comp": 37
+  },
+  "exp": {
+   "cols": 4,
+   "rows": 3,
+   "frames": 12,
+   "cellW": 192,
+   "cellH": 240,
+   "t0": 0.0,
+   "t1": 0.76,
+   "mode": "rgba",
+   "thr": 0,
+   "ss": 2
+  },
+  "layers": [
+   {
+    "id": "lr_st_out",
+    "name": "Stolen Essence",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "add",
+    "em": {
+     "y": 0,
+     "shape": "circle",
+     "sx": 40,
+     "dir": "out",
+     "speed": 260,
+     "bursts": [
+      {
+       "t": 0,
+       "n": 26
+      }
+     ],
+     "seed": 18
+    },
+    "pt": {
+     "life": 0.6,
+     "sprite": {
+      "kind": "shape",
+      "id": "ember",
+      "p": {}
+     },
+     "size": 18,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 0.2
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 1
+       },
+       {
+        "t": 0.6,
+        "v": 0.8
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         235,
+         255,
+         225
+        ]
+       },
+       {
+        "t": 0.333,
+        "c": [
+         140,
+         245,
+         120
+        ]
+       },
+       {
+        "t": 0.667,
+        "c": [
+         50,
+         190,
+         70
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         15,
+         80,
+         30
+        ]
+       }
+      ]
+     },
+     "gravY": -260,
+     "drag": 1.5,
+     "turbAmp": 300,
+     "turbMode": "curl",
+     "turbScale": 50,
+     "glow": 0.6
+    }
+   },
+   {
+    "id": "lr_st_pull",
+    "name": "Converge",
+    "type": "emitter",
+    "start": 0.0,
+    "blend": "add",
+    "em": {
+     "y": 0,
+     "shape": "ring",
+     "sx": 90,
+     "sy": 31.499999999999996,
+     "dir": "in",
+     "speed": 257.14285714285717,
+     "rate": 50,
+     "bursts": [],
+     "seed": 1
+    },
+    "pt": {
+     "life": 0.35,
+     "sprite": {
+      "kind": "shape",
+      "id": "streak",
+      "p": {}
+     },
+     "size": 22,
+     "sizeOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0.4
+       },
+       {
+        "t": 1,
+        "v": 1
+       }
+      ]
+     },
+     "opacityOL": {
+      "pts": [
+       {
+        "t": 0,
+        "v": 0
+       },
+       {
+        "t": 0.12,
+        "v": 1
+       },
+       {
+        "t": 0.7,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 0
+       }
+      ]
+     },
+     "grad": {
+      "stops": [
+       {
+        "t": 0.0,
+        "c": [
+         235,
+         255,
+         225
+        ]
+       },
+       {
+        "t": 0.333,
+        "c": [
+         140,
+         245,
+         120
+        ]
+       },
+       {
+        "t": 0.667,
+        "c": [
+         50,
+         190,
+         70
+        ]
+       },
+       {
+        "t": 1.0,
+        "c": [
+         15,
+         80,
+         30
+        ]
+       }
+      ]
+     },
+     "alignVel": true,
+     "stretch": 1.4,
+     "drag": 0,
+     "glow": 0.5,
+     "squash": 1
+    },
+    "end": 0.35
+   },
+   {
+    "id": "lr_st_mark",
+    "name": "Covet Mark",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "add",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.08,
+       "v": 0.8,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.5,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "star",
+      "p": {
+       "n": 5,
+       "inr": 0.4
+      }
+     },
+     "size": 120,
+     "x": 0,
+     "y": -10,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 1.4,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.5,
+        "v": 0.8,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 1.0,
+     "rot": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0,
+        "i": {
+         "m": "lin"
+        },
+        "o": {
+         "m": "lin"
+        }
+       },
+       {
+        "t": 0.5,
+        "v": 90,
+        "i": {
+         "m": "lin"
+        },
+        "o": {
+         "m": "lin"
+        }
+       }
+      ]
+     },
+     "color": [
+      150,
+      255,
+      140
+     ],
+     "glow": 0.5,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 0
+    },
+    "end": 0.52
+   },
+   {
+    "id": "lr_st_flash",
+    "name": "Flash",
+    "type": "sprite",
+    "start": 0.0,
+    "blend": "add",
+    "opacity": {
+     "keys": [
+      {
+       "t": 0,
+       "v": 0.5,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.04,
+       "v": 0.5,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      },
+      {
+       "t": 0.3,
+       "v": 0,
+       "i": {
+        "m": "ease"
+       },
+       "o": {
+        "m": "ease"
+       }
+      }
+     ]
+    },
+    "sp": {
+     "sprite": {
+      "kind": "shape",
+      "id": "soft",
+      "p": {}
+     },
+     "size": 150,
+     "x": 0,
+     "y": 0,
+     "scale": {
+      "keys": [
+       {
+        "t": 0,
+        "v": 0.3,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       },
+       {
+        "t": 0.21,
+        "v": 1.4,
+        "i": {
+         "m": "ease"
+        },
+        "o": {
+         "m": "ease"
+        }
+       }
+      ]
+     },
+     "aspect": 1.0,
+     "rot": 0,
+     "color": [
+      120,
+      220,
+      110
+     ],
+     "glow": 0.6,
+     "glowSize": 1.6,
+     "glowBlur": 0.15,
+     "squash": 0
+    },
+    "end": 0.32
+   }
+  ]
+ },
+ "tex": {}
+}

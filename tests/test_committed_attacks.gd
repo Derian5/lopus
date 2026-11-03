@@ -17,7 +17,7 @@ func _run() -> void:
 	_test_blocked_retreat_does_not_block_shooting()
 	_test_rooted_retreat_can_turn_and_shoot()
 	_test_heal_approach_clears_retreat()
-	_test_late_render_starts_held_attack()
+	_test_late_render_starts_release_pose()
 	_test_dead_target_does_not_retarget_strike()
 	_test_collision_yields_to_strike()
 	if failures == 0:
@@ -193,7 +193,7 @@ func _test_heal_approach_clears_retreat() -> void:
 	session.free()
 
 
-func _test_late_render_starts_held_attack() -> void:
+func _test_late_render_starts_release_pose() -> void:
 	var pride := _unit("pride")
 	pride.definition_id = &"hero.control_savant"
 	pride.unit_kind = CombatUnitSnapshot.UnitKind.HERO
@@ -207,7 +207,7 @@ func _test_late_render_starts_held_attack() -> void:
 	unit._start_attack()
 	unit._physics_process(0.15)
 	unit._process(0.0)
-	_check(unit.state == Combatant.State.ATTACK_RECOVERY and unit.unit_sprite.animation == &"attack" and unit.unit_sprite.frame == unit.attack_hold_frames.y, "Pride shows its release pose even when rendering misses the brief windup.")
+	_check(unit.state == Combatant.State.ATTACK_RECOVERY and unit.unit_sprite.animation == unit.current_attack_animation() and unit.unit_sprite.frame == unit.unit_sprite_attack_impact_frame, "Pride shows the selected variant's release pose even when rendering misses the brief windup.")
 	session.free()
 
 

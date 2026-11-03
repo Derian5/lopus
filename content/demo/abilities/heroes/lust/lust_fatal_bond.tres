@@ -45,8 +45,9 @@ effects = Array[AbilityEffect]([SubResource("E4")])
 script = ExtResource("1")
 presentation_icon = ExtResource("generated_icon")
 id = &"ability.lust_fatal_bond"
-display_name = "Fatal Bond"
-description = "At the start of battle, bonds with the ally with the highest damage. Both gain [heal]{e0.lifesteal_percent}% lifesteal[/heal] and [buff]x{e0.attack_speed_multiplier} attack speed[/buff]. [dmg]If either dies, so does the other.[/dmg]"
+display_name = "Romance Lock-In"
+description = "At the start of battle, bonds with the ally with the highest damage. Both gain [heal]{e0.lifesteal_percent}% lifesteal[/heal] and [buff]x{e0.attack_speed_multiplier} attack speed[/buff]. [dmg]If either dies, so does the other.[/dmg]
+[lore]The romance option is chosen before the first blow. No take-backs.[/lore]"
 kind = 1
 targeting_policy = 0
 effects = Array[AbilityEffect]([SubResource("Base")])
