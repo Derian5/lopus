@@ -3449,6 +3449,8 @@ func _draw_overhead_name(canvas: Node2D, bar_rect: Rect2) -> void:
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var origin := Vector2(-width * 0.5, bar_rect.position.y - (10.0 if not shields.is_empty() else 5.0))
 	var tint := hero_accent_color().lightened(0.32)
+	# Preserve the outline against spell flashes and overlapping silhouettes.
+	canvas.draw_rect(Rect2(origin - Vector2(5, 14), Vector2(width + 10, 17)), Color(0.035, 0.022, 0.018, 0.68))
 	canvas.draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0.02, 0.012, 0.008, 0.9))
 	canvas.draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
 

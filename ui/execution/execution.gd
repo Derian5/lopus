@@ -222,12 +222,16 @@ func _on_execution_confirmed() -> void:
 
 
 func _stage_hall() -> void:
+	%CutsceneSpeaker.add_theme_font_size_override("font_size", 23)
+	%CutsceneCaption.add_theme_font_size_override("font_size", 26)
 	var hall := TextureRect.new()
 	hall.texture = preload("res://graphics/ui/chronicle/hall.png")
 	hall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hall.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	hall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hall.size = Vector2(1280, 720)
+	hall.pivot_offset = Vector2(640, 485)
+	create_tween().tween_property(hall, "scale", Vector2.ONE * 1.06, _cutscene_seconds(6.3)).set_trans(Tween.TRANS_SINE)
 	hall.modulate = Color(0.72, 0.68, 0.65)
 	%CutsceneStage.add_child(hall)
 	for edge in [0, 592]:
@@ -246,6 +250,11 @@ func _stage_hall() -> void:
 
 
 func _play_execution_cutscene(favorite: HeroState) -> void:
+	%CutsceneTitle.remove_theme_font_size_override("font_size")
+	%CutsceneTitle.offset_top = 54
+	%CutsceneTitle.offset_bottom = 106
+	%CutsceneCaption.offset_top = -116
+	%CutsceneCaption.offset_bottom = -58
 	%CutsceneOverlay.visible = true
 	%CutsceneCurtain.modulate.a = 0.0
 	%CutsceneTitle.text = "THE PRICE OF VICTORY"
@@ -314,6 +323,10 @@ func _play_execution_cutscene(favorite: HeroState) -> void:
 	fade.tween_property(%CutsceneCurtain, "modulate:a", 1.0, _cutscene_seconds(0.7))
 	await fade.finished
 	%CutsceneTitle.text = "ACT II"
+	%CutsceneTitle.add_theme_font_size_override("font_size", 54)
+	%CutsceneTitle.position.y = size.y * 0.41
+	%CutsceneCaption.position.y = size.y * 0.51
+	ScreenFx.reveal(%CutsceneTitle)
 	%CutsceneCaption.text = "There can be only one."
 	await _cutscene_pause(1.3)
 
@@ -358,8 +371,14 @@ func _play_actor_animation(actor: Combatant, animation: StringName, duration := 
 
 func _add_betrayal_strike(from: Vector2, to: Vector2) -> void:
 	var slash := Line2D.new()
-	slash.points = PackedVector2Array([from, to])
-	slash.width = 4.0
+	slash.points = PackedVector2Array([from, from.lerp(to, 0.54) + Vector2(0, -10), to])
+	slash.width = 10.0
+	var taper := Curve.new()
+	taper.add_point(Vector2(0, 0))
+	taper.add_point(Vector2(0.57, 1))
+	taper.add_point(Vector2(1, 0))
+	slash.width_curve = taper
+	slash.antialiased = true
 	slash.default_color = Color(1.0, 0.66, 0.52)
 	slash.z_index = 4
 	%CutsceneStage.add_child(slash)
@@ -399,6 +418,8 @@ func _add_cutscene_actor(hero: HeroState, actor_position: Vector2, is_favorite: 
 	_play_actor_animation(actor, &"move")
 	actor.unit_sprite.pause()
 	var name_label := Label.new()
+	name_label.add_theme_constant_override("outline_size", 5)
+	name_label.add_theme_color_override("font_outline_color", Color("150c08"))
 	name_label.position = Vector2(-120, 105)
 	name_label.size = Vector2(240, 40)
 	name_label.text = _hero_name(hero).to_upper()

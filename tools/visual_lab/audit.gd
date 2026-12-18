@@ -19,6 +19,8 @@ func _run() -> void:
 	await snap("army")
 	screen._select_unit("soldier", 1)
 	await snap("soldier")
+	screen._select_unit("soldier", 2)
+	await snap("companion")
 	screen.set_field_view(true)
 	await snap("field")
 	screen.set_statistics_view()
@@ -39,12 +41,13 @@ func _run() -> void:
 	screen.cutscene_delay_scale = 0.45
 	screen._play_execution_cutscene(run.heroes[0])
 	await snap("hall")
-	for i in 24:
+	for i in 70:
 		await process_frame
-	await snap("strike")
-	for i in 34:
-		await process_frame
-	await snap("aftermath")
+		if screen.cutscene_actors[run.heroes[0].unique_id].state == Combatant.State.DEAD:
+			break
+	await snap("strike", 1)
+	await snap("aftermath", 23)
+	await snap("act", 34)
 	run = _make_run()
 	run.run_phase = &"combat"
 	screen = main._replace_screen(main.COMBAT_SCENE)
@@ -61,8 +64,8 @@ func _run() -> void:
 	await snap("rewards")
 	quit()
 
-func snap(key: String) -> void:
-	for i in 16:
+func snap(key: String, frames := 16) -> void:
+	for i in frames:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()

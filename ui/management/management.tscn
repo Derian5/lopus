@@ -651,6 +651,8 @@ corner_gem = &"gold"
 [node name="RightCard" type="PanelContainer" parent="Page/Layout/ColumnsScroll/Columns" unique_id=592696582]
 custom_minimum_size = Vector2(572, 0)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.79
 
 [node name="Margin" type="MarginContainer" parent="Page/Layout/ColumnsScroll/Columns/RightCard" unique_id=109119773]
 layout_mode = 2

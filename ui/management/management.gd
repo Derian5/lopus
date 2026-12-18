@@ -9,21 +9,25 @@ signal hero_ability_reward_requested(offer_id: String)
 
 # Row-major cells in the painted company portrait sheet. Unillustrated Jobs retain their badge.
 const COMPANY_ART := preload("res://graphics/ui/chronicle/soldiers.png")
+const COMPANION_ART := preload("res://graphics/ui/chronicle/companions.png")
 const COMPANY_JOBS := [&"job.militia", &"job.archer", &"job.warrior", &"job.priest", &"job.shieldbearer", &"job.summoner"]
 var company_portraits := {}
 
-func _company_portrait(job: JobDefinition) -> Texture2D:
+func _company_portrait(job: JobDefinition, soldier_id := "") -> Texture2D:
 	var index := COMPANY_JOBS.find(job.id)
 	if index < 0:
 		return job.icon
-	if not company_portraits.has(job.id):
+	# Stable across reloads and roster reordering, independent of run RNG.
+	var variant := soldier_id.hash() % 2 if not soldier_id.is_empty() else 0
+	var key := index + variant * COMPANY_JOBS.size()
+	if not company_portraits.has(key):
 		var crop := AtlasTexture.new()
-		crop.atlas = COMPANY_ART
-		var cell := COMPANY_ART.get_size() / Vector2(3, 2)
+		crop.atlas = COMPANY_ART if variant == 0 else COMPANION_ART
+		var cell := crop.atlas.get_size() / Vector2(3, 2)
 		crop.region = Rect2(Vector2(index % 3, floori(index / 3.0)) * cell, cell).grow(-4)
 		crop.filter_clip = true
-		company_portraits[job.id] = crop
-	return company_portraits[job.id]
+		company_portraits[key] = crop
+	return company_portraits[key]
 
 const ICON_SIZE := Vector2(92, 92)
 const HERO_SLOT_SIZE := Vector2(44, 44)
@@ -78,6 +82,10 @@ const ATTENTION_PULSE := preload("res://ui/management/attention_pulse.gd")
 
 func _ready() -> void:
 	%SelectedPortrait.resized.connect(_update_portrait_shader_size)
+	var banner := $Page/Layout/ColumnsScroll/Columns/RightCard/Margin/RightLayout/MarketTitle as Label
+	banner.resized.connect(func():
+		banner.custom_minimum_size.y = clampf(roundf(banner.size.x * 0.22), 116.0, 160.0)
+	)
 	_update_portrait_shader_size()
 	%TargetClosestButton.pressed.connect(_set_targeting_behavior.bind(&"closest"))
 	%TargetFarthestButton.pressed.connect(_set_targeting_behavior.bind(&"farthest"))
@@ -555,7 +563,7 @@ func _refresh_selected() -> void:
 		var job := registry.get_definition(soldier.current_job_id) as JobDefinition
 		var snapshot := CombatSnapshotBuilder.build_soldier(soldier, _job_build(soldier.current_job_id), registry)
 		snapshot = _army_snapshot(soldier.unique_id, snapshot)
-		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1), null, false, _company_portrait(job))
+		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1), null, false, _company_portrait(job, soldier.unique_id))
 		%SelectedTitle.text = soldier.display_name(job.display_name).to_upper()
 		%DetailsLabel.text = "SOLDIER  -  %s  -  %s" % [job.display_name.to_upper(), _veterancy_text(soldier).to_upper()]
 		_set_portrait_veterancy(soldier.veterancy_level)
@@ -1520,6 +1528,7 @@ func _on_market_reroll_pressed() -> void:
 	call_deferred("_refresh_all")
 	_set_feedback("", false)
 	GameSfx.play(&"coin_sell")
+	ScreenFx.reveal(%MarketRows)
 	run_state_changed.emit(&"market_reroll")
 
 
