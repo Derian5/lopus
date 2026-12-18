@@ -58,7 +58,9 @@ void fragment() {
 	// A soft, slightly rolling upper edge, with no horizontal seam at the line.
 	float edge = foreground_line + (near_bank - 0.5) * 0.055;
 	float envelope = smoothstep(edge - fade_above, edge + 0.035, UV.y);
-	float depth = mix(0.82, 1.0, smoothstep(foreground_line, 1.0, UV.y));
+	// Thin the veil over the central melee, retaining the banks at the edges.
+	float flank = smoothstep(0.18, 0.48, abs(UV.x - 0.5));
+	float depth = mix(0.48 + flank * 0.34, 1.0, smoothstep(foreground_line, 1.0, UV.y));
 	vec3 color = fog_color.rgb * mix(0.8, 1.14, wisps * 0.65 + bank * 0.35);
 	COLOR = vec4(color, min(density * envelope * depth * clouds, 0.78) * fog_color.a);
 }

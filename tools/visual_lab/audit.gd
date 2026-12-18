@@ -36,6 +36,10 @@ func _run() -> void:
 	for i in 80:
 		await process_frame
 	await snap("battle")
+	# Force a result only on this disposable run to inspect the reward panel.
+	if screen.combat_session.battle_active:
+		screen.combat_session._finish_battle(&"player", false)
+	await snap("rewards")
 	quit()
 
 func snap(key: String) -> void:

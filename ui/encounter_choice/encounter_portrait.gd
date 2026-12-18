@@ -81,8 +81,8 @@ func _draw() -> void:
 		draw_rect(Rect2(0.0, size.y * t, size.x, size.y / bands + 1.0), sky)
 	# Keep the distant skyline behind the figures, above the count strip.
 	var source := LANDSCAPE.get_size()
-	var height := minf(source.y, source.x * ground_y / maxf(size.x, 1.0))
-	draw_texture_rect_region(LANDSCAPE, Rect2(0, 0, size.x, ground_y), Rect2(0, 0, source.x, height), Color(0.9, 0.84, 0.78, 0.5))
+	var crop_height := minf(source.y, source.x * ground_y / maxf(size.x, 1.0))
+	draw_texture_rect_region(LANDSCAPE, Rect2(0, 0, size.x, ground_y), Rect2(0, 0, source.x, crop_height), Color(0.9, 0.84, 0.78, 0.5))
 	draw_rect(Rect2(0.0, ground_y - 6.0, size.x, size.y - ground_y + 6.0), Color(0.04, 0.03, 0.025, 0.9))
 	var horizon := Color(accent, 0.25)
 	draw_line(Vector2(0.0, ground_y - 6.0), Vector2(size.x, ground_y - 6.0), horizon, 1.0)

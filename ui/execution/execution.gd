@@ -103,6 +103,7 @@ func _build_card(hero: HeroState, definition: HeroDefinition) -> Control:
 	build_icons.name = "BuildIcons"
 	build_icons.add_theme_constant_override("h_separation", 6)
 	build_icons.add_theme_constant_override("v_separation", 6)
+	build_icons.custom_minimum_size.y = ContentIconButton.SLOT_SIZE.y
 	column.add_child(build_icons)
 	for ability_id in hero.ability_ids:
 		var ability := _registry().get_definition(ability_id, false) as AbilityDefinition
@@ -119,6 +120,13 @@ func _build_card(hero: HeroState, definition: HeroDefinition) -> Control:
 		var item_icon := ContentIconButton.new()
 		item_icon.configure(item, &"item")
 		build_icons.add_child(item_icon)
+
+	if build_icons.get_child_count() == 0:
+		var empty := Label.new()
+		empty.text = "None equipped"
+		empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		empty.add_theme_color_override("font_color", Color("bfae96"))
+		build_icons.add_child(empty)
 
 	var details_panel := PanelContainer.new()
 	details_panel.theme_type_variation = &"InsetPanel"

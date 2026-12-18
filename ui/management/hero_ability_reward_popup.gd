@@ -59,7 +59,7 @@ func _offer_card(offer_id: String, hero: HeroState, hero_definition: HeroDefinit
 	column.add_child(header)
 	var icon := TextureRect.new()
 	icon.texture = ability.presentation_icon if ability.presentation_icon != null else ability.icon
-	icon.custom_minimum_size = Vector2(84, 84)
+	icon.custom_minimum_size = Vector2(96, 96)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -77,6 +77,7 @@ func _offer_card(offer_id: String, hero: HeroState, hero_definition: HeroDefinit
 	titles.add_child(hero_label)
 	var name_label := Label.new()
 	name_label.text = ability.display_name.to_upper()
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.theme_type_variation = &"HeaderLabel"
 	name_label.add_theme_font_size_override("font_size", 26)
 	name_label.add_theme_color_override("font_color", Color(0.96, 0.88, 0.7))
@@ -97,14 +98,20 @@ func _offer_card(offer_id: String, hero: HeroState, hero_definition: HeroDefinit
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	titles.add_child(chip)
 
+	var rule := ColorRect.new()
+	rule.color = Color(accent.lightened(0.25), 0.4)
+	rule.custom_minimum_size.y = 1.0
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(rule)
+
 	var details := RichTextLabel.new()
 	details.bbcode_enabled = true
 	details.fit_content = true
 	details.scroll_active = false
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	details.add_theme_font_size_override("normal_font_size", 17)
-	details.add_theme_font_size_override("bold_font_size", 17)
+	details.add_theme_font_size_override("normal_font_size", 19)
+	details.add_theme_font_size_override("bold_font_size", 19)
 	details.add_theme_constant_override("line_separation", 4)
 	details.add_theme_color_override("default_color", Color(0.85, 0.81, 0.74))
 	var compare := target_level - 1 if not is_new else 0
@@ -121,7 +128,7 @@ func _offer_card(offer_id: String, hero: HeroState, hero_definition: HeroDefinit
 
 func _card_style(accent: Color, hovered: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.05, 0.035, 0.97) if not hovered else Color(0.1, 0.07, 0.045, 0.98)
+	style.bg_color = Color("130f0d").lerp(accent, 0.12 if hovered else 0.045)
 	style.border_color = Color(accent, 0.55) if not hovered else UiStyle.GOLD
 	style.set_border_width_all(1 if not hovered else 2)
 	style.border_width_top = 3

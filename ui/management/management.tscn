@@ -86,9 +86,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 26
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 26
+theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 18
 
 [node name="Layout" type="VBoxContainer" parent="Page" unique_id=1684286852]
@@ -201,7 +201,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 14
 
 [node name="ArmyCard" type="PanelContainer" parent="Page/Layout/ColumnsScroll/Columns" unique_id=1788617173]
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(544, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Page/Layout/ColumnsScroll/Columns/ArmyCard" unique_id=1077453677]

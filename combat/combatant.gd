@@ -3427,7 +3427,7 @@ func draw_overhead(canvas: Node2D) -> void:
 	if not control_text.is_empty():
 		var font := ThemeDB.get_project_theme().default_font
 		var label_width := font.get_string_size(control_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 10.0
-		var label_rect := Rect2(Vector2(-label_width * 0.5, bar_rect.position.y - (37.0 if is_major else 23.0)), Vector2(label_width, 15.0))
+		var label_rect := Rect2(Vector2(-label_width * 0.5, bar_rect.position.y - (46.0 if is_major else 23.0)), Vector2(label_width, 15.0))
 		canvas.draw_rect(label_rect, Color(0.035, 0.025, 0.055, 0.92))
 		canvas.draw_string(font, label_rect.position + Vector2(5, 11), control_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.88, 0.77, 1.0))
 	# Rank chevrons go with the bar; veterans (rank 2+) keep them even at full HP.
@@ -3445,10 +3445,10 @@ func draw_overhead(canvas: Node2D) -> void:
 func _draw_overhead_name(canvas: Node2D, bar_rect: Rect2) -> void:
 	var font := ThemeDB.get_project_theme().default_font
 	var text := snapshot.display_name.to_upper()
-	var size := 12
+	var size := 14
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var origin := Vector2(-width * 0.5, bar_rect.position.y - 5.0)
-	var tint := hero_accent_color()
+	var origin := Vector2(-width * 0.5, bar_rect.position.y - (10.0 if not shields.is_empty() else 5.0))
+	var tint := hero_accent_color().lightened(0.32)
 	canvas.draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0.02, 0.012, 0.008, 0.9))
 	canvas.draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
 
