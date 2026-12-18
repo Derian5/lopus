@@ -27,6 +27,10 @@ jobs:
           unzip -q godot.zip
           install -m755 "$bin" "$RUNNER_TEMP/godot"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: godot-472-assets-v1
       - name: Import project
         run: godot --headless --path . --import > "$RUNNER_TEMP/import.log"
       - name: Render variants
@@ -35,6 +39,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --windowed --resolution 1920x1080 --quit-after 120 --script res://tools/visual_lab/capture.gd
           for v in A B C; do test -s "$OUT/$v.png"; done
           cp tools/visual_lab/index.html "$OUT/"
+          xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --fixed-fps 20 --rendering-method gl_compatibility --audio-driver Dummy --windowed --resolution 1920x1080 --quit-after 320 --script res://tools/visual_lab/audit.gd
       - uses: actions/upload-artifact@v4
         with:
           name: visual-lab
