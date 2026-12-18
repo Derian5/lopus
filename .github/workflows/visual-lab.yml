@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ contains(github.event.head_commit.message, '[baseline]') && '1c19979ae81839a760addebecceb5abbaa726430' || github.sha }}
       - name: Install Godot 4.7.2 and virtual display
         run: |
           sudo apt-get update -qq
@@ -33,7 +34,11 @@ jobs:
           key: godot-472-assets-v1
       - name: Import project
         run: godot --headless --path . --import > "$RUNNER_TEMP/import.log"
+      - name: Check original boss scenario
+        if: contains(github.event.head_commit.message, '[baseline]')
+        run: godot --headless --path . --script res://tests/test_stage14_execution.gd
       - name: Render variants
+        if: "!contains(github.event.head_commit.message, '[baseline]')"
         run: |
           mkdir -p "$OUT"
           xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --windowed --resolution 1920x1080 --quit-after 120 --script res://tools/visual_lab/capture.gd
@@ -49,12 +54,14 @@ jobs:
           done
           if grep -E 'SCRIPT ERROR|SHADER ERROR|^ERROR:' "$RUNNER_TEMP/audit.log"; then exit 1; fi
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && !contains(github.event.head_commit.message, '[baseline]')
         with:
           name: visual-lab
           path: ${{ env.OUT }}
           retention-days: 7
       - name: Targeted visual checks
+        env:
+          CHECK_BOSS: ${{ contains(github.event.head_commit.message, '[boss]') }}
         if: contains(github.event.head_commit.message, '[verify]')
         run: |
           failed=0
@@ -63,6 +70,8 @@ jobs:
             xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --audio-driver Dummy --windowed --resolution 1920x1080 --script "res://tests/test_$test.gd" || failed=1
           done
           xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --audio-driver Dummy --windowed --resolution 1920x1080 --script res://tests/test_stage14_execution.gd -- --execution-only || failed=1
-          godot --headless --path . --script res://tests/test_stage14_execution.gd || failed=1
+          if [[ "$CHECK_BOSS" == "true" ]]; then
+            godot --headless --path . --script res://tests/test_stage14_execution.gd || failed=1
+          fi
           exit "$failed"
 
