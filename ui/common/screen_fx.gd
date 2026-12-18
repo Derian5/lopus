@@ -49,6 +49,18 @@ static func _play_sound(_anchor: Node, moment: StringName) -> void:
 
 
 ## Screen change: the new screen fades in while settling from a slight zoom.
+## Animate opacity only, keeping layout and pointer targets stable across fast tab changes.
+static func reveal(panel: Control) -> void:
+	if not panel.is_visible_in_tree() or DisplayServer.get_name() == "headless":
+		return
+	var previous := panel.get_meta("reveal_tween") as Tween if panel.has_meta("reveal_tween") else null
+	if previous != null and previous.is_valid():
+		previous.kill()
+	var tween := panel.create_tween()
+	panel.set_meta("reveal_tween", tween)
+	tween.tween_property(panel, "modulate:a", 1.0, 0.20).from(0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
 static func enter_screen(screen: Control) -> void:
 	screen.modulate.a = 0.0
 	var tween := screen.create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

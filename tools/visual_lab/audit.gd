@@ -3,6 +3,12 @@ extends "res://tools/trailer/record_mgmt.gd"
 func _run() -> void:
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
+	if OS.get_environment("SAMPLE") != "":
+		main.active_run = _make_run()
+		main.show_management()
+		await snap("army-" + OS.get_environment("SAMPLE"))
+		quit()
+		return
 	await snap("menu")
 	main.show_hero_selection()
 	await snap("heroes")
@@ -29,6 +35,16 @@ func _run() -> void:
 	run.run_phase = &"execution"
 	main.show_execution()
 	await snap("execution")
+	screen = main.current_screen
+	screen.cutscene_delay_scale = 0.45
+	screen._play_execution_cutscene(run.heroes[0])
+	await snap("hall")
+	for i in 24:
+		await process_frame
+	await snap("strike")
+	for i in 34:
+		await process_frame
+	await snap("aftermath")
 	run = _make_run()
 	run.run_phase = &"combat"
 	screen = main._replace_screen(main.COMBAT_SCENE)
@@ -36,6 +52,9 @@ func _run() -> void:
 	for i in 80:
 		await process_frame
 	await snap("battle")
+	for i in 65:
+		await process_frame
+	await snap("melee")
 	# Force a result only on this disposable run to inspect the reward panel.
 	if screen.combat_session.battle_active:
 		screen.combat_session._finish_battle(&"player", false)
@@ -48,6 +67,8 @@ func snap(key: String) -> void:
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()
 	var folder := OS.get_environment("OUT")
-	image.save_png(folder.path_join(key + ".png"))
-	image.resize(640, 360, Image.INTERPOLATE_LANCZOS)
+	if not key.contains("-"):
+		image.save_png(folder.path_join(key + ".png"))
+	print("Audit ", key, " ", image.get_size())
+	image.resize(800, roundi(800.0 * image.get_height() / image.get_width()), Image.INTERPOLATE_LANCZOS)
 	image.save_jpg(folder.path_join(key + ".jpg"), 0.9)

@@ -2302,8 +2302,8 @@ func request_hitstop(duration := 0.055) -> void:
 ## Camera (presentation only): frames the fight (zooms in a little on where the units
 ## are, never past the arena edges), leans toward a fallen Hero and shakes. The world
 ## layers and the scenery share one transform: screen = world * camera_zoom + camera_pan.
-const FRAMING_MAX_ZOOM := 1.15
-const FRAMING_MARGIN := Vector2(340.0, 300.0)
+const FRAMING_MAX_ZOOM := 1.32
+const FRAMING_MARGIN := Vector2(220.0, 118.0)
 const FRAMING_SMOOTHING := 0.9
 var framing_zoom := 1.0
 var framing_focus := Vector2.ZERO
@@ -2330,13 +2330,16 @@ func _update_camera(delta: float) -> void:
 	for combatant in combatants:
 		if not combatant.is_alive() or combatant.temporarily_removed:
 			continue
-		var point := combatant.position
-		box = Rect2(point, Vector2.ZERO) if first else box.expand(point)
+		# Include silhouettes and overheads so large units do not lose their heads at the edge.
+		var body := combatant.pick_rect()
+		box = body if first else box.merge(body)
 		first = false
 	if not first:
 		box = box.grow_individual(FRAMING_MARGIN.x * 0.5, FRAMING_MARGIN.y * 0.7, FRAMING_MARGIN.x * 0.5, FRAMING_MARGIN.y * 0.3)
 		target_zoom = clampf(minf(size.x / maxf(box.size.x, 1.0), size.y / maxf(box.size.y, 1.0)), 1.0, FRAMING_MAX_ZOOM)
 		target_focus = box.get_center()
+		# Pull back immediately for reinforcements, ease into a tighter composition.
+		framing_zoom = minf(framing_zoom, target_zoom)
 	var blend := clampf(delta * FRAMING_SMOOTHING, 0.0, 1.0)
 	if framing_focus == Vector2.ZERO:
 		framing_focus = target_focus

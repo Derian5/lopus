@@ -7,6 +7,24 @@ signal run_state_changed(action: StringName)
 signal run_event_choice_requested(choice_id: StringName)
 signal hero_ability_reward_requested(offer_id: String)
 
+# Row-major cells in the painted company portrait sheet. Unillustrated Jobs retain their badge.
+const COMPANY_ART := preload("res://graphics/ui/chronicle/soldiers.png")
+const COMPANY_JOBS := [&"job.militia", &"job.archer", &"job.warrior", &"job.priest", &"job.shieldbearer", &"job.summoner"]
+var company_portraits := {}
+
+func _company_portrait(job: JobDefinition) -> Texture2D:
+	var index := COMPANY_JOBS.find(job.id)
+	if index < 0:
+		return job.icon
+	if not company_portraits.has(job.id):
+		var crop := AtlasTexture.new()
+		crop.atlas = COMPANY_ART
+		var cell := COMPANY_ART.get_size() / Vector2(3, 2)
+		crop.region = Rect2(Vector2(index % 3, floori(index / 3.0)) * cell, cell).grow(-4)
+		crop.filter_clip = true
+		company_portraits[job.id] = crop
+	return company_portraits[job.id]
+
 const ICON_SIZE := Vector2(92, 92)
 const HERO_SLOT_SIZE := Vector2(44, 44)
 const ATLAS := preload("res://graphics/ui/ui_atlas_v2.png")
@@ -132,6 +150,7 @@ func set_field_view(enabled: bool) -> void:
 	$Page/Layout/ColumnsScroll/Columns/InspectorCard.visible = not enabled
 	$Page/Layout/ColumnsScroll/Columns/RightCard.visible = not enabled
 	%BattlefieldCard.visible = enabled
+	ScreenFx.reveal($Page/Layout/ColumnsScroll)
 	if enabled:
 		%BattlefieldPreview.setup(run_state)
 		%BattlefieldPreview.highlight_unit(_selected_unit_id())
@@ -146,6 +165,7 @@ func set_statistics_view() -> void:
 	$Page/Layout/ColumnsScroll.visible = false
 	%StatisticsPanel.visible = true
 	%StatisticsPanel.refresh(run_state, statistics_directory)
+	ScreenFx.reveal(%StatisticsPanel)
 
 
 func _on_formation_changed() -> void:
@@ -484,6 +504,7 @@ func _select_unit(kind: String, index: int) -> void:
 	selected_ability_slot = 0
 	selected_equipment_slot = 0
 	_refresh_selected()
+	ScreenFx.reveal(%PortraitLayer)
 	call_deferred("_refresh_roster")
 	if field_view:
 		%BattlefieldPreview.highlight_unit(_selected_unit_id())
@@ -495,6 +516,7 @@ func _select_job(job_id: StringName) -> void:
 	selected_job_id = job_id
 	_refresh_job_build_panel()
 	_refresh_selected()
+	ScreenFx.reveal(%PortraitLayer)
 	call_deferred("_refresh_roster")
 
 
@@ -533,7 +555,7 @@ func _refresh_selected() -> void:
 		var job := registry.get_definition(soldier.current_job_id) as JobDefinition
 		var snapshot := CombatSnapshotBuilder.build_soldier(soldier, _job_build(soldier.current_job_id), registry)
 		snapshot = _army_snapshot(soldier.unique_id, snapshot)
-		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1), null, false, job.icon)
+		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1), null, false, _company_portrait(job))
 		%SelectedTitle.text = soldier.display_name(job.display_name).to_upper()
 		%DetailsLabel.text = "SOLDIER  -  %s  -  %s" % [job.display_name.to_upper(), _veterancy_text(soldier).to_upper()]
 		_set_portrait_veterancy(soldier.veterancy_level)
@@ -553,7 +575,7 @@ func _refresh_selected() -> void:
 		var job := registry.get_definition(selected_job_id, false) as JobDefinition
 		if job == null:
 			return
-		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1), null, false, job.icon)
+		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1), null, false, _company_portrait(job))
 		%SelectedTitle.text = "%s COMPANY" % job.display_name.to_upper()
 		%DetailsLabel.text = (
 			"SHARED JOB BUILD  -  %d / %s" % [_assigned_count(job.id), "unlimited" if job.id == &"job.militia" else str(_capacity(job.id))]
@@ -601,6 +623,7 @@ func _set_selected_portrait(texture: Texture2D, color: Color, glyph: String, her
 	%PortraitFallback.visible = texture == null
 	%PortraitFallback.text = glyph.to_upper() if emblem == null else ""
 	%JobEmblem.texture = emblem
+	%JobEmblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if emblem is AtlasTexture else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var accent := Color("c39b61").lerp(color, 0.4).lightened(0.15)
 	var frame := %PortraitFrame.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	frame.border_color = accent.darkened(0.3)
@@ -1038,6 +1061,12 @@ func _market_card(offer: MarketOffer, definition: ContentDefinition) -> PanelCon
 	card.set_meta("offer_id", offer.offer_id)
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.add_theme_stylebox_override("panel", _offer_card_style(accent, offer.is_pinned))
+	var resting := card.get_theme_stylebox("panel") as StyleBoxFlat
+	var lit := resting.duplicate() as StyleBoxFlat
+	lit.bg_color = resting.bg_color.lerp(accent, 0.09)
+	lit.border_color = accent.lightened(0.18)
+	card.mouse_entered.connect(func(): card.add_theme_stylebox_override("panel", lit))
+	card.mouse_exited.connect(func(): card.add_theme_stylebox_override("panel", resting))
 	card.gui_input.connect(_on_market_offer_gui_input.bind(offer.offer_id))
 	_bind_hover_tooltip(card, tooltip, false)
 	card.set_drag_forwarding(_market_card_drag.bind(payload, _market_icon_texture(definition, offer.offer_type)), Callable(), Callable())
@@ -1049,7 +1078,7 @@ func _market_card(offer: MarketOffer, definition: ContentDefinition) -> PanelCon
 	var icon := ManagementDropSlot.new()
 	icon.name = "Icon"
 	icon.configure(definition, &"item" if definition is ItemDefinition else &"ability", "", false, tooltip)
-	icon.icon = _market_icon_texture(definition, offer.offer_type)
+	icon.icon = _company_portrait(definition) if definition is JobDefinition else _market_icon_texture(definition, offer.offer_type)
 	icon.custom_minimum_size = Vector2(76, 76)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	icon.accepted_sources = [&"none"]

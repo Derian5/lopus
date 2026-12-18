@@ -221,6 +221,30 @@ func _on_execution_confirmed() -> void:
 		%ExecuteButton.disabled = false
 
 
+func _stage_hall() -> void:
+	var hall := TextureRect.new()
+	hall.texture = preload("res://graphics/ui/chronicle/hall.png")
+	hall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hall.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	hall.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hall.size = Vector2(1280, 720)
+	hall.modulate = Color(0.72, 0.68, 0.65)
+	%CutsceneStage.add_child(hall)
+	for edge in [0, 592]:
+		var matte := ColorRect.new()
+		matte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		matte.position.y = edge
+		matte.size = Vector2(1280, 86 if edge == 0 else 128)
+		matte.color = Color(0.018, 0.009, 0.012, 0.93)
+		matte.z_index = 4
+		%CutsceneStage.add_child(matte)
+	for label in [%CutsceneCaption, %CutsceneSpeaker, %CutsceneTitle]:
+		label.add_theme_constant_override("outline_size", 5)
+		label.add_theme_color_override("font_outline_color", Color("100b0a"))
+	%CutsceneStage.modulate = Color.BLACK
+	create_tween().tween_property(%CutsceneStage, "modulate", Color.WHITE, _cutscene_seconds(0.8))
+
+
 func _play_execution_cutscene(favorite: HeroState) -> void:
 	%CutsceneOverlay.visible = true
 	%CutsceneCurtain.modulate.a = 0.0
@@ -234,10 +258,7 @@ func _play_execution_cutscene(favorite: HeroState) -> void:
 		if hero.unique_id != favorite.unique_id and hero.life_state in [HeroState.ALIVE, HeroState.DEAD]:
 			conspirators.append(hero)
 	_layout_cutscene_stage()
-	var light := Polygon2D.new()
-	light.polygon = PackedVector2Array([Vector2(540, 110), Vector2(740, 110), Vector2(940, 530), Vector2(340, 530)])
-	light.color = Color(0.35, 0.22, 0.16, 0.13)
-	%CutsceneStage.add_child(light)
+	_stage_hall()
 	var left := _add_cutscene_actor(conspirators[0], Vector2(420, 445), false)
 	var favorite_actor := _add_cutscene_actor(favorite, Vector2(640, 420), true)
 	var right := _add_cutscene_actor(conspirators[1], Vector2(860, 445), false)
@@ -285,6 +306,7 @@ func _play_execution_cutscene(favorite: HeroState) -> void:
 	var aftermath := create_tween().set_parallel(true)
 	aftermath.tween_property(left.get_parent(), "position:y", 415.0, _cutscene_seconds(0.5))
 	aftermath.tween_property(right.get_parent(), "position:y", 415.0, _cutscene_seconds(0.5))
+	create_tween().tween_property(%CutsceneStage, "modulate", Color(0.84, 0.67, 0.62), _cutscene_seconds(1.6))
 	%CutsceneTitle.text = "TWO REMAIN"
 	%CutsceneCaption.text = "Neither looks away first."
 	await _cutscene_pause(1.8)
@@ -316,6 +338,7 @@ func _cutscene_line(speaker: HeroState, text: String) -> void:
 	var definition := _registry().get_definition(speaker.definition_id) as HeroDefinition
 	%CutsceneSpeaker.modulate = definition.placeholder_color.lightened(0.3)
 	%CutsceneCaption.text = "“%s”" % text
+	ScreenFx.reveal(%CutsceneCaption)
 
 
 func _face_actor(actor: Combatant, face_left: bool) -> void:
@@ -349,6 +372,14 @@ func _add_cutscene_actor(hero: HeroState, actor_position: Vector2, is_favorite: 
 	var holder := Node2D.new()
 	holder.position = actor_position
 	%CutsceneStage.add_child(holder)
+	var shadow := Polygon2D.new()
+	var ellipse := PackedVector2Array()
+	for i in 32:
+		ellipse.append(Vector2.from_angle(TAU * i / 32.0) * Vector2(78, 12))
+	shadow.polygon = ellipse
+	shadow.color = Color(0.02, 0.01, 0.015, 0.58)
+	shadow.position.y = 90 if is_favorite else 76
+	holder.add_child(shadow)
 	var actor: Combatant = COMBATANT_SCENE.instantiate()
 	holder.add_child(actor)
 	var snapshot := CombatSnapshotBuilder.build_hero(hero, run_state.inventory, _registry())

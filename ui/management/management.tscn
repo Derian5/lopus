@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://7smy027fix5o"]
 
+[ext_resource type="Texture2D" path="res://graphics/ui/chronicle/market.png" id="market_art"]
 [ext_resource type="Script" uid="uid://cwc1i0tlo1un7" path="res://ui/management/management.gd" id="1"]
 [ext_resource type="Script" uid="uid://cvlumg5lpjgbp" path="res://ui/management/management_drop_slot.gd" id="2_drop"]
 [ext_resource type="PackedScene" path="res://ui/management/run_event_popup.tscn" id="3_event"]
@@ -319,10 +320,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 28.0
-offset_top = 42.0
-offset_right = -28.0
-offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -665,12 +664,27 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="MarketTitle" type="Label" parent="Page/Layout/ColumnsScroll/Columns/RightCard/Margin/RightLayout"]
+custom_minimum_size = Vector2(0, 116)
 layout_mode = 2
+vertical_alignment = 1
+theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.01, 1)
+theme_override_constants/outline_size = 5
 theme_override_colors/font_color = Color(0.96, 0.82, 0.58, 1)
 theme_override_font_sizes/font_size = 27
 text = "MARKET"
 horizontal_alignment = 1
 theme_type_variation = &"HeaderLabel"
+
+[node name="Merchant" type="TextureRect" parent="Page/Layout/ColumnsScroll/Columns/RightCard/Margin/RightLayout/MarketTitle"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("market_art")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="RightScroll" type="ScrollContainer" parent="Page/Layout/ColumnsScroll/Columns/RightCard/Margin/RightLayout" unique_id=351284870]
 layout_mode = 2
