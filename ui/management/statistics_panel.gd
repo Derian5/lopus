@@ -5,7 +5,7 @@ const ANALYTICS := preload("res://data/runtime/run_analytics.gd")
 const QUERY := preload("res://ui/management/statistics_query.gd")
 const CHART := preload("res://ui/management/statistics_chart.gd")
 const GOLD := Color("e2b468")
-const MUTED := Color("a79b86")
+const MUTED := Color("c0b19a")
 const GREEN := Color("8bc6a0")
 const RED := Color("d78776")
 const SECTIONS := ["Overview", "Heroes", "Jobs", "Items", "Abilities", "Encounters", "Economy", "Run History"]
@@ -230,12 +230,15 @@ func _overview() -> void:
 	content.add_child(grid)
 	var labels: Array = []
 	var values: Array = []
+	var hero_colors: Array[Color] = []
 	var hero_rows: Array = summary.entities.heroes.values()
 	hero_rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.id) < String(b.id))
 	for row: Dictionary in hero_rows:
 		labels.append(_name(String(row.id)))
+		var hero := _registry().get_definition(StringName(row.id), false) as HeroDefinition
+		hero_colors.append(hero.placeholder_color.lightened(0.3) if hero else GOLD)
 		values.append(100.0 * float(row.get("battle_wins", 0)) / maxf(float(row.get("battles", 0)), 1))
-	_chart_card(grid, "HERO BATTLE WIN RATE", "Participation-weighted · hover a bar for its value", labels, values, "bars", true)
+	_chart_card(grid, "HERO BATTLE WIN RATE", "Participation-weighted · hover a bar for its value", labels, values, "bars", true, [], hero_colors)
 	_spending_chart(grid)
 	var depths: Array = summary.depths.keys()
 	depths.sort_custom(func(a, b) -> bool: return int(a) < int(b))
@@ -521,13 +524,14 @@ func _tracked_battles() -> int:
 	return count
 
 
-func _chart_card(parent: Node, title: String, hint: String, labels: Array, values: Array, mode := "bars", percent := false, secondary: Array = []) -> void:
+func _chart_card(parent: Node, title: String, hint: String, labels: Array, values: Array, mode := "bars", percent := false, secondary: Array = [], colors: Array[Color] = []) -> void:
 	var body := _card(parent)
 	body.add_child(_label(title, 18, GOLD))
-	var caption := _label(hint, 13, MUTED)
+	var caption := _label(hint, 15, MUTED)
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(caption)
 	var chart := CHART.new()
+	chart.bar_colors = colors
 	chart.labels = labels
 	chart.values = values
 	chart.secondary = secondary
@@ -538,9 +542,9 @@ func _chart_card(parent: Node, title: String, hint: String, labels: Array, value
 
 func _kpi(parent: Node, title: String, value: String, caption: String) -> void:
 	var body := _card(parent)
-	body.add_child(_label(title, 13, MUTED))
+	body.add_child(_label(title, 16, MUTED))
 	body.add_child(_label(value, 28, GOLD))
-	var hint := _label(caption, 13, MUTED)
+	var hint := _label(caption, 15, MUTED)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(hint)
 

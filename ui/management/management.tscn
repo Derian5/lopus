@@ -149,6 +149,7 @@ text = "STATISTICS"
 tooltip_text = "Study this run and your lifetime company chronicle."
 
 [node name="HeaderSpacer" type="Control" parent="Page/Layout/Header"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -165,6 +166,9 @@ theme_override_font_sizes/font_size = 17
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.77, 0.85, 1)
+size_flags_horizontal = 3
+horizontal_alignment = 1
+autowrap_mode = 2
 text = "TRAINING SKIRMISH"
 theme_override_font_sizes/font_size = 18
 
@@ -309,6 +313,20 @@ text = "?"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="JobEmblem" type="TextureRect" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/PortraitFrame/PortraitLayer"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 42.0
+offset_right = -28.0
+offset_bottom = -18.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="SummaryText" type="VBoxContainer" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -338,7 +356,8 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.96, 0.82, 0.58, 1)
-theme_override_font_sizes/font_size = 29
+theme_override_font_sizes/font_size = 32
+autowrap_mode = 2
 text = "SELECT A UNIT OR JOB"
 
 [node name="DetailsLabel" type="Label" parent="Page/Layout/ColumnsScroll/Columns/InspectorCard/Margin/InspectorScroll/VBox/SelectedSummary/SummaryText" unique_id=1551038105]

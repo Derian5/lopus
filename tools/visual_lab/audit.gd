@@ -26,8 +26,16 @@ func _run() -> void:
 	HeroAbilityRewardService.prepare_reward(run, root.get_node("ContentRegistry"))
 	main.show_management()
 	await snap("ability")
+	run.run_phase = &"execution"
 	main.show_execution()
 	await snap("execution")
+	run = _make_run()
+	run.run_phase = &"combat"
+	screen = main._replace_screen(main.COMBAT_SCENE)
+	screen.setup_run(run, 11)
+	for i in 80:
+		await process_frame
+	await snap("battle")
 	quit()
 
 func snap(key: String) -> void:

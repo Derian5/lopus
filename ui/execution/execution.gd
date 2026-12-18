@@ -87,17 +87,17 @@ func _build_card(hero: HeroState, definition: HeroDefinition) -> Control:
 	state_label.text = "%s  /  LEVEL %d" % [String(hero.life_state).to_upper(), hero.level]
 	state_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	state_label.add_theme_color_override("font_color", accent.lightened(0.15))
-	state_label.add_theme_font_size_override("font_size", 15)
+	state_label.add_theme_font_size_override("font_size", 17)
 	column.add_child(state_label)
 	var role_label := Label.new()
 	role_label.text = "TOO CLOSE TO THE CROWN" if is_favorite else "AN ALLY. FOR NOW."
 	role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	role_label.add_theme_font_size_override("font_size", 13)
-	role_label.add_theme_color_override("font_color", UiStyle.RED.lightened(0.25) if is_favorite else Color(0.62, 0.58, 0.64))
+	role_label.add_theme_font_size_override("font_size", 16)
+	role_label.add_theme_color_override("font_color", UiStyle.RED.lightened(0.25) if is_favorite else Color(0.78, 0.72, 0.72))
 	column.add_child(role_label)
 	var build_label := Label.new()
 	build_label.text = "ABILITIES / EQUIPMENT"
-	build_label.add_theme_font_size_override("font_size", 13)
+	build_label.add_theme_font_size_override("font_size", 16)
 	column.add_child(build_label)
 	var build_icons := HFlowContainer.new()
 	build_icons.name = "BuildIcons"
@@ -401,14 +401,14 @@ func _stats_view(hero: HeroState, accent: Color) -> Control:
 	var heading := Label.new()
 	heading.text = "BOSS BATTLE"
 	heading.theme_type_variation = &"EyebrowLabel"
-	heading.add_theme_font_size_override("font_size", 13)
+	heading.add_theme_font_size_override("font_size", 16)
 	heading.add_theme_color_override("font_color", UiStyle.GOLD_DIM)
 	column.add_child(heading)
 	if not bool(battle.get("participated", false)):
 		var absent := Label.new()
 		absent.text = "DID NOT TAKE PART"
 		absent.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		absent.add_theme_font_size_override("font_size", 15)
+		absent.add_theme_font_size_override("font_size", 17)
 		absent.add_theme_color_override("font_color", Color(0.78, 0.4, 0.36))
 		column.add_child(absent)
 		return column
@@ -422,7 +422,7 @@ func _stats_view(hero: HeroState, accent: Color) -> Control:
 	var xp_line := Label.new()
 	xp_line.text = "+%d CONTRIBUTION XP" % int(contribution.get("total_xp", 0))
 	xp_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	xp_line.add_theme_font_size_override("font_size", 13)
+	xp_line.add_theme_font_size_override("font_size", 16)
 	xp_line.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 	column.add_child(xp_line)
 	return column

@@ -6,6 +6,7 @@ extends Control
 ## heaviest) in front and in the middle. Concealed forces are black silhouettes.
 ## Enemies without animation frames stand as their medallion.
 
+const LANDSCAPE := preload("res://graphics/battleground.png")
 const MAX_FIGURES := 5
 const FIGURE_HEIGHT := 128.0
 
@@ -73,18 +74,22 @@ static func portrait_for(definition_id: StringName) -> Dictionary:
 func _draw() -> void:
 	var ground_y := size.y - 22.0
 	# Dusk sky fading into the ground, tinted with the threat colour.
-	var bands := 12
+	var bands := 32
 	for band in bands:
 		var t := float(band) / bands
 		var sky := Color(0.05, 0.035, 0.03).lerp(Color(accent.darkened(0.7), 1.0), t * 0.6)
 		draw_rect(Rect2(0.0, size.y * t, size.x, size.y / bands + 1.0), sky)
+	# Keep the distant skyline behind the figures, above the count strip.
+	var source := LANDSCAPE.get_size()
+	var height := minf(source.y, source.x * ground_y / maxf(size.x, 1.0))
+	draw_texture_rect_region(LANDSCAPE, Rect2(0, 0, size.x, ground_y), Rect2(0, 0, source.x, height), Color(0.9, 0.84, 0.78, 0.5))
 	draw_rect(Rect2(0.0, ground_y - 6.0, size.x, size.y - ground_y + 6.0), Color(0.04, 0.03, 0.025, 0.9))
 	var horizon := Color(accent, 0.25)
 	draw_line(Vector2(0.0, ground_y - 6.0), Vector2(size.x, ground_y - 6.0), horizon, 1.0)
 	if figures.is_empty():
 		return
 	var count := figures.size()
-	var spacing := minf(size.x / (count + 0.6), 120.0)
+	var spacing := minf(size.x / (count + 0.6), 148.0)
 	var middle := (count - 1) * 0.5
 	var leader_index := int(floor(middle + 0.5)) if count % 2 == 1 else int(middle) + 1
 	for pass_index in 2:
@@ -105,7 +110,7 @@ func _draw() -> void:
 				var region: Rect2 = entry.region
 				var height := FIGURE_HEIGHT * scale
 				var width := region.size.x * height / region.size.y
-				var tint := Color(0.0, 0.0, 0.0, 0.92) if concealed else (Color.WHITE if is_front else Color(0.78, 0.74, 0.7))
+				var tint := Color(0.0, 0.0, 0.0, 0.92) if concealed else (Color.WHITE if is_front else Color(0.92, 0.89, 0.86))
 				# Enemies face the player's army on the left: mirror around the feet.
 				draw_set_transform(feet, 0.0, Vector2(-1.0, 1.0))
 				draw_texture_rect_region(entry.texture, Rect2(-width * 0.5, -height, width, height), region, tint)

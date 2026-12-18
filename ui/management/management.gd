@@ -39,7 +39,7 @@ const OFFER_ACCENTS := {
 const ITEM_ACCENTS := [Color(0.95, 0.46, 0.32), Color(0.46, 0.68, 0.98), Color(0.45, 0.84, 0.52), Color(0.96, 0.76, 0.36), Color(0.8, 0.52, 1.0)]
 const CARD_TITLE := Color(0.96, 0.88, 0.7)
 const CARD_BODY := Color(0.78, 0.71, 0.6)
-const CARD_MUTED := Color(0.56, 0.5, 0.42)
+const CARD_MUTED := Color(0.72, 0.65, 0.54)
 
 var run_state: RunState
 var selected_kind := ""
@@ -282,7 +282,7 @@ func _add_hero_card(index: int) -> void:
 	names.add_child(title)
 	var sub := Label.new()
 	sub.text = "LV %d · FALLEN" % hero.level if dead else "LV %d · %d/%d ITEMS" % [hero.level, hero.item_ids.size(), HeroState.MAX_ITEM_SLOTS]
-	sub.add_theme_font_size_override("font_size", 12)
+	sub.add_theme_font_size_override("font_size", 14)
 	sub.add_theme_color_override("font_color", Color(1.0, 0.45, 0.38) if dead else CARD_MUTED)
 	names.add_child(sub)
 	var slots := HBoxContainer.new()
@@ -533,7 +533,7 @@ func _refresh_selected() -> void:
 		var job := registry.get_definition(soldier.current_job_id) as JobDefinition
 		var snapshot := CombatSnapshotBuilder.build_soldier(soldier, _job_build(soldier.current_job_id), registry)
 		snapshot = _army_snapshot(soldier.unique_id, snapshot)
-		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1))
+		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1), null, false, job.icon)
 		%SelectedTitle.text = soldier.display_name(job.display_name).to_upper()
 		%DetailsLabel.text = "SOLDIER  -  %s  -  %s" % [job.display_name.to_upper(), _veterancy_text(soldier).to_upper()]
 		_set_portrait_veterancy(soldier.veterancy_level)
@@ -553,7 +553,7 @@ func _refresh_selected() -> void:
 		var job := registry.get_definition(selected_job_id, false) as JobDefinition
 		if job == null:
 			return
-		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1))
+		_set_selected_portrait(null, job.placeholder_color, job.display_name.left(1), null, false, job.icon)
 		%SelectedTitle.text = "%s COMPANY" % job.display_name.to_upper()
 		%DetailsLabel.text = (
 			"SHARED JOB BUILD  -  %d / %s" % [_assigned_count(job.id), "unlimited" if job.id == &"job.militia" else str(_capacity(job.id))]
@@ -594,12 +594,19 @@ func _set_portrait_veterancy(level: int) -> void:
 	insignia.visible = level >= 0
 
 
-func _set_selected_portrait(texture: Texture2D, color: Color, glyph: String, hero: HeroDefinition = null, is_dead := false) -> void:
+func _set_selected_portrait(texture: Texture2D, color: Color, glyph: String, hero: HeroDefinition = null, is_dead := false, emblem: Texture2D = null) -> void:
 	_set_portrait_veterancy(-1)
 	%SelectedPortrait.texture = _management_portrait_crop(texture)
 	%SelectedPortrait.visible = texture != null
 	%PortraitFallback.visible = texture == null
-	%PortraitFallback.text = glyph.to_upper()
+	%PortraitFallback.text = glyph.to_upper() if emblem == null else ""
+	%JobEmblem.texture = emblem
+	var accent := Color("c39b61").lerp(color, 0.4).lightened(0.15)
+	var frame := %PortraitFrame.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	frame.border_color = accent.darkened(0.3)
+	frame.bg_color = Color("100e0d").lerp(color, 0.09)
+	%PortraitFrame.add_theme_stylebox_override("panel", frame)
+	%SelectedTitle.add_theme_color_override("font_color", Color("ffdfaa").lerp(color.lightened(0.55), 0.38))
 	%PortraitFallback.add_theme_color_override("font_color", color.lightened(0.25))
 	%SelectedHeroCrest.visible = hero != null
 	if hero != null:
@@ -1069,7 +1076,7 @@ func _market_card(offer: MarketOffer, definition: ContentDefinition) -> PanelCon
 	var tag := Label.new()
 	tag.name = "Tag"
 	tag.text = _offer_tag(offer, definition)
-	tag.add_theme_font_size_override("font_size", 12)
+	tag.add_theme_font_size_override("font_size", 14)
 	tag.add_theme_color_override("font_color", accent.lightened(0.25))
 	tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info.add_child(tag)
@@ -1081,7 +1088,7 @@ func _market_card(offer: MarketOffer, definition: ContentDefinition) -> PanelCon
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.max_lines_visible = 2
 		body.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		body.add_theme_font_size_override("font_size", 14)
+		body.add_theme_font_size_override("font_size", 16)
 		body.add_theme_color_override("font_color", CARD_BODY)
 		body.custom_minimum_size.x = 200.0
 		info.add_child(body)
@@ -1244,7 +1251,7 @@ func _stat_chip(stats: HFlowContainer, texture: Texture2D, value: String, label:
 	if not label.is_empty():
 		var caption := Label.new()
 		caption.text = label
-		caption.add_theme_font_size_override("font_size", 11)
+		caption.add_theme_font_size_override("font_size", 13)
 		caption.add_theme_color_override("font_color", CARD_MUTED)
 		caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		chip.add_child(caption)
@@ -1284,7 +1291,7 @@ func _ability_icon(icon_name: String) -> Texture2D:
 
 func _offer_card_style(accent: Color, pinned: bool) -> StyleBoxFlat:
 	var style := UiStyle.chamfer_box(
-		Color(0.075, 0.054, 0.04, 0.95),
+		Color(0.075, 0.054, 0.04, 0.95).lerp(accent, 0.11 if pinned else 0.055),
 		Color(accent.r, accent.g, accent.b, 0.55 if pinned else 0.3),
 		2, 6, Color(0, 0, 0, 0), 0, Vector4(10, 10, 12, 10)
 	)
@@ -1323,7 +1330,7 @@ func _refresh_encounter() -> void:
 	%EncounterLabel.text = "%s  /  %s THREAT  /  %d GOLD" % [encounter.display_name.to_upper(), encounter.difficulty_hint.to_upper(), encounter.gold_reward]
 	if encounter.has_reinforcements():
 		%EncounterLabel.text += "  /  REINFORCEMENTS AT %d" % encounter.reinforcement_alive_threshold
-	%EncounterLabel.tooltip_text = String(encounter.id)
+	%EncounterLabel.tooltip_text = %EncounterLabel.text + "\n" + String(encounter.id)
 	var threat_color: Color = EncounterChoiceScreen.UNKNOWN_COLOR if encounter.is_unknown else EncounterChoiceScreen.THREAT_COLORS.get(encounter.difficulty_hint, UiStyle.GOLD)
 	%EncounterLabel.add_theme_color_override("font_color", threat_color.lightened(0.25))
 	%FightButton.disabled = false

@@ -5,6 +5,7 @@ const GOLD := Color("e2b468")
 const BLUE := Color("74afcf")
 const GRID := Color(0.55, 0.49, 0.38, 0.18)
 const INK := Color("b9ac94")
+var bar_colors: Array[Color] = []
 var labels: Array = []
 var values: Array = []
 var secondary: Array = []
@@ -39,7 +40,7 @@ func _number(value: float) -> String:
 	return "%.1fk" % (value / 1000) if absf(value) >= 10000 else ("%.1f" % value if percent else str(roundi(value)))
 
 
-func _text(at: Vector2, text: String, color := INK, font_size := 13, width := -1.0) -> void:
+func _text(at: Vector2, text: String, color := INK, font_size := 15, width := -1.0) -> void:
 	draw_string(get_theme_default_font(), at, text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size, color)
 
 
@@ -56,8 +57,10 @@ func _draw() -> void:
 		var step := (size.y - 28) / values.size()
 		for i in values.size():
 			var y := 12 + i * step
-			var color := GOLD if i != hovered else Color("ffe1a3")
-			_text(Vector2(0, y + step * 0.62), String(labels[i]), INK, 13, label_width - 12)
+			var color := bar_colors[i] if i < bar_colors.size() else GOLD
+			if i == hovered:
+				color = color.lightened(0.4)
+			_text(Vector2(0, y + step * 0.62), String(labels[i]), color if i < bar_colors.size() else INK, 15, label_width - 12)
 			draw_style_box(_bar_style(Color(0.5, 0.42, 0.29, 0.13)), Rect2(label_width, y + step * 0.25, width, step * 0.5))
 			var fraction := clampf(float(values[i]) / maximum, 0, 1)
 			if fraction > 0:

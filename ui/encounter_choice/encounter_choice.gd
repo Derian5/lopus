@@ -114,7 +114,7 @@ func _build_card(encounter: EncounterDefinition, _visual_index := 0) -> Control:
 	var description := Label.new()
 	description.text = encounter.description
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.add_theme_color_override("font_color", Color(0.72, 0.68, 0.6))
+	description.add_theme_color_override("font_color", Color(0.84, 0.79, 0.7))
 	description.add_theme_font_size_override("font_size", 16)
 	column.add_child(description)
 	column.add_child(_threat_bar(encounter, accent))
@@ -131,7 +131,7 @@ func _build_card(encounter: EncounterDefinition, _visual_index := 0) -> Control:
 		var enemy_word := "enemy remains" if encounter.reinforcement_alive_threshold == 1 else "enemies remain"
 		trigger.text = "when %d %s  /  %s" % [encounter.reinforcement_alive_threshold, enemy_word, _entry_direction_text(encounter.reinforcement_entry_direction)]
 		trigger.add_theme_color_override("font_color", Color(0.7, 0.62, 0.84))
-		trigger.add_theme_font_size_override("font_size", 14)
+		trigger.add_theme_font_size_override("font_size", 16)
 		var header := HBoxContainer.new()
 		header.add_theme_constant_override("separation", 10)
 		header.add_child(reinforcement_label)
@@ -253,7 +253,7 @@ func _section_label(text: String) -> Label:
 	label.text = text
 	label.theme_type_variation = &"EyebrowLabel"
 	label.add_theme_color_override("font_color", UiStyle.GOLD_DIM)
-	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_font_size_override("font_size", 16)
 	return label
 
 
@@ -312,7 +312,7 @@ func _token_row(enemy_ids: Array[StringName], concealed: bool, reinforcement: bo
 		var traits := Label.new()
 		traits.text = _ability_names(definition, registry)
 		traits.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		traits.add_theme_font_size_override("font_size", 14)
+		traits.add_theme_font_size_override("font_size", 16)
 		traits.add_theme_color_override("font_color", Color(0.72, 0.62, 0.84) if reinforcement else UiStyle.TEXT_MUTED)
 		text.add_child(traits)
 		row.add_child(text)
