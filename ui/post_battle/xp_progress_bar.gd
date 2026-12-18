@@ -44,7 +44,7 @@ func setup(is_hero: bool, xp_now: int, gained: int, level_thresholds: PackedInt3
 	caption = Label.new()
 	caption.text = caption_text
 	caption.add_theme_font_size_override("font_size", 13)
-	caption.add_theme_color_override("font_color", Color(0.66, 0.6, 0.52))
+	caption.add_theme_color_override("font_color", Color(0.83, 0.77, 0.65))
 	caption.position = Vector2(0.0, -1.0)
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(caption)

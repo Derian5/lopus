@@ -17,7 +17,7 @@ var _title := ""
 ## The panels sit over the battlefield: faded (text included) while the pointer is
 ## elsewhere, fully visible under it. The collapsed state of each side carries over
 ## to the next battle.
-const IDLE_ALPHA := 0.55
+const IDLE_ALPHA := 0.72
 static var remembered_collapsed := {}
 
 

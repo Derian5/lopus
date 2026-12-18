@@ -162,7 +162,7 @@ theme_type_variation = &"HeaderLabel"
 [node name="RewardHint" type="Label" parent="Margin/VBox/RewardToolbar/RewardRow/RewardText"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Reward a Soldier once to double their battle XP."
 text_overrun_behavior = 3
 
@@ -180,7 +180,7 @@ theme_override_constants/separation = -4
 
 [node name="TreasuryCaption" type="Label" parent="Margin/VBox/RewardToolbar/RewardRow/Treasury"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.53, 0.3, 1)
+theme_override_colors/font_color = Color(0.91, 0.72, 0.44, 1)
 theme_override_font_sizes/font_size = 12
 text = "COMPANY GOLD"
 horizontal_alignment = 2
@@ -215,7 +215,7 @@ theme_override_constants/separation = 5
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.53, 0.61, 0.72, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "POST-BATTLE PROGRESSION"
 visible = false
 
@@ -248,8 +248,8 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 3.0
-theme_override_colors/font_color = Color(0.46, 0.53, 0.64, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.69, 0.75, 0.83, 1)
+theme_override_font_sizes/font_size = 16
 text = "UNIT"
 
 [node name="ValueHeader" type="Label" parent="Margin/VBox/ContentFrame/ContentMargin/Content/ColumnHeader"]
@@ -257,8 +257,8 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.0
-theme_override_colors/font_color = Color(0.46, 0.53, 0.64, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.69, 0.75, 0.83, 1)
+theme_override_font_sizes/font_size = 16
 text = "XP"
 horizontal_alignment = 2
 
@@ -267,8 +267,8 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
-theme_override_colors/font_color = Color(0.46, 0.53, 0.64, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.69, 0.75, 0.83, 1)
+theme_override_font_sizes/font_size = 16
 text = "PROGRESSION"
 
 [node name="RewardHeader" type="Label" parent="Margin/VBox/ContentFrame/ContentMargin/Content/ColumnHeader"]
@@ -276,8 +276,8 @@ unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.53, 0.3, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.91, 0.72, 0.44, 1)
+theme_override_font_sizes/font_size = 16
 text = "REWARD"
 horizontal_alignment = 1
 

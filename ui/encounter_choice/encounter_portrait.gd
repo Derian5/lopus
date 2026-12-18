@@ -118,7 +118,7 @@ func _draw() -> void:
 			else:
 				_draw_medallion(feet, scale, definition)
 			if not concealed and int(entry.count) > 1:
-				_draw_count(Vector2(x + 34.0 * scale, feet.y - 4.0), int(entry.count))
+				_draw_count(Vector2(x, size.y - 4.0), int(entry.count))
 	if concealed:
 		var font := get_theme_default_font()
 		draw_string(font, Vector2(0.0, size.y * 0.5 + 18.0), "?", HORIZONTAL_ALIGNMENT_CENTER, size.x, 54, Color(accent.lightened(0.3), 0.8))

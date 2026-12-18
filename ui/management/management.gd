@@ -361,7 +361,7 @@ func _add_spare_items() -> void:
 	var heading := Label.new()
 	heading.name = "SpareHeading"
 	heading.text = "SPARE GEAR  -  DRAG TO A HERO OR SELL"
-	heading.add_theme_font_size_override("font_size", 13)
+	heading.add_theme_font_size_override("font_size", 15)
 	heading.add_theme_color_override("font_color", Color(1.0, 0.62, 0.42))
 	%Roster.add_child(heading)
 	var strip := HFlowContainer.new()
@@ -1071,6 +1071,8 @@ func _market_card(offer: MarketOffer, definition: ContentDefinition) -> PanelCon
 	title.theme_type_variation = &"EyebrowLabel"
 	title.add_theme_font_size_override("font_size", 19)
 	title.add_theme_color_override("font_color", CARD_TITLE)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.max_lines_visible = 2
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info.add_child(title)
 	var tag := Label.new()
@@ -1130,7 +1132,7 @@ func _market_card(offer: MarketOffer, definition: ContentDefinition) -> PanelCon
 	pin.toggle_mode = true
 	pin.button_pressed = offer.is_pinned
 	pin.text = "LOCKED" if offer.is_pinned else "LOCK"
-	pin.add_theme_font_size_override("font_size", 13)
+	pin.add_theme_font_size_override("font_size", 15)
 	pin.tooltip_text = "Keep this offer in the same position when the Market refreshes."
 	pin.toggled.connect(_on_market_pin_toggled.bind(offer.offer_id))
 	actions.add_child(pin)
@@ -1329,7 +1331,7 @@ func _refresh_encounter() -> void:
 		return
 	%EncounterLabel.text = "%s  /  %s THREAT  /  %d GOLD" % [encounter.display_name.to_upper(), encounter.difficulty_hint.to_upper(), encounter.gold_reward]
 	if encounter.has_reinforcements():
-		%EncounterLabel.text += "  /  REINFORCEMENTS AT %d" % encounter.reinforcement_alive_threshold
+		%EncounterLabel.text += "\nREINFORCEMENTS AT %d" % encounter.reinforcement_alive_threshold
 	%EncounterLabel.tooltip_text = %EncounterLabel.text + "\n" + String(encounter.id)
 	var threat_color: Color = EncounterChoiceScreen.UNKNOWN_COLOR if encounter.is_unknown else EncounterChoiceScreen.THREAT_COLORS.get(encounter.difficulty_hint, UiStyle.GOLD)
 	%EncounterLabel.add_theme_color_override("font_color", threat_color.lightened(0.25))

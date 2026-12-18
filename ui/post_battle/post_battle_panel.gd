@@ -289,7 +289,7 @@ func _fallen_heading(count: int) -> Control:
 	label.theme_type_variation = &"EyebrowLabel"
 	label.custom_minimum_size.y = 30.0
 	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_font_size_override("font_size", 16)
 	label.add_theme_color_override("font_color", Color(0.82, 0.4, 0.34))
 	return label
 
@@ -320,7 +320,7 @@ func _show_mvp(data: Dictionary) -> void:
 	var eyebrow := Label.new()
 	eyebrow.text = "MOST VALUABLE"
 	eyebrow.theme_type_variation = &"EyebrowLabel"
-	eyebrow.add_theme_font_size_override("font_size", 13)
+	eyebrow.add_theme_font_size_override("font_size", 15)
 	eyebrow.add_theme_color_override("font_color", UiStyle.GOLD_DIM)
 	text.add_child(eyebrow)
 	var name_label := Label.new()
@@ -425,7 +425,7 @@ func _xp_legend() -> HBoxContainer:
 		item.add_child(swatch)
 		var label := Label.new()
 		label.text = String(source.label)
-		label.add_theme_font_size_override("font_size", 14)
+		label.add_theme_font_size_override("font_size", 16)
 		label.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 		item.add_child(label)
 		legend.add_child(item)
