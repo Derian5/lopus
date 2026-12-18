@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visual Lab • Военный совет</title>
+<style>
+body{margin:2vw;background:#141210;color:#f3e4cb;font:16px system-ui}
+h1{font:32px Georgia;margin:12px 0}button{background:#26211d;color:inherit;border:1px solid #705438;border-radius:6px;padding:10px;margin:4px;cursor:pointer}
+button[aria-pressed=true]{background:#80402c;border-color:#efc479}
+main{display:flex;gap:1vw}figure{margin:16px 0;flex:1;min-width:0}figcaption{margin:8px;color:#efc479}
+section{overflow:hidden}img{display:block;width:100%}.zoom img{width:250%;margin:-14% 0 -28% -75%}
+@media(max-width:850px){main{flex-direction:column}}
+</style>
+<h1>Visual Lab · Военный совет</h1>
+<nav></nav><label><input type="checkbox" checked> Приблизить карточку героя</label>
+<main></main>
+<script>
+const names=['A · Оригинал','B · Золотая рамка','C · Цвет героя']
+const main=document.querySelector('main'), zoom=document.querySelector('input')
+function show(i){
+ document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ main.replaceChildren()
+ names.forEach((n,j)=>{
+ if(i!==3 && i!==j)return
+ const f=document.createElement('figure')
+ f.innerHTML='<figcaption>'+n+'</figcaption><section><img alt="'+n+'" src="'+n[0]+'.png"></section>'
+ main.append(f)
+ })
+}
+names.concat('Сравнить все').forEach((n,i)=>{
+ const b=document.createElement('button'); b.textContent=n;b.onclick=()=>show(i);document.querySelector('nav').append(b)
+})
+zoom.onchange=()=>main.classList.toggle('zoom',zoom.checked)
+zoom.onchange();show(3)
+</script></html>

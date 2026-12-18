@@ -1,0 +1,43 @@
+name: Godot visual preview
+on:
+  push:
+    branches: [codex/visual-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      OUT: /tmp/visual-lab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Godot 4.7.2 and virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          cd "$RUNNER_TEMP"
+          bin=Godot_v4.7.2-stable_linux.x86_64
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$bin.zip" -o godot.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  godot.zip' | sha256sum -c -
+          unzip -q godot.zip
+          install -m755 "$bin" "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Import project
+        run: godot --headless --path . --import > "$RUNNER_TEMP/import.log"
+      - name: Render variants
+        run: |
+          mkdir -p "$OUT"
+          xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --windowed --resolution 1920x1080 --quit-after 120 --script res://tools/visual_lab/capture.gd
+          for v in A B C; do test -s "$OUT/$v.png"; done
+          cp tools/visual_lab/index.html "$OUT/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-lab
+          path: ${{ env.OUT }}
+          retention-days: 7
+
