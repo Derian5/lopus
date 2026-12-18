@@ -58,9 +58,11 @@ jobs:
         if: contains(github.event.head_commit.message, '[verify]')
         run: |
           failed=0
-          for test in management_portraits management_ui combat_statistics_panel battlefield_weather stage14_execution; do
+          for test in management_portraits management_ui combat_statistics_panel battlefield_weather; do
             echo "Checking $test"
             xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --audio-driver Dummy --windowed --resolution 1920x1080 --script "res://tests/test_$test.gd" || failed=1
           done
+          xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --audio-driver Dummy --windowed --resolution 1920x1080 --script res://tests/test_stage14_execution.gd -- --execution-only || failed=1
+          godot --headless --path . --script res://tests/test_stage14_execution.gd || failed=1
           exit "$failed"
 

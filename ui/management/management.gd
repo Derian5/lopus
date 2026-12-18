@@ -1086,7 +1086,7 @@ func _market_card(offer: MarketOffer, definition: ContentDefinition) -> PanelCon
 	var icon := ManagementDropSlot.new()
 	icon.name = "Icon"
 	icon.configure(definition, &"item" if definition is ItemDefinition else &"ability", "", false, tooltip)
-	icon.icon = _company_portrait(definition) if definition is JobDefinition else _market_icon_texture(definition, offer.offer_type)
+	icon.icon = _market_icon_texture(definition, offer.offer_type)
 	icon.custom_minimum_size = Vector2(76, 76)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	icon.accepted_sources = [&"none"]
